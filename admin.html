@@ -65,6 +65,15 @@ textarea{min-height:70px;resize:vertical}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pick{border:2px dashed var(--line);border-radius:14px;aspect-ratio:1/1;max-width:200px;display:grid;place-items:center;color:var(--muted);cursor:pointer;overflow:hidden;background:var(--bg);text-align:center;font-size:.85rem;padding:6px}
 .pick img{width:100%;height:100%;object-fit:cover}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.gal .g{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;border:1.5px solid var(--line);background:#fff}
+.gal .g img{width:100%;height:100%;object-fit:cover}
+.gal .g .rm{position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:rgba(217,56,56,.92);color:#fff;font-size:1rem;line-height:1;display:grid;place-items:center}
+.gal .g .cv{position:absolute;bottom:4px;right:4px;font-size:.68rem;font-weight:800;padding:1px 8px;border-radius:999px;background:rgba(7,31,61,.75);color:#fff}
+.gal .g .mk{position:absolute;bottom:4px;right:4px;font-size:.68rem;font-weight:800;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.9);color:var(--navy)}
+.gal .add{aspect-ratio:1/1;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:.78rem;font-weight:700;background:var(--bg);cursor:pointer;padding:4px;line-height:1.4}
+.gal .add b{display:block;font-size:1.6rem;color:var(--blue);line-height:1}
+.ghint{color:var(--muted);font-size:.78rem;margin-top:6px}
 .chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600}
 .chk input{width:auto}
 .sheet .foot{display:flex;gap:8px;margin-top:18px}
@@ -101,7 +110,7 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
   html[data-theme="dark"] .card,html[data-theme="dark"] .item,html[data-theme="dark"] .sheet,html[data-theme="dark"] .btn-g,html[data-theme="dark"] .gbtn,html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#111c2c;color:var(--text)}
   html[data-theme="dark"] .gbtn{color:#e4ecf6}
   html[data-theme="dark"] .center h1,html[data-theme="dark"] .bar h2,html[data-theme="dark"] .item b,html[data-theme="dark"] .sheet h3,html[data-theme="dark"] label{color:#e4ecf6}
-  html[data-theme="dark"] .pick{background:#0d1726}
+  html[data-theme="dark"] .pick,html[data-theme="dark"] .gal .add{background:#0d1726}
   html[data-theme="dark"] .btn-r{background:#3a1518;color:#ff8a8a}
   html[data-theme="dark"] .hidden-badge{background:#22354d;color:#c9d6e6}
   html[data-theme="dark"] .tabsx,html[data-theme="dark"] .ord,html[data-theme="dark"] .ofilter button{background:#111c2c}
@@ -153,9 +162,10 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
 
 <div class="modal" id="modal"><div class="sheet">
   <h3 id="m-title">إضافة منتج</h3>
-  <label>صورة المنتج</label>
-  <div class="pick" id="pick">اضغط حتى تختار صورة<br>من الموبايل أو الحاسبة</div>
-  <input type="file" id="file" accept="image/*" hidden>
+  <label>صور المنتج (لحد 5 صور)</label>
+  <div class="gal" id="gal"></div>
+  <div class="ghint" id="ghint">أول صورة هي الغلاف اللي تبين بالموقع. اضغط على أي صورة حتى تخليها غلاف.</div>
+  <input type="file" id="file" accept="image/*" multiple hidden>
   <label for="f-name">اسم المنتج *</label>
   <input id="f-name" placeholder="مثلاً: شاحن سامسونگ 25 واط أصلي">
   <label for="f-desc">وصف قصير</label>
@@ -188,7 +198,8 @@ const CATN = { chargers:"شواحن", cases:"كفرات", audio:"سماعات", 
 const show = v => document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === v));
 const toast = t => { const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = "none", 2500); };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
-let items = [], editId = null, img = null;
+let items = [], editId = null, imgs = [];
+const MAXI = 5;
 
 $("b-login").onclick = async () => {
   $("login-err").textContent = "";
@@ -296,9 +307,10 @@ function render() {
   $("stats").textContent = `${items.length} منتج · ${items.filter(p => p.hidden).length} مخفي`;
   $("list").innerHTML = items.length ? items.map(p => `
     <div class="item">
-      <div class="th">${p.img ? `<img src="${p.img}" alt="">` : "◆"}</div>
+      <div class="th">${p.thumb || p.img ? `<img src="${p.thumb || p.img}" alt="">` : "◆"}</div>
+
       <div class="info"><b>${esc(p.name)}${p.hidden ? '<span class="hidden-badge">مخفي</span>' : ""}</b>
-        <small>${p.price ? Number(p.price).toLocaleString("en-US") + " د.ع" : "اسأل عن السعر"} · ${CATN[p.cat] || ""}</small></div>
+        <small>${p.price ? Number(p.price).toLocaleString("en-US") + " د.ع" : "اسأل عن السعر"} · ${CATN[p.cat] || ""} · ${(p.imgs || []).length || (p.img ? 1 : 0)} صور</small></div>
       <div class="acts"><button class="btn btn-g btn-s" data-e="${p.id}">تعديل</button><button class="btn btn-r btn-s" data-d="${p.id}">حذف</button></div>
     </div>`).join("") : `<div class="empty">ماكو منتجات بعد. اضغط «إضافة منتج» حتى تبدي.</div>`;
 }
@@ -315,55 +327,80 @@ $("list").onclick = async e => {
 };
 
 function openForm(p) {
-  editId = p ? p.id : null; img = p?.img || null;
+  editId = p ? p.id : null; imgs = p ? (p.imgs && p.imgs.length ? [...p.imgs] : (p.img ? [p.img] : [])) : [];
   $("m-title").textContent = p ? "تعديل منتج" : "إضافة منتج";
   $("f-name").value = p?.name || ""; $("f-desc").value = p?.desc || "";
   $("f-price").value = p?.price || ""; $("f-cat").value = p?.cat || "chargers";
   $("f-tag").value = p?.tag || ""; $("f-hidden").checked = !!p?.hidden;
-  $("pick").innerHTML = img ? `<img src="${img}" alt="">` : "اضغط حتى تختار صورة<br>من الموبايل أو الحاسبة";
+  drawGal();
   $("modal").classList.add("on");
 }
 $("b-add").onclick = () => openForm(null);
 $("b-cancel").onclick = () => $("modal").classList.remove("on");
-$("pick").onclick = () => $("file").click();
-
+let busy = 0;
+function drawGal() {
+  $("gal").innerHTML = imgs.map((s, i) => `<div class="g" data-cv="${i}"><img src="${s}" alt=""><button class="rm" data-rm="${i}" aria-label="حذف الصورة">×</button>${i ? `<span class="mk">خليها غلاف</span>` : `<span class="cv">الغلاف</span>`}</div>`).join("")
+    + (busy ? `<div class="add">جاري تجهيز ${busy} صورة...</div>` : "")
+    + (imgs.length + busy < MAXI ? `<div class="add" id="g-add"><div><b>＋</b>أضف صور</div></div>` : "");
+  const a = $("g-add"); if (a) a.onclick = () => $("file").click();
+}
+$("gal").onclick = e => {
+  const rm = e.target.closest("[data-rm]");
+  if (rm) { imgs.splice(Number(rm.dataset.rm), 1); drawGal(); return; }
+  const cv = e.target.closest("[data-cv]");
+  if (cv && Number(cv.dataset.cv) > 0) { const [x] = imgs.splice(Number(cv.dataset.cv), 1); imgs.unshift(x); drawGal(); }
+};
 $("file").onchange = async () => {
-  const f = $("file").files[0]; if (!f) return;
-  $("pick").textContent = "جاري تجهيز الصورة...";
-  try { img = await shrink(f); $("pick").innerHTML = `<img src="${img}" alt="">`; }
-  catch { $("pick").textContent = "ما گدرنا نقرا الصورة، جرب وحدة ثانية"; }
-  $("file").value = "";
+  const files = [...$("file").files].slice(0, MAXI - imgs.length); $("file").value = "";
+  if (!files.length) { toast("الحد الأعلى 5 صور"); return; }
+  busy = files.length; drawGal();
+  for (const f of files) {
+    try { imgs.push(await shrink(f, 1000, 150000)); } catch { toast("وحدة من الصور ما انقرت، جرب غيرها"); }
+    busy--; drawGal();
+  }
 };
 
-// يصغّر الصورة لمربع 700 بكسل ويضغطها حتى تصير خفيفة
-function shrink(file) {
-  return new Promise((res, rej) => {
-    const r = new FileReader();
-    r.onload = () => {
-      const im = new Image();
-      im.onload = () => {
-        const S = 700, c = document.createElement("canvas"); c.width = c.height = S;
-        const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, S, S);
-        const k = Math.max(S / im.width, S / im.height), w = im.width * k, h = im.height * k;
-        x.drawImage(im, (S - w) / 2, (S - h) / 2, w, h);
-        let q = .8, out = c.toDataURL("image/webp", q);
-        if (!out.startsWith("data:image/webp")) out = c.toDataURL("image/jpeg", q);
-        while (out.length > 700000 && q > .3) { q -= .1; out = c.toDataURL(out.startsWith("data:image/webp") ? "image/webp" : "image/jpeg", q); }
-        res(out);
-      };
-      im.onerror = rej; im.src = r.result;
-    };
-    r.onerror = rej; r.readAsDataURL(file);
-  });
+const loadImg = srcOrFile => new Promise((res, rej) => {
+  const im = new Image(); im.onload = () => res(im); im.onerror = rej;
+  if (typeof srcOrFile === "string") { im.src = srcOrFile; return; }
+  const r = new FileReader(); r.onload = () => { im.src = r.result; }; r.onerror = rej; r.readAsDataURL(srcOrFile);
+});
+const encode = (c, maxLen) => {
+  let q = .82, out = c.toDataURL("image/webp", q);
+  const type = out.startsWith("data:image/webp") ? "image/webp" : "image/jpeg";
+  if (type !== "image/webp") out = c.toDataURL(type, q);
+  while (out.length > maxLen && q > .35) { q -= .08; out = c.toDataURL(type, q); }
+  return out;
+};
+// يصغّر الصورة (أطول ضلع MAX) ويضغطها لحد ما يصير حجمها خفيف
+async function shrink(file, MAX, maxLen) {
+  const im = await loadImg(file);
+  let w = im.naturalWidth, h = im.naturalHeight; const k = Math.min(1, MAX / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+  let out = encode(c, maxLen);
+  if (out.length > maxLen) { c.width = Math.round(w * .75); c.height = Math.round(h * .75); const y = c.getContext("2d"); y.fillStyle = "#fff"; y.fillRect(0, 0, c.width, c.height); y.drawImage(im, 0, 0, c.width, c.height); out = encode(c, maxLen); }
+  return out;
+}
+// صورة مصغرة مربعة للغلاف (تنعرض بقائمة المنتجات وتخلي الموقع سريع)
+async function makeThumb(dataUrl) {
+  const im = await loadImg(dataUrl), S = 420, c = document.createElement("canvas"); c.width = c.height = S;
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, S, S);
+  const k = Math.max(S / im.naturalWidth, S / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+  x.drawImage(im, (S - w) / 2, (S - h) / 2, w, h);
+  return encode(c, 45000);
 }
 
 $("b-save").onclick = async () => {
   const name = $("f-name").value.trim();
   if (!name) { toast("اكتب اسم المنتج"); return; }
   const pr = parseInt($("f-price").value.replace(/[^\d]/g, ""), 10);
-  const data = { name, desc: $("f-desc").value.trim(), price: isNaN(pr) ? null : pr, cat: $("f-cat").value,
-    tag: $("f-tag").value.trim(), hidden: $("f-hidden").checked, img: img || null, updated: serverTimestamp() };
+  if (busy) { toast("انتظر لحد ما تخلص الصور"); return; }
   $("b-save").disabled = true; $("b-save").textContent = "جاري الحفظ...";
+  let thumb = null;
+  try { thumb = imgs.length ? await makeThumb(imgs[0]) : null; } catch {}
+  const data = { name, desc: $("f-desc").value.trim(), price: isNaN(pr) ? null : pr, cat: $("f-cat").value,
+    tag: $("f-tag").value.trim(), hidden: $("f-hidden").checked, imgs, thumb, imgCount: imgs.length, img: null, updated: serverTimestamp() };
   try {
     if (editId) await updateDoc(doc(db, "products", editId), data);
     else await addDoc(collection(db, "products"), { ...data, created: serverTimestamp() });
