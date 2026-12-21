@@ -51,7 +51,7 @@
     if (ms <= 0) return "انتهى";
     const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
     const p = n => String(n).padStart(2, "0");
-    return (d ? d + (d > 2 && d < 11 ? " أيام و " : " يوم و ") : "") + `<bdi>${p(h)}:${p(m)}:${p(x)}</bdi>`;
+    return (d ? (d === 1 ? "يوم و " : d === 2 ? "يومين و " : d + (d < 11 ? " أيام و " : " يوم و ")) : "") + `<bdi>${p(h)}:${p(m)}:${p(x)}</bdi>`;
   };
   const WA = '<svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg>';
 
