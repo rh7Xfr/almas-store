@@ -28,6 +28,7 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   .pftog{position:relative;display:none;align-items:center;gap:6px;border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:14px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
   .pftog svg{width:18px;height:18px}
   .pftog .n{position:absolute;top:-6px;left:-6px;min-width:20px;height:20px;border-radius:999px;background:var(--blue);color:#fff;font-size:.72rem;display:grid;place-items:center;padding:0 5px}
+  .pftog .n[hidden]{display:none}
   .pfx{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:8px;align-items:end}
   .pfx label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:700;color:var(--muted)}
   .pfx select,.pfx input{width:100%;height:46px;border:1.5px solid var(--line);background:#fff;color:inherit;border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;outline:0}
