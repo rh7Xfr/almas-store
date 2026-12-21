@@ -8,5 +8,8 @@ export const FIREBASE_CONFIG = {
   appId: "1:543864077796:web:e84fc86eabe5b183ba9bf1"
 };
 
-// الحسابات اللي تگدر تدخل لوحة المالك (لازم تنضاف هم بقواعد Firestore)
-export const ADMINS = ["mhmdaldstwr1@gmail.com", "mhmdaldstwr8@gmail.com"];
+// المالكين: يدخلون اللوحة ويضيفون ويحذفون المشرفين (لازم تنضاف هم بقواعد Firestore)
+export const OWNERS = ["mhmdaldstwr1@gmail.com", "mhmdaldstwr8@gmail.com"];
+export const ADMINS = OWNERS;
+
+export const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
