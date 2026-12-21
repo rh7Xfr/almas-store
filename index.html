@@ -88,6 +88,14 @@ section{padding:72px 0}
 .repair-list div{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:600}
 .repair-list div::before{content:"";width:10px;height:10px;flex:none;transform:rotate(45deg);background:linear-gradient(135deg,var(--cyan),var(--blue));border-radius:2px}
 
+.track{display:flex;align-items:center;gap:14px;margin-top:22px;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,var(--navy),#1565c0);color:#fff;box-shadow:var(--shadow)}
+.track .ti{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.15);display:grid;place-items:center;flex:none}
+.track .ti svg{width:24px;height:24px}
+.track b{display:block;font-size:1.05rem}
+.track small{opacity:.85}
+.track .ta{margin-inline-start:auto;background:#fff;color:var(--navy);font-weight:800;padding:8px 14px;border-radius:999px;white-space:nowrap;font-size:.9rem}
+@media (max-width:560px){.track{flex-wrap:wrap}.track .ta{width:100%;text-align:center;margin:0}}
+
 /* order */
 .order{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
 .panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
@@ -165,6 +173,7 @@ html[data-theme="dark"]{--bg:#0a1320;--card:#111c2c;--text:#e4ecf6;--muted:#9db0
     <nav class="links">
       <a href="#services">خدماتنا</a>
       <a href="#repair">الصيانة</a>
+      <a href="/repair.html">تابع جهازك</a>
       <a href="#order">اطلب الآن</a>
       <a href="#contact">تواصل معنا</a>
     </nav>
@@ -215,6 +224,7 @@ html[data-theme="dark"]{--bg:#0a1320;--card:#111c2c;--text:#e4ecf6;--muted:#9db0
       <div>الكاميرات</div><div>البوردة والآيسيات</div><div>الأضرار من الماء</div><div>السوفتوير والتحديثات</div>
       <div>فك الرموز والحسابات</div><div>الأزرار والهزاز</div><div>تبديل الظهر والهيكل</div><div>مشاكل الشبكة والواي فاي</div>
     </div>
+    <a class="track" href="/repair.html"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span><b>جهازك عدنا بالصيانة؟</b><small>اكتب رقم الوصل وتابع حالته خطوة بخطوة</small></span><span class="ta">تابع جهازك ←</span></a>
   </div>
 </section>
 
