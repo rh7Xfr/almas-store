@@ -161,7 +161,7 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
   </div></div>
 
   <div class="view" id="v-app">
-    <div class="tabsx"><button data-t="orders" class="on">الطلبات<span class="n" id="n-new" hidden></span></button><button data-t="repairs">الصيانة</button><button data-t="prices">الأسعار</button><button data-t="products">المنتجات</button><button data-t="admins">المشرفين</button></div>
+    <div class="tabsx"><button data-t="orders" class="on">الطلبات<span class="n" id="n-new" hidden></span></button><button data-t="repairs">الصيانة</button><button data-t="used">المستعمل</button><button data-t="prices">الأسعار</button><button data-t="products">المنتجات</button><button data-t="admins">المشرفين</button></div>
 
     <div class="pane on" id="p-orders">
       <div class="ofilter" id="ofilter"></div>
@@ -172,6 +172,12 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
       <div class="rtools"><input id="r-q" placeholder="ابحث برقم الوصل أو الجهاز أو اسم الزبون"><button class="btn btn-p" id="b-radd">＋ وصل جديد</button></div>
       <div class="ofilter" id="rfilter"></div>
       <div id="rlist"><div class="empty">جاري التحميل...</div></div>
+    </div>
+
+    <div class="pane" id="p-used">
+      <div class="rtools"><input id="u-q" placeholder="ابحث بالموديل"><button class="btn btn-p" id="b-uadd">＋ جهاز مستعمل</button></div>
+      <div class="ofilter" id="ufilter"></div>
+      <div class="list" id="ulist"><div class="empty">جاري التحميل...</div></div>
     </div>
 
     <div class="pane" id="p-prices">
@@ -241,6 +247,29 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
     <button class="btn btn-g" id="r-cancel">إلغاء</button>
   </div>
 </div></div>
+<div class="modal" id="umodal"><div class="sheet">
+  <h3 id="um-title">جهاز مستعمل جديد</h3>
+  <label>صور الجهاز (لحد 4)</label>
+  <div class="gal" id="ugal"></div>
+  <input type="file" id="ufile" accept="image/*" multiple hidden>
+  <label for="u-model">الموديل *</label>
+  <input id="u-model" placeholder="iPhone 13 Pro" dir="ltr" style="text-align:right">
+  <div class="row">
+    <div><label for="u-storage">السعة</label><input id="u-storage" placeholder="256 جيجا"></div>
+    <div><label for="u-cond">الحالة</label><select id="u-cond"><option>ممتاز</option><option>جيد جداً</option><option>جيد</option></select></div>
+  </div>
+  <div class="row">
+    <div><label for="u-bat">البطارية %</label><input id="u-bat" inputmode="numeric" placeholder="90"></div>
+    <div><label for="u-war">الضمان</label><input id="u-war" placeholder="سنة واحدة"></div>
+  </div>
+  <div class="row">
+    <div><label for="u-price">السعر</label><input id="u-price" inputmode="numeric" placeholder="750"></div>
+    <div><label for="u-cur">العملة</label><select id="u-cur"><option value="USD">دولار $</option><option value="IQD">دينار</option></select></div>
+  </div>
+  <label for="u-status">الحالة بالموقع</label>
+  <select id="u-status"><option value="available">متوفر</option><option value="reserved">محجوز</option><option value="sold">انباع (يختفي من الموقع)</option></select>
+  <div class="foot"><button class="btn btn-p" id="u-save">حفظ</button><button class="btn btn-g" id="u-cancel">إلغاء</button></div>
+</div></div>
 <div class="modal" id="pmodal"><div class="sheet">
   <h3 id="pm-title">موديل جديد</h3>
   <div class="row">
@@ -297,7 +326,7 @@ onAuthStateChanged(auth, async u => {
   }
   $("who").innerHTML = `${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="">` : ""}<button class="out" id="b-out">خروج</button>`;
   $("b-out").onclick = () => signOut(auth);
-  show("v-app"); load(); watchOrders(); loadAdmins(); loadRepairs(); loadPrices();
+  show("v-app"); load(); watchOrders(); loadAdmins(); loadRepairs(); loadPrices(); loadUsed();
 });
 
 /* ---------- المظهر ---------- */
@@ -420,6 +449,85 @@ $("rlist").onclick = async e => {
   const dl = e.target.closest("[data-rd]"); if (!dl || !confirm(`تريد تحذف وصل ${dl.dataset.rd} نهائياً؟`)) return;
   try { const bt = writeBatch(db); bt.delete(doc(db, "repairs", dl.dataset.rd)); bt.delete(doc(db, "repairsPrivate", dl.dataset.rd)); await bt.commit(); toast("انحذف الوصل"); loadRepairs(); }
   catch (err) { toast("ما انحذف: " + (err.code || err.message)); } };
+
+/* ---------- الأجهزة المستعملة ---------- */
+const UST = { available: "متوفر", reserved: "محجوز", sold: "انباع" };
+let used = [], uEdit = null, upics = [], ubusy = 0, ufil = "active";
+async function loadUsed() {
+  try { const s = await getDocs(collection(db, "usedDevices")); used = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.created?.seconds || 0) - (a.created?.seconds || 0)); renderUsed(); }
+  catch (e) { $("ulist").innerHTML = `<div class="empty">خطأ: ${esc(e.code || e.message)}</div>`; }
+}
+const uprice = u => u.price ? (u.currency === "IQD" ? Number(u.price).toLocaleString("en-US") + " د.ع" : "$" + Number(u.price).toLocaleString("en-US")) : "بدون سعر";
+function renderUsed() {
+  const F = { active: ["المعروضة", u => u.status !== "sold"], reserved: ["المحجوزة", u => u.status === "reserved"], sold: ["المباعة", u => u.status === "sold"], all: ["الكل", () => true] };
+  $("ufilter").innerHTML = Object.entries(F).map(([k, [t]]) => `<button data-f="${k}" class="${k === ufil ? "on" : ""}">${t} (${used.filter(F[k][1]).length})</button>`).join("");
+  const q = $("u-q").value.trim().toLowerCase();
+  const list = used.filter(F[ufil][1]).filter(u => !q || String(u.model).toLowerCase().includes(q));
+  $("ulist").innerHTML = list.length ? list.map(u => `<div class="item"><div class="th">${u.cover ? `<img src="${u.cover}" alt="">` : "📱"}</div>
+    <div class="info"><b dir="ltr" style="text-align:right">${esc(u.model)}</b><small>${esc(u.storage || "")} · ${esc(u.condition || "")} · 🔋${u.battery || "—"}% · ${uprice(u)}</small></div>
+    <div class="acts" style="flex-direction:column;align-items:stretch"><select data-us="${u.id}" style="width:auto;padding:4px 8px;font-size:.8rem">${Object.entries(UST).map(([k, t]) => `<option value="${k}" ${k === (u.status || "available") ? "selected" : ""}>${t}</option>`).join("")}</select>
+      <div style="display:flex;gap:4px"><button class="btn btn-g btn-s" data-ue="${u.id}">تعديل</button><button class="btn btn-r btn-s" data-ud="${u.id}">حذف</button></div></div></div>`).join("")
+    : `<div class="empty">${used.length ? "ماكو أجهزة هنا." : "ماكو أجهزة مستعملة بعد. اضغط «＋ جهاز مستعمل»."}</div>`;
+}
+$("u-q").oninput = renderUsed;
+$("ufilter").onclick = e => { const b = e.target.closest("[data-f]"); if (b) { ufil = b.dataset.f; renderUsed(); } };
+function drawUGal() {
+  $("ugal").innerHTML = upics.map((s, i) => `<div class="g" data-cv="${i}"><img src="${s}" alt=""><button class="rm" data-rm="${i}" aria-label="حذف الصورة">×</button>${i ? `<span class="mk">خليها غلاف</span>` : `<span class="cv">الغلاف</span>`}</div>`).join("")
+    + (ubusy ? `<div class="add">جاري تجهيز ${ubusy} صورة...</div>` : "")
+    + (upics.length + ubusy < 4 ? `<div class="add" id="u-gadd"><div><b>＋</b>أضف صور</div></div>` : "");
+  const a = $("u-gadd"); if (a) a.onclick = () => $("ufile").click();
+}
+$("ugal").onclick = e => {
+  const rm = e.target.closest("[data-rm]"); if (rm) { upics.splice(Number(rm.dataset.rm), 1); drawUGal(); return; }
+  const cv = e.target.closest("[data-cv]"); if (cv && Number(cv.dataset.cv) > 0) { const [x] = upics.splice(Number(cv.dataset.cv), 1); upics.unshift(x); drawUGal(); }
+};
+$("ufile").onchange = async () => {
+  const files = [...$("ufile").files].slice(0, 4 - upics.length); $("ufile").value = "";
+  if (!files.length) { toast("الحد الأعلى 4 صور"); return; }
+  ubusy = files.length; drawUGal();
+  for (const f of files) { try { upics.push(await shrink(f, 1000, 150000)); } catch { toast("وحدة من الصور ما انقرت"); } ubusy--; drawUGal(); }
+};
+// غلاف 4:3 خفيف للكارت
+async function makeCover(dataUrl) {
+  const im = await loadImg(dataUrl), W = 640, H = 480, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+  const k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+  x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+  return encode(c, 50000);
+}
+function openUsed(u) {
+  uEdit = u ? u.id : null; upics = u?.pics ? [...u.pics] : [];
+  $("um-title").textContent = u ? "تعديل جهاز" : "جهاز مستعمل جديد";
+  $("u-model").value = u?.model || ""; $("u-storage").value = u?.storage || ""; $("u-cond").value = u?.condition || "ممتاز";
+  $("u-bat").value = u?.battery ?? ""; $("u-war").value = u?.warranty || ""; $("u-price").value = u?.price ?? "";
+  $("u-cur").value = u?.currency || "USD"; $("u-status").value = u?.status || "available";
+  drawUGal(); $("umodal").classList.add("on");
+}
+$("b-uadd").onclick = () => openUsed(null);
+$("u-cancel").onclick = () => $("umodal").classList.remove("on");
+$("u-save").onclick = async () => {
+  const model = $("u-model").value.trim(); if (!model) { toast("اكتب الموديل"); return; }
+  if (ubusy) { toast("انتظر لحد ما تخلص الصور"); return; }
+  $("u-save").disabled = true;
+  let cover = null; try { cover = upics.length ? await makeCover(upics[0]) : null; } catch {}
+  const bat = num($("u-bat").value), pr = num($("u-price").value);
+  const data = { model: model.slice(0, 80), storage: $("u-storage").value.trim().slice(0, 30), condition: $("u-cond").value, battery: bat == null ? null : Math.min(100, bat),
+    warranty: $("u-war").value.trim().slice(0, 40), price: pr, currency: $("u-cur").value, status: $("u-status").value, pics: upics, cover, picCount: upics.length, updated: serverTimestamp() };
+  try {
+    if (uEdit) await updateDoc(doc(db, "usedDevices", uEdit), data);
+    else await addDoc(collection(db, "usedDevices"), { ...data, created: serverTimestamp() });
+    $("umodal").classList.remove("on"); toast("انحفظ الجهاز ✓"); loadUsed();
+  } catch (e) { toast("ما انحفظ: " + (e.code || e.message)); }
+  $("u-save").disabled = false;
+};
+$("ulist").onchange = async e => { const id = e.target.dataset.us; if (!id) return;
+  try { await updateDoc(doc(db, "usedDevices", id), { status: e.target.value, updated: serverTimestamp() }); toast("انحدثت ✓"); loadUsed(); } catch (err) { toast("ما انحدثت: " + (err.code || err.message)); } };
+$("ulist").onclick = async e => {
+  const ed = e.target.closest("[data-ue]"); if (ed) { openUsed(used.find(u => u.id === ed.dataset.ue)); return; }
+  const dl = e.target.closest("[data-ud]"); if (!dl) return; const u = used.find(x => x.id === dl.dataset.ud);
+  if (!confirm(`تريد تحذف ${u.model} نهائياً؟`)) return;
+  try { await deleteDoc(doc(db, "usedDevices", u.id)); toast("انحذف"); loadUsed(); } catch (err) { toast("ما انحذف: " + (err.code || err.message)); }
+};
 
 /* ---------- أسعار التصليح ---------- */
 const PF = ["screenC", "screenO", "batteryC", "batteryO", "portC", "portO"];
