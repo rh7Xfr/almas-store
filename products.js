@@ -17,6 +17,23 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
 (function () {
   const css = `
   #products{background:var(--bg)}
+  .ptools{max-width:880px;margin:0 auto 18px;display:flex;flex-direction:column;gap:12px}
+  .psearch{display:flex;gap:8px}
+  .psbox{flex:1;position:relative}
+  .psbox svg{position:absolute;top:50%;right:14px;width:20px;height:20px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+  .psbox input{width:100%;border:1.5px solid var(--line);background:#fff;color:inherit;border-radius:14px;padding:12px 44px 12px 40px;font:inherit;font-size:16px;outline:0}
+  .psbox input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(21,96,189,.12)}
+  .psbox .pclr{position:absolute;top:50%;left:8px;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:0;background:var(--line);color:var(--navy);font-size:1rem;cursor:pointer;display:none}
+  .psbox.has .pclr{display:block}
+  .pftog{position:relative;display:none;align-items:center;gap:6px;border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:14px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
+  .pftog svg{width:18px;height:18px}
+  .pftog .n{position:absolute;top:-6px;left:-6px;min-width:20px;height:20px;border-radius:999px;background:var(--blue);color:#fff;font-size:.72rem;display:grid;place-items:center;padding:0 5px}
+  .pfx{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:8px;align-items:end}
+  .pfx label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:700;color:var(--muted)}
+  .pfx select,.pfx input{width:100%;height:46px;border:1.5px solid var(--line);background:#fff;color:inherit;border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;outline:0}
+  .pfx select:focus,.pfx input:focus{border-color:var(--blue)}
+  .preset{border:0;background:transparent;color:var(--blue);font:inherit;font-weight:800;font-size:.85rem;padding:10px 6px;cursor:pointer;white-space:nowrap}
+  .pinfo{text-align:center;color:var(--muted);font-size:.85rem;margin:-4px 0 14px;min-height:1.2em}
   .pfilter{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:24px}
   .pfilter button{border:1.5px solid var(--line);background:#fff;color:var(--navy);font:inherit;font-weight:700;font-size:.9rem;padding:7px 16px;border-radius:999px;cursor:pointer}
   .pfilter button.on{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -72,7 +89,21 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   .pv-b p{color:var(--muted);margin:6px 0 10px;white-space:pre-line}
   .pv-b .pprice{font-size:1.25rem;margin:4px 0 12px}
   .pv-load{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:.85rem}
-  html[data-theme="dark"] .pfilter button{background:#0d1726;color:#e4ecf6;border-color:#22354d}
+  html[data-theme="dark"] .pfilter button,html[data-theme="dark"] .psbox input,html[data-theme="dark"] .pfx select,html[data-theme="dark"] .pfx input,html[data-theme="dark"] .pftog{background:#0d1726;color:#e4ecf6;border-color:#22354d}
+  html[data-theme="dark"] .psbox .pclr{background:#22354d;color:#e4ecf6}
+  html[data-theme="dark"] .preset{color:#6cc4ff}
+  @media (max-width:680px){
+    .pftog{display:flex}
+    .pfx{display:none;grid-template-columns:1fr 1fr;background:var(--card,#fff);border:1px solid var(--line);border-radius:16px;padding:12px}
+    .pfx.on{display:grid}
+    .pfx .pb{grid-column:1/-1}
+    .preset{grid-column:1/-1;padding:4px}
+    .pfilter{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;margin:0 -16px 16px;padding:2px 16px}
+    .pfilter::-webkit-scrollbar{display:none}
+    .pfilter button{flex:none}
+  }
+  html[data-theme="dark"] .pfx{background:transparent}
+  @media (max-width:680px){html[data-theme="dark"] .pfx{background:#111c2c;border-color:#22354d}}
   html[data-theme="dark"] .pfilter button.on{background:var(--blue);color:#fff}
   html[data-theme="dark"] .pcard{background:#111c2c;border-color:#22354d}
   html[data-theme="dark"] .pbody h3{color:#e4ecf6}
@@ -108,20 +139,85 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   sec.id = "products";
   sec.innerHTML = `<div class="wrap">
     <div class="head"><h2>منتجاتنا</h2><p>اختار المنتج واطلبه مباشرة على واتساب، والتوصيل لكل المحافظات</p><div class="line"></div></div>
-    <div class="pfilter"></div><div class="pgrid"></div></div>`;
+    <div class="ptools">
+      <div class="psearch"><div class="psbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" placeholder="دوّر بالاسم… مثلاً شاحن، charger، USAMS" aria-label="ابحث عن منتج" enterkeyhint="search"><button class="pclr" type="button" aria-label="مسح البحث">×</button></div>
+        <button class="pftog" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>فلترة<span class="n" hidden></span></button></div>
+      <div class="pfx">
+        <label class="pb">الماركة<select class="fbrand"><option value="">كل الماركات</option></select></label>
+        <label>السعر من<input class="fmin" inputmode="numeric" placeholder="0"></label>
+        <label>إلى<input class="fmax" inputmode="numeric" placeholder="بلا حد"></label>
+        <button class="preset" type="button">مسح الفلاتر</button>
+      </div>
+    </div>
+    <div class="pfilter"></div><div class="pinfo"></div><div class="pgrid"></div></div>`;
   const after = document.getElementById("services");
   after.parentNode.insertBefore(sec, after.nextSibling);
 
   const nav = document.querySelector(".links");
   if (nav) { const a = document.createElement("a"); a.href = "#products"; a.textContent = "المنتجات"; nav.insertBefore(a, nav.children[1]); }
 
-  const fbox = sec.querySelector(".pfilter"), grid = sec.querySelector(".pgrid");
+  const fbox = sec.querySelector(".pfilter"), grid = sec.querySelector(".pgrid"), info = sec.querySelector(".pinfo");
+  const qIn = sec.querySelector(".psbox input"), qBox = sec.querySelector(".psbox"), fx = sec.querySelector(".pfx"), tog = sec.querySelector(".pftog");
+  const bSel = sec.querySelector(".fbrand"), minIn = sec.querySelector(".fmin"), maxIn = sec.querySelector(".fmax");
   let cur = "all";
+
+  /* ---- بحث عربي/إنكليزي ---- */
+  const norm = s => String(s || "").toLowerCase()
+    .replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/گ/g, "ك").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+    .replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x6F0)
+    .replace(/[-_.,،/\\()+]+/g, " ").replace(/\s+/g, " ").trim();
+  // كل مجموعة كلمات بنفس المعنى (عربي + إنكليزي + كتابات شائعة)
+  const SYN = [
+    ["شاحن", "شواحن", "charger", "charging", "adapter", "راس شاحن", "ادابتر"], ["كيبل", "كابل", "واير", "واير", "cable", "wire"],
+    ["سماعه", "سماعات", "headphone", "headphones", "earphone", "earphones", "headset", "هيدفون"], ["ايربود", "ايربودز", "ايربودس", "airpods", "earbuds", "buds", "tws"],
+    ["كفر", "كفرات", "جراب", "case", "cover"], ["لاصقه", "لواصق", "شاشه حمايه", "حمايه", "glass", "protector", "screen protector", "زجاج"],
+    ["باوربنك", "باور بنك", "شاحن متنقل", "powerbank", "power bank"], ["ساعه", "ساعات", "watch", "smartwatch"], ["سبيكر", "مكبر صوت", "speaker"],
+    ["ستاند", "حامل", "stand", "holder", "mount"], ["هاتف", "هواتف", "تلفون", "موبايل", "جهاز", "phone", "mobile"], ["سريع", "fast", "quick"],
+    ["واط", "w", "watt"], ["مغناطيسي", "magnetic", "magsafe", "ماك سيف"], ["لاسلكي", "wireless", "بلوتوث", "bluetooth"], ["اصلي", "original", "genuine"],
+    ["تايب سي", "تايبسي", "type c", "usb c", "typec", "usbc"], ["ايفون", "ايفن", "iphone", "lightning", "لايتننك"]
+  ];
+  const BRANDS = [
+    ["USAMS", "يوسامز", "يوسام"], ["Anker", "انكر"], ["Baseus", "باسيوس", "بيسوس"], ["Joyroom", "جوي روم", "جويروم"], ["Hoco", "هوكو"], ["Borofone", "بوروفون"],
+    ["Ugreen", "يوجرين", "يو كرين"], ["VOLTME", "فولتمي", "فولت مي"], ["Remax", "ريماكس"], ["Green Lion", "جرين لاين", "كرين لاين", "greenlion"], ["Ldnio", "ال دي نيو"],
+    ["Apple", "ابل", "أبل"], ["Samsung", "سامسونج", "سامسونك", "galaxy", "كلاكسي"], ["Xiaomi", "شاومي", "redmi", "ريدمي", "mi"],
+    ["Huawei", "هواوي"], ["Honor", "هونر", "هونور"], ["Oppo", "اوبو"], ["Realme", "ريلمي"], ["Infinix", "انفنكس", "انفينكس"], ["Tecno", "تكنو"],
+    ["JBL", "جي بي ال"], ["Lenovo", "لينوفو"], ["Oraimo", "اورايمو"], ["Belkin", "بلكن"], ["Spigen", "سبايجن"], ["Nillkin", "نيلكن"]
+  ].map(a => a.map(norm));
+  const SYNMAP = {}; SYN.forEach(g => { const n = g.map(norm); n.forEach(w => SYNMAP[w] = n); });
+  BRANDS.forEach(g => g.forEach(w => SYNMAP[w] = [...new Set([...(SYNMAP[w] || []), ...g])]));
+  const BRAND_NAME = n => { const g = BRANDS.find(g => g.includes(n)); return g ? g[0].replace(/\b\w/g, c => c.toUpperCase()).replace(/^usams$/i, "USAMS").replace(/^voltme$/i, "VOLTME").replace(/^jbl$/i, "JBL") : n; };
+  const brandOf = p => {
+    if (p.brand) { const n = norm(p.brand), g = BRANDS.find(g => g.includes(n)); return g ? BRAND_NAME(g[0]) : String(p.brand).trim(); }
+    const h = " " + norm(p.name + " " + (p.desc || "")) + " ";
+    const g = BRANDS.find(g => g.some(w => w.length > 1 && h.includes(" " + w + " ")));
+    return g ? BRAND_NAME(g[0]) : "";
+  };
+  const hay = p => { if (!p._h) p._h = " " + norm([p.name, p.desc, p.tag, brandOf(p), CATS[p.cat], p.cat].join(" ")) + " "; return p._h; };
+  const hit = (h, tok) => (SYNMAP[tok] || [tok]).some(w => h.includes(w));
+  const num = v => { const n = parseInt(norm(v).replace(/[^\d]/g, ""), 10); return isNaN(n) ? null : n; };
+  const cleanNum = el => { const n = num(el.value); el.value = n == null ? "" : n.toLocaleString("en-US"); };
+
+  function fillBrands() {
+    const set = [...new Set(PRODUCTS.map(brandOf).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    const v = bSel.value;
+    bSel.innerHTML = `<option value="">كل الماركات</option>` + set.map(b => `<option ${b === v ? "selected" : ""}>${esc(b)}</option>`).join("");
+    bSel.closest("label").style.display = set.length ? "" : "none";
+  }
 
   function render() {
     const used = ["all", ...Object.keys(CATS).filter(k => k !== "all" && PRODUCTS.some(p => p.cat === k))];
     fbox.innerHTML = used.length > 2 ? used.map(k => `<button data-c="${k}" class="${k === cur ? "on" : ""}">${CATS[k]}</button>`).join("") : "";
-    const list = PRODUCTS.filter(p => cur === "all" || p.cat === cur);
+    const q = norm(qIn.value), toks = q ? q.split(" ") : [], br = bSel.value, mn = num(minIn.value), mx = num(maxIn.value);
+    qBox.classList.toggle("has", !!qIn.value);
+    const nAct = (br ? 1 : 0) + (mn != null ? 1 : 0) + (mx != null ? 1 : 0), badge = tog.querySelector(".n");
+    badge.hidden = !nAct; badge.textContent = nAct;
+    const list = PRODUCTS.filter(p => (cur === "all" || p.cat === cur)
+      && (!br || brandOf(p) === br)
+      && (mn == null || (p.price != null && p.price >= mn)) && (mx == null || (p.price != null && p.price <= mx))
+      && toks.every(t => hit(hay(p), t) || hit(hay(p), q)));
+    const filtering = toks.length || nAct;
+    info.textContent = filtering ? (list.length ? `لگينا ${list.length} منتج` : "") : "";
     grid.innerHTML = list.length ? list.map(p => {
       const msg = `مرحبا شركة الماس 👋\nأريد أطلب: ${p.name}${p.price ? "\nالسعر: " + fmt(p.price) : ""}\nعنوان التوصيل: `;
       const link = typeof waLink === "function" ? waLink(msg) : "#";
@@ -131,9 +227,18 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
           <div class="pprice ${p.price ? "" : "ask"}">${p.price ? fmt(p.price) : "اسأل عن السعر"}</div>
           <div class="pacts"><button class="padd" data-add="${esc(p.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L21 7H6"/></svg>أضف للسلة</button>
           <a class="pwa" href="${link}" target="_blank" rel="noopener" aria-label="اطلب عبر واتساب"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg></a></div></div></div>`;
-    }).join("") : `<div class="pempty">قريباً</div>`;
+    }).join("") : `<div class="pempty">${filtering ? `ما لگينا منتج يطابق بحثك 🤔<br>جرب كلمة ثانية أو <a href="#" class="preset2" style="color:var(--blue);font-weight:800">امسح الفلاتر</a>` : "قريباً"}</div>`;
   }
+  const resetAll = () => { qIn.value = ""; bSel.value = ""; minIn.value = ""; maxIn.value = ""; cur = "all"; render(); };
   fbox.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { cur = b.dataset.c; render(); } });
+  let qt; qIn.addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(render, 120); });
+  qIn.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); qIn.blur(); } });
+  sec.querySelector(".pclr").onclick = () => { qIn.value = ""; render(); qIn.focus(); };
+  bSel.onchange = render;
+  [minIn, maxIn].forEach(el => { el.addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(render, 250); }); el.addEventListener("blur", () => cleanNum(el)); });
+  sec.querySelector(".preset").onclick = resetAll;
+  grid.addEventListener("click", e => { if (e.target.closest(".preset2")) { e.preventDefault(); resetAll(); } }, true);
+  tog.onclick = () => { const on = fx.classList.toggle("on"); tog.setAttribute("aria-expanded", on); };
   grid.addEventListener("click", e => {
     if (e.target.closest(".pwa")) return;
     const b = e.target.closest("[data-add]");
@@ -144,13 +249,13 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
     setTimeout(() => { b.classList.remove("ok"); b.lastChild.textContent = "أضف للسلة"; }, 1400);
   });
   window.ALMAS_PRODUCTS = () => PRODUCTS;
-  render();
+  fillBrands(); render();
 
   // تحميل المنتجات من لوحة المالك (Firestore) — بدون الصور الكبيرة حتى تبقى الصفحة خفيفة
   const P = "almas-store-60fb6", K = "AIzaSyCDIVfLST2dBZhFbFih2i2G_95eYQhgadE";
   const BASE = `https://firestore.googleapis.com/v1/projects/${P}/databases/(default)/documents/products`;
   const val = v => v == null ? null : ("stringValue" in v ? v.stringValue : "integerValue" in v ? Number(v.integerValue) : "doubleValue" in v ? v.doubleValue : "booleanValue" in v ? v.booleanValue : "timestampValue" in v ? Date.parse(v.timestampValue) : "arrayValue" in v ? (v.arrayValue.values || []).map(val) : null);
-  const MASK = ["name", "desc", "price", "cat", "tag", "hidden", "thumb", "img", "imgCount", "created"].map(f => "mask.fieldPaths=" + f).join("&");
+  const MASK = ["name", "desc", "price", "cat", "tag", "brand", "hidden", "thumb", "img", "imgCount", "created"].map(f => "mask.fieldPaths=" + f).join("&");
 
   // نافذة المنتج: معرض صور كامل
   const ov = document.createElement("div"); ov.className = "pv-ov";
@@ -203,6 +308,6 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
     .then(j => {
       const list = (j.documents || []).map(d => { const f = d.fields || {}, o = { id: d.name.split("/").pop() }; for (const k in f) o[k] = val(f[k]); return o; })
         .filter(p => p.name && !p.hidden).sort((a, b) => (b.created || 0) - (a.created || 0));
-      if (list.length) { PRODUCTS = list; cur = "all"; render(); window.dispatchEvent(new Event("almas:products")); }
+      if (list.length) { PRODUCTS = list; cur = "all"; fillBrands(); render(); window.dispatchEvent(new Event("almas:products")); }
     }).catch(() => {});
 })();
