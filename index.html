@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>شركة الماس لتجارة إكسسوارات الهاتف</title>
 <meta name="description" content="شركة الماس لتجارة إكسسوارات الهاتف: إكسسوارات، هواتف جديدة ومستعملة، رصيد، وصيانة بكل أنواعها. اطلب مباشرة عبر واتساب.">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0b3a6e">
 <meta property="og:title" content="شركة الماس لتجارة إكسسوارات الهاتف">
 <meta property="og:description" content="إكسسوارات، هواتف جديدة ومستعملة، رصيد، وصيانة بكل أنواعها.">
@@ -58,7 +59,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.9);backdrop
 .hero p{font-size:1.1rem;opacity:.9;max-width:520px;margin-bottom:28px}
 .hero .cta{display:flex;gap:12px;flex-wrap:wrap}
 .hero .btn-ghost{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.35)}
-.hero-logo{justify-self:center;width:min(360px,80vw);filter:drop-shadow(0 25px 40px rgba(0,0,0,.35));animation:float 6s ease-in-out infinite}
+.hero-logo{justify-self:center;width:min(360px,80vw);height:auto;aspect-ratio:1/1;object-fit:contain;filter:drop-shadow(0 25px 40px rgba(0,0,0,.35));animation:float 6s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-10px)}}
 .chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
 .chips span{font-size:.85rem;background:rgba(255,255,255,.1);padding:5px 12px;border-radius:10px}
@@ -136,6 +137,22 @@ footer img{width:54px;margin:0 auto 10px}
 @media (max-width:420px){
   .brand small{display:none}
   .nav .btn span{display:none}
+}
+
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0a1320;--card:#111c2c;--text:#e4ecf6;--muted:#9db0c6;--line:#22354d;--ice:#14304d;--shadow:0 10px 30px -12px rgba(0,0,0,.6)}
+  header{background:rgba(10,19,32,.92)}
+  .brand,.head h2,.card h3,.side h3,label{color:#e4ecf6}
+  .repair{background:#0d1726}
+  .repair-list div,.panel,.steps li{background:var(--card)}
+  .tabs{background:#0a1320}
+  .tabs button.on{background:#1a2a40;color:#8fe3f5}
+  input,select,textarea,.amounts button,.btn-ghost{background:#0d1726;color:var(--text)}
+  .amounts button{color:#e4ecf6}
+  .amounts button.on{background:#14304d;color:#8fe3f5}
+  .ic{background:linear-gradient(135deg,#14304d,#183a5c);color:#8fe3f5}
+  .card a.more{color:#6cc4ff}
+  footer{background:#050d18}
 }
 </style>
 </head>
