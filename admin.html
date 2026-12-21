@@ -102,7 +102,8 @@ textarea{min-height:70px;resize:vertical}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;display:none;z-index:60}
 .view{display:none}.view.on{display:block}
 .tabsx{display:flex;gap:6px;margin-bottom:18px;background:var(--card,#fff);border:1px solid var(--line);padding:5px;border-radius:14px}
-.tabsx button{flex:1;background:transparent;color:var(--muted);padding:9px 6px;border-radius:10px;font-weight:700;position:relative}
+.tabsx{overflow-x:auto;scrollbar-width:none}.tabsx::-webkit-scrollbar{display:none}
+.tabsx button{flex:1 0 auto;white-space:nowrap;background:transparent;color:var(--muted);padding:9px 6px;border-radius:10px;font-weight:700;position:relative}
 .tabsx button.on{background:var(--blue);color:#fff}
 .tabsx .n{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:#e53935;color:#fff;font-size:.72rem;margin-inline-start:4px}
 .pane{display:none}.pane.on{display:block}
@@ -161,7 +162,7 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
   </div></div>
 
   <div class="view" id="v-app">
-    <div class="tabsx"><button data-t="orders" class="on">الطلبات<span class="n" id="n-new" hidden></span></button><button data-t="repairs">الصيانة</button><button data-t="used">المستعمل</button><button data-t="prices">الأسعار</button><button data-t="products">المنتجات</button><button data-t="admins">المشرفين</button></div>
+    <div class="tabsx"><button data-t="orders" class="on">الطلبات<span class="n" id="n-new" hidden></span></button><button data-t="offers">العروض</button><button data-t="repairs">الصيانة</button><button data-t="used">المستعمل</button><button data-t="prices">الأسعار</button><button data-t="products">المنتجات</button><button data-t="admins">المشرفين</button></div>
 
     <div class="pane on" id="p-orders">
       <div class="ofilter" id="ofilter"></div>
@@ -172,6 +173,12 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
       <div class="rtools"><input id="r-q" placeholder="ابحث برقم الوصل أو الجهاز أو اسم الزبون"><button class="btn btn-p" id="b-radd">＋ وصل جديد</button></div>
       <div class="ofilter" id="rfilter"></div>
       <div id="rlist"><div class="empty">جاري التحميل...</div></div>
+    </div>
+
+    <div class="pane" id="p-offers">
+      <div class="rtools"><input id="o-q" placeholder="ابحث باسم العرض"><button class="btn btn-p" id="b-oadd">＋ عرض جديد</button></div>
+      <p class="note">العروض الفعّالة تبين بقسم «عروض الأسبوع» وبالشريط الأحمر فوگ الموقع، وتختفي وحدها لما يخلص وقتها.</p>
+      <div class="list" id="olist"><div class="empty">جاري التحميل...</div></div>
     </div>
 
     <div class="pane" id="p-used">
@@ -246,6 +253,27 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
     <button class="btn btn-p" id="r-save">حفظ</button>
     <button class="btn btn-g" id="r-cancel">إلغاء</button>
   </div>
+</div></div>
+<div class="modal" id="omodal"><div class="sheet">
+  <h3 id="om-title">عرض جديد</h3>
+  <label>صورة العرض</label>
+  <div class="gal" id="ogal"></div>
+  <input type="file" id="ofile" accept="image/*" hidden>
+  <label for="o-title">اسم العرض *</label>
+  <input id="o-title" maxlength="80" placeholder="شاحن USAMS 30 واط">
+  <label for="o-desc">وصف قصير</label>
+  <input id="o-desc" maxlength="160" placeholder="منفذين، شحن سريع، أصلي">
+  <div class="row">
+    <div><label for="o-old">السعر قبل</label><input id="o-old" inputmode="numeric" placeholder="25000"></div>
+    <div><label for="o-new">سعر العرض</label><input id="o-new" inputmode="numeric" placeholder="18000"></div>
+  </div>
+  <div class="row">
+    <div><label for="o-cur">العملة</label><select id="o-cur"><option value="IQD">دينار</option><option value="USD">دولار $</option></select></div>
+    <div><label for="o-ends">ينتهي بـ *</label><input id="o-ends" type="datetime-local"></div>
+  </div>
+  <label for="o-active">الحالة</label>
+  <select id="o-active"><option value="1">فعّال (يبين بالموقع)</option><option value="0">موقوف</option></select>
+  <div class="foot"><button class="btn btn-p" id="o-save">حفظ</button><button class="btn btn-g" id="o-cancel">إلغاء</button></div>
 </div></div>
 <div class="modal" id="umodal"><div class="sheet">
   <h3 id="um-title">جهاز مستعمل جديد</h3>
@@ -326,7 +354,7 @@ onAuthStateChanged(auth, async u => {
   }
   $("who").innerHTML = `${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="">` : ""}<button class="out" id="b-out">خروج</button>`;
   $("b-out").onclick = () => signOut(auth);
-  show("v-app"); load(); watchOrders(); loadAdmins(); loadRepairs(); loadPrices(); loadUsed();
+  show("v-app"); load(); watchOrders(); loadAdmins(); loadRepairs(); loadPrices(); loadUsed(); loadOffers();
 });
 
 /* ---------- المظهر ---------- */
@@ -449,6 +477,70 @@ $("rlist").onclick = async e => {
   const dl = e.target.closest("[data-rd]"); if (!dl || !confirm(`تريد تحذف وصل ${dl.dataset.rd} نهائياً؟`)) return;
   try { const bt = writeBatch(db); bt.delete(doc(db, "repairs", dl.dataset.rd)); bt.delete(doc(db, "repairsPrivate", dl.dataset.rd)); await bt.commit(); toast("انحذف الوصل"); loadRepairs(); }
   catch (err) { toast("ما انحذف: " + (err.code || err.message)); } };
+
+/* ---------- العروض ---------- */
+let offers = [], oEdit = null, ocover = null, obusy = false;
+async function loadOffers() {
+  try { const s = await getDocs(collection(db, "offers")); offers = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.ends || 0) - (a.ends || 0)); renderOffers(); }
+  catch (e) { $("olist").innerHTML = `<div class="empty">خطأ: ${esc(e.code || e.message)}</div>`; }
+}
+const omoney = (n, c) => n == null ? "" : c === "USD" ? "$" + Number(n).toLocaleString("en-US") : Number(n).toLocaleString("en-US") + " د.ع";
+const oState = o => o.active === false ? ["موقوف", "#94a3b8"] : (o.ends || 0) <= Date.now() ? ["منتهي", "#e53935"] : ["فعّال", "#1fa855"];
+function renderOffers() {
+  const q = $("o-q").value.trim().toLowerCase();
+  const list = offers.filter(o => !q || String(o.title).toLowerCase().includes(q));
+  $("olist").innerHTML = list.length ? list.map(o => { const [s, c] = oState(o); return `<div class="item"><div class="th">${o.cover ? `<img src="${o.cover}" alt="">` : "🔥"}</div>
+    <div class="info"><b>${esc(o.title)}</b><small><span style="color:${c};font-weight:800">● ${s}</span> · ${omoney(o.newPrice, o.currency)}${o.oldPrice ? ` <s>${omoney(o.oldPrice, o.currency)}</s>` : ""} · ينتهي ${o.ends ? new Date(o.ends).toLocaleString("ar-IQ", { dateStyle: "medium", timeStyle: "short" }) : "—"}</small></div>
+    <div class="acts"><button class="btn btn-g btn-s" data-oe="${o.id}">تعديل</button><button class="btn btn-r btn-s" data-od="${o.id}">حذف</button></div></div>`; }).join("")
+    : `<div class="empty">${offers.length ? "ماكو نتائج." : "ماكو عروض بعد. اضغط «＋ عرض جديد»."}</div>`;
+}
+$("o-q").oninput = renderOffers;
+function drawOGal() {
+  $("ogal").innerHTML = (ocover ? `<div class="g"><img src="${ocover}" alt=""><button class="rm" data-orm="1" aria-label="حذف الصورة">×</button><span class="cv">الغلاف</span></div>` : "")
+    + (obusy ? `<div class="add">جاري تجهيز الصورة...</div>` : !ocover ? `<div class="add" id="o-gadd"><div><b>＋</b>أضف صورة</div></div>` : "");
+  const a = $("o-gadd"); if (a) a.onclick = () => $("ofile").click();
+}
+$("ogal").onclick = e => { if (e.target.closest("[data-orm]")) { ocover = null; drawOGal(); } };
+$("ofile").onchange = async () => {
+  const f = $("ofile").files[0]; $("ofile").value = ""; if (!f) return;
+  obusy = true; drawOGal();
+  try { ocover = await makeCover(await shrink(f, 1000, 150000)); } catch { toast("الصورة ما انقرت"); }
+  obusy = false; drawOGal();
+};
+const toLocalInput = ms => { const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
+function openOffer(o) {
+  oEdit = o ? o.id : null; ocover = o?.cover || null;
+  $("om-title").textContent = o ? "تعديل عرض" : "عرض جديد";
+  $("o-title").value = o?.title || ""; $("o-desc").value = o?.desc || "";
+  $("o-old").value = o?.oldPrice ?? ""; $("o-new").value = o?.newPrice ?? "";
+  $("o-cur").value = o?.currency || "IQD"; $("o-active").value = o?.active === false ? "0" : "1";
+  $("o-ends").value = toLocalInput(o?.ends || Date.now() + 7 * 86400000);
+  drawOGal(); $("omodal").classList.add("on");
+}
+$("b-oadd").onclick = () => openOffer(null);
+$("o-cancel").onclick = () => $("omodal").classList.remove("on");
+$("o-save").onclick = async () => {
+  const title = $("o-title").value.trim(); if (!title) { toast("اكتب اسم العرض"); return; }
+  const ends = new Date($("o-ends").value).getTime(); if (!ends) { toast("حدد وكت انتهاء العرض"); return; }
+  if (obusy) { toast("انتظر لحد ما تخلص الصورة"); return; }
+  const op = num($("o-old").value), np = num($("o-new").value);
+  if (op != null && np != null && np >= op) { toast("سعر العرض لازم يكون أقل من السعر قبل"); return; }
+  $("o-save").disabled = true;
+  const data = { title: title.slice(0, 80), desc: $("o-desc").value.trim().slice(0, 160), oldPrice: op, newPrice: np, currency: $("o-cur").value,
+    ends, active: $("o-active").value === "1", cover: ocover, updated: serverTimestamp() };
+  try {
+    if (oEdit) await updateDoc(doc(db, "offers", oEdit), data);
+    else await addDoc(collection(db, "offers"), { ...data, created: serverTimestamp() });
+    $("omodal").classList.remove("on"); toast("انحفظ العرض ✓"); loadOffers();
+  } catch (e) { toast("ما انحفظ: " + (e.code || e.message)); }
+  $("o-save").disabled = false;
+};
+$("olist").onclick = async e => {
+  const ed = e.target.closest("[data-oe]"); if (ed) { openOffer(offers.find(o => o.id === ed.dataset.oe)); return; }
+  const dl = e.target.closest("[data-od]"); if (!dl) return; const o = offers.find(x => x.id === dl.dataset.od);
+  if (!confirm(`تريد تحذف عرض «${o.title}» نهائياً؟`)) return;
+  try { await deleteDoc(doc(db, "offers", o.id)); toast("انحذف"); loadOffers(); } catch (err) { toast("ما انحذف: " + (err.code || err.message)); }
+};
 
 /* ---------- الأجهزة المستعملة ---------- */
 const UST = { available: "متوفر", reserved: "محجوز", sold: "انباع" };
