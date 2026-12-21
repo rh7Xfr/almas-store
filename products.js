@@ -3,15 +3,16 @@
    لإضافة منتج: انسخ سطر وعدّل عليه.
    - cat: chargers | cases | audio | screen | other
    - price: السعر بالدينار (رقم) أو null = "اسأل عن السعر"
+   (المنتجات الحقيقية تنضاف من لوحة المالك: /admin — هاي القائمة احتياطية بس)
    - img: مسار الصورة داخل مجلد products (مثل "products/usams-30w.webp") أو null
    - tag: شارة صغيرة اختيارية مثل "جديد" أو "أصلي"
    ===================================================== */
-const PRODUCTS = [
+let PRODUCTS = [
   { name: "شاحن USAMS سريع 30 واط GaN", desc: "منفذين USB-C و USB-A، شاشة رقمية، حماية من الحرارة", cat: "chargers", price: null, img: null, tag: "أصلي" },
   { name: "شاحن VOLTME Revo 45 Duo", desc: "45 واط بتقنية GaN، منفذين، شحن سريع وآمن", cat: "chargers", price: null, img: null, tag: "أصلي" }
 ];
 
-const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", audio: "سماعات وإيربودز", screen: "لواسق شاشة", other: "إكسسوارات" };
+const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", audio: "سماعات وإيربودز", screen: "لواسق شاشة", phones: "هواتف", other: "إكسسوارات" };
 
 (function () {
   const css = `
@@ -33,6 +34,7 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   .pbtn{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--wa);color:#fff;border-radius:12px;padding:10px;font-weight:700;font-size:.9rem;margin-top:8px}
   .pbtn svg{width:18px;height:18px}
   .pempty{text-align:center;color:var(--muted);padding:30px 0;grid-column:1/-1}
+  @media (prefers-color-scheme: dark){.pfilter button{background:#0d1726;color:#e4ecf6;border-color:#22354d}.pfilter button.on{background:var(--blue);color:#fff}.pcard{background:#111c2c;border-color:#22354d}.pbody h3{color:#e4ecf6}.pimg{background:linear-gradient(145deg,#14304d,#183a5c)}.pimg svg{color:#8fe3f5}.pprice{color:#6cc4ff}}
   @media (max-width:480px){.pgrid{grid-template-columns:repeat(2,1fr);gap:10px}.pbody{padding:10px 12px 12px}.pbody h3{font-size:.9rem}.pbody p{display:none}}
   `;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
@@ -42,6 +44,7 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
     cases: '<rect x="6" y="2" width="12" height="20" rx="3"/><circle cx="12" cy="6.5" r="1.5"/>',
     audio: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',
     screen: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6l8 8M8 11l5 5"/>',
+    phones: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
     other: '<path d="M12 2l3 6 6 1-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6-1z"/>'
   };
   const icon = c => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[c] || ICONS.other}</svg>`;
@@ -59,18 +62,18 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   const nav = document.querySelector(".links");
   if (nav) { const a = document.createElement("a"); a.href = "#products"; a.textContent = "المنتجات"; nav.insertBefore(a, nav.children[1]); }
 
-  const used = ["all", ...Object.keys(CATS).filter(k => k !== "all" && PRODUCTS.some(p => p.cat === k))];
   const fbox = sec.querySelector(".pfilter"), grid = sec.querySelector(".pgrid");
   let cur = "all";
 
   function render() {
+    const used = ["all", ...Object.keys(CATS).filter(k => k !== "all" && PRODUCTS.some(p => p.cat === k))];
     fbox.innerHTML = used.length > 2 ? used.map(k => `<button data-c="${k}" class="${k === cur ? "on" : ""}">${CATS[k]}</button>`).join("") : "";
     const list = PRODUCTS.filter(p => cur === "all" || p.cat === cur);
     grid.innerHTML = list.length ? list.map(p => {
       const msg = `مرحبا شركة الماس 👋\nأريد أطلب: ${p.name}${p.price ? "\nالسعر: " + fmt(p.price) : ""}\nعنوان التوصيل: `;
       const link = typeof waLink === "function" ? waLink(msg) : "#";
       return `<div class="pcard">
-        <div class="pimg">${p.img ? `<img src="/${esc(p.img)}" alt="${esc(p.name)}" loading="lazy">` : icon(p.cat)}${p.tag ? `<span class="ptag">${esc(p.tag)}</span>` : ""}</div>
+        <div class="pimg">${p.img ? `<img src="${p.img.startsWith("data:") ? p.img : "/" + esc(p.img)}" alt="${esc(p.name)}" loading="lazy">` : icon(p.cat)}${p.tag ? `<span class="ptag">${esc(p.tag)}</span>` : ""}</div>
         <div class="pbody"><h3>${esc(p.name)}</h3>${p.desc ? `<p>${esc(p.desc)}</p>` : ""}
           <div class="pprice ${p.price ? "" : "ask"}">${p.price ? fmt(p.price) : "اسأل عن السعر"}</div>
           <a class="pbtn" href="${link}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg>اطلب الآن</a></div></div>`;
@@ -78,4 +81,15 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   }
   fbox.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { cur = b.dataset.c; render(); } });
   render();
+
+  // تحميل المنتجات من لوحة المالك (Firestore)
+  const P = "almas-store-60fb6", K = "AIzaSyCDIVfLST2dBZhFbFih2i2G_95eYQhgadE";
+  const val = v => v == null ? null : ("stringValue" in v ? v.stringValue : "integerValue" in v ? Number(v.integerValue) : "doubleValue" in v ? v.doubleValue : "booleanValue" in v ? v.booleanValue : "timestampValue" in v ? Date.parse(v.timestampValue) : null);
+  fetch(`https://firestore.googleapis.com/v1/projects/${P}/databases/(default)/documents/products?pageSize=300&key=${K}`)
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(j => {
+      const list = (j.documents || []).map(d => { const f = d.fields || {}, o = {}; for (const k in f) o[k] = val(f[k]); return o; })
+        .filter(p => p.name && !p.hidden).sort((a, b) => (b.created || 0) - (a.created || 0));
+      if (list.length) { PRODUCTS = list; cur = "all"; render(); }
+    }).catch(() => {});
 })();
