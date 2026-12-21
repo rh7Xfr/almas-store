@@ -83,6 +83,17 @@ textarea{min-height:70px;resize:vertical}
 .rep select{width:auto;padding:6px 10px;font-weight:700}
 .rep .links{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .rep .links a,.rep .links button{padding:6px 12px;border-radius:10px;font-weight:700;font-size:.85rem;text-decoration:none}
+.pt{width:100%;border-collapse:collapse;font-size:.85rem;background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.pt th,.pt td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}
+.pt th{background:var(--ice);font-size:.75rem}
+.pt td:first-child{text-align:right;font-weight:800}
+.pt .act{white-space:nowrap}
+.pt .act button{padding:3px 8px;font-size:.78rem;border-radius:8px}
+.pwrap{overflow-x:auto}
+.bt{color:var(--navy);margin:14px 0 6px;font-size:1.05rem}
+.six{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.six .h{font-weight:800;font-size:.85rem;color:var(--navy);grid-column:1/-1;margin-top:8px}
+.bulk textarea{min-height:140px;direction:ltr;font-family:ui-monospace,monospace;font-size:.85rem}
 .st-received{background:#e0e7ff;color:#4338ca}.st-checking{background:#fff3cd;color:#8a6100}.st-repairing{background:#dbeafe;color:#1d4ed8}.st-ready{background:#dcfce7;color:#15803d}.st-delivered{background:#e5e7eb;color:#374151}
 .chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600}
 .chk input{width:auto}
@@ -127,6 +138,8 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
   html[data-theme="dark"] .tabsx button.on{background:var(--blue)}
   html[data-theme="dark"] .ord b,html[data-theme="dark"] .rep-top b{color:#e4ecf6}
   html[data-theme="dark"] .rep{background:#111c2c}
+  html[data-theme="dark"] .pt{background:#111c2c}
+  html[data-theme="dark"] .bt,html[data-theme="dark"] .six .h{color:#e4ecf6}
   html[data-theme="dark"] .ofilter button.on{background:var(--blue);border-color:var(--blue)}
 </style>
 </head>
@@ -148,7 +161,7 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
   </div></div>
 
   <div class="view" id="v-app">
-    <div class="tabsx"><button data-t="orders" class="on">الطلبات<span class="n" id="n-new" hidden></span></button><button data-t="repairs">الصيانة</button><button data-t="products">المنتجات</button><button data-t="admins">المشرفين</button></div>
+    <div class="tabsx"><button data-t="orders" class="on">الطلبات<span class="n" id="n-new" hidden></span></button><button data-t="repairs">الصيانة</button><button data-t="prices">الأسعار</button><button data-t="products">المنتجات</button><button data-t="admins">المشرفين</button></div>
 
     <div class="pane on" id="p-orders">
       <div class="ofilter" id="ofilter"></div>
@@ -159,6 +172,12 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
       <div class="rtools"><input id="r-q" placeholder="ابحث برقم الوصل أو الجهاز أو اسم الزبون"><button class="btn btn-p" id="b-radd">＋ وصل جديد</button></div>
       <div class="ofilter" id="rfilter"></div>
       <div id="rlist"><div class="empty">جاري التحميل...</div></div>
+    </div>
+
+    <div class="pane" id="p-prices">
+      <div class="rtools"><input id="pr-q" placeholder="ابحث بالماركة أو الموديل"><button class="btn btn-p" id="b-padd">＋ موديل</button><button class="btn btn-g" id="b-pbulk">إضافة مجموعة</button></div>
+      <p class="note">هاي الأسعار تبين بصفحة «أسعار التصليح» للزبائن. الخانة الفارغة تبين «—». <a href="/prices.html" target="_blank" style="color:var(--blue);font-weight:700">افتح الصفحة ←</a></p>
+      <div id="plist"><div class="empty">جاري التحميل...</div></div>
     </div>
 
     <div class="pane" id="p-admins">
@@ -222,6 +241,26 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
     <button class="btn btn-g" id="r-cancel">إلغاء</button>
   </div>
 </div></div>
+<div class="modal" id="pmodal"><div class="sheet">
+  <h3 id="pm-title">موديل جديد</h3>
+  <div class="row">
+    <div><label for="p-brand">الماركة *</label><input id="p-brand" list="brands" placeholder="Samsung"><datalist id="brands"></datalist></div>
+    <div><label for="p-model">الموديل *</label><input id="p-model" placeholder="Galaxy A54"></div>
+  </div>
+  <div class="six">
+    <div class="h">الشاشة</div><input id="p-screenC" inputmode="numeric" placeholder="تجاري"><input id="p-screenO" inputmode="numeric" placeholder="أصلي">
+    <div class="h">البطارية</div><input id="p-batteryC" inputmode="numeric" placeholder="تجاري"><input id="p-batteryO" inputmode="numeric" placeholder="أصلي">
+    <div class="h">منفذ الشحن</div><input id="p-portC" inputmode="numeric" placeholder="تجاري"><input id="p-portO" inputmode="numeric" placeholder="أصلي">
+  </div>
+  <p class="ghint">الأسعار بالدينار. اكتب الرقم بس، مثلاً 85000. اترك الخانة فارغة إذا ما متوفر.</p>
+  <div class="foot"><button class="btn btn-p" id="p-save">حفظ</button><button class="btn btn-g" id="p-cancel">إلغاء</button></div>
+</div></div>
+<div class="modal" id="bmodal"><div class="sheet bulk">
+  <h3>إضافة مجموعة موديلات</h3>
+  <p class="ghint" style="margin-bottom:8px">كل موديل بسطر، والقيم مفصولة بعلامة | بهذا الترتيب:<br>الماركة | الموديل | شاشة تجاري | شاشة أصلي | بطارية تجاري | بطارية أصلي | منفذ تجاري | منفذ أصلي<br>إذا الموديل موجود، أسعاره تتحدث.</p>
+  <textarea id="b-text" placeholder="Samsung | Galaxy A54 | 85000 | 120000 | 25000 | 35000 | 15000 | 20000&#10;Apple | iPhone 13 | 110000 | 190000 | 45000 | 70000 | 30000 | 45000"></textarea>
+  <div class="foot"><button class="btn btn-p" id="b-save">إضافة</button><button class="btn btn-g" id="b-cancel">إلغاء</button></div>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script type="module">
@@ -258,7 +297,7 @@ onAuthStateChanged(auth, async u => {
   }
   $("who").innerHTML = `${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="">` : ""}<button class="out" id="b-out">خروج</button>`;
   $("b-out").onclick = () => signOut(auth);
-  show("v-app"); load(); watchOrders(); loadAdmins(); loadRepairs();
+  show("v-app"); load(); watchOrders(); loadAdmins(); loadRepairs(); loadPrices();
 });
 
 /* ---------- المظهر ---------- */
@@ -381,6 +420,69 @@ $("rlist").onclick = async e => {
   const dl = e.target.closest("[data-rd]"); if (!dl || !confirm(`تريد تحذف وصل ${dl.dataset.rd} نهائياً؟`)) return;
   try { const bt = writeBatch(db); bt.delete(doc(db, "repairs", dl.dataset.rd)); bt.delete(doc(db, "repairsPrivate", dl.dataset.rd)); await bt.commit(); toast("انحذف الوصل"); loadRepairs(); }
   catch (err) { toast("ما انحذف: " + (err.code || err.message)); } };
+
+/* ---------- أسعار التصليح ---------- */
+const PF = ["screenC", "screenO", "batteryC", "batteryO", "portC", "portO"];
+let prices = [], pEdit = null;
+const num = v => { const n = parseInt(String(v ?? "").replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[^\d]/g, ""), 10); return isNaN(n) ? null : n; };
+const pid = (b, m) => (b + "-" + m).toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 120) || String(Date.now());
+const pm = n => n ? Number(n).toLocaleString("en-US") : "—";
+async function loadPrices() {
+  try { const s = await getDocs(collection(db, "repairPrices")); prices = s.docs.map(d => ({ id: d.id, ...d.data() })); renderPrices(); }
+  catch (e) { $("plist").innerHTML = `<div class="empty">خطأ: ${esc(e.code || e.message)}</div>`; }
+}
+function renderPrices() {
+  $("brands").innerHTML = [...new Set(prices.map(p => p.brand))].map(b => `<option value="${esc(b)}">`).join("");
+  const q = $("pr-q").value.trim().toLowerCase();
+  const list = prices.filter(p => !q || (p.brand + " " + p.model).toLowerCase().includes(q))
+    .sort((a, b) => a.brand.localeCompare(b.brand) || a.model.localeCompare(b.model, "en", { numeric: true }));
+  if (!list.length) { $("plist").innerHTML = `<div class="empty">${prices.length ? "ماكو نتائج." : "ماكو أسعار بعد. اضغط «＋ موديل» أو «إضافة مجموعة»."}</div>`; return; }
+  const g = {}; list.forEach(p => (g[p.brand] = g[p.brand] || []).push(p));
+  $("plist").innerHTML = Object.entries(g).map(([b, items]) => `<div class="bt">${esc(b)} <small style="color:var(--muted)">(${items.length})</small></div>
+    <div class="pwrap"><table class="pt"><thead><tr><th>الموديل</th><th>شاشة ت</th><th>شاشة أ</th><th>بطارية ت</th><th>بطارية أ</th><th>منفذ ت</th><th>منفذ أ</th><th></th></tr></thead>
+    <tbody>${items.map(p => `<tr><td>${esc(p.model)}</td>${PF.map(f => `<td>${pm(p[f])}</td>`).join("")}<td class="act"><button class="btn btn-g" data-pe="${esc(p.id)}">تعديل</button> <button class="btn btn-r" data-pd="${esc(p.id)}">حذف</button></td></tr>`).join("")}</tbody></table></div>`).join("");
+}
+$("pr-q").oninput = renderPrices;
+function openPrice(p) {
+  pEdit = p ? p.id : null; $("pm-title").textContent = p ? "تعديل الأسعار" : "موديل جديد";
+  $("p-brand").value = p?.brand || ""; $("p-model").value = p?.model || "";
+  PF.forEach(f => $("p-" + f).value = p?.[f] ?? "");
+  $("pmodal").classList.add("on");
+}
+$("b-padd").onclick = () => openPrice(null);
+$("p-cancel").onclick = () => $("pmodal").classList.remove("on");
+$("p-save").onclick = async () => {
+  const brand = $("p-brand").value.trim(), model = $("p-model").value.trim();
+  if (!brand || !model) { toast("اكتب الماركة والموديل"); return; }
+  const id = pEdit || pid(brand, model);
+  if (!pEdit && prices.some(p => p.id === id)) { toast("هذا الموديل موجود، عدّله من القائمة"); return; }
+  const data = { brand: brand.slice(0, 40), model: model.slice(0, 80), updated: serverTimestamp() }; PF.forEach(f => data[f] = num($("p-" + f).value));
+  try { await setDoc(doc(db, "repairPrices", id), data); $("pmodal").classList.remove("on"); toast("انحفظت الأسعار ✓"); loadPrices(); }
+  catch (e) { toast("ما انحفظ: " + (e.code || e.message)); }
+};
+$("plist").onclick = async e => {
+  const ed = e.target.closest("[data-pe]"); if (ed) { openPrice(prices.find(p => p.id === ed.dataset.pe)); return; }
+  const dl = e.target.closest("[data-pd]"); if (!dl) return;
+  const p = prices.find(x => x.id === dl.dataset.pd); if (!confirm(`تريد تحذف ${p.brand} ${p.model}؟`)) return;
+  try { await deleteDoc(doc(db, "repairPrices", p.id)); toast("انحذف"); loadPrices(); } catch (err) { toast("ما انحذف: " + (err.code || err.message)); }
+};
+$("b-pbulk").onclick = () => { $("b-text").value = ""; $("bmodal").classList.add("on"); };
+$("b-cancel").onclick = () => $("bmodal").classList.remove("on");
+$("b-save").onclick = async () => {
+  const lines = $("b-text").value.split("\n").map(l => l.trim()).filter(Boolean), bad = [];
+  const docs = [];
+  lines.forEach((l, i) => { const c = l.split(/[|\t]/).map(x => x.trim());
+    if (c.length < 2 || !c[0] || !c[1]) { bad.push(i + 1); return; }
+    const d = { brand: c[0].slice(0, 40), model: c[1].slice(0, 80) }; PF.forEach((f, k) => d[f] = num(c[k + 2])); docs.push(d); });
+  if (!docs.length) { toast("ما لگيت أسطر صحيحة"); return; }
+  $("b-save").disabled = true;
+  try {
+    for (let i = 0; i < docs.length; i += 400) { const bt = writeBatch(db);
+      docs.slice(i, i + 400).forEach(d => bt.set(doc(db, "repairPrices", pid(d.brand, d.model)), { ...d, updated: serverTimestamp() })); await bt.commit(); }
+    $("bmodal").classList.remove("on"); toast(`انضاف ${docs.length} موديل ✓${bad.length ? " — أسطر ما انقرت: " + bad.join("،") : ""}`); loadPrices();
+  } catch (e) { toast("ما انحفظ: " + (e.code || e.message)); }
+  $("b-save").disabled = false;
+};
 
 /* ---------- المشرفين ---------- */
 let isOwner = false;
