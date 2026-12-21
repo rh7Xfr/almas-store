@@ -224,6 +224,9 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
     <div><label for="f-cat">القسم</label>
       <select id="f-cat"><option value="chargers">شواحن</option><option value="cases">كفرات</option><option value="audio">سماعات وإيربودز</option><option value="screen">لواسق شاشة</option><option value="phones">هواتف</option><option value="other">إكسسوارات أخرى</option></select></div>
   </div>
+  <label for="f-brand">الماركة (اختياري)</label>
+  <input id="f-brand" list="brands-dl" placeholder="مثلاً: USAMS، Anker، Samsung" maxlength="30" dir="auto">
+  <datalist id="brands-dl"><option>USAMS</option><option>Anker</option><option>Baseus</option><option>Joyroom</option><option>Hoco</option><option>Borofone</option><option>Ugreen</option><option>VOLTME</option><option>Remax</option><option>Green Lion</option><option>Apple</option><option>Samsung</option><option>Xiaomi</option><option>Huawei</option><option>Oppo</option><option>Realme</option><option>JBL</option></datalist>
   <label for="f-tag">شارة (اختياري)</label>
   <input id="f-tag" placeholder="مثلاً: أصلي، جديد، عرض" maxlength="20">
   <label class="chk"><input type="checkbox" id="f-hidden"> إخفاء المنتج من الموقع مؤقتاً</label>
@@ -743,7 +746,7 @@ function openForm(p) {
   $("m-title").textContent = p ? "تعديل منتج" : "إضافة منتج";
   $("f-name").value = p?.name || ""; $("f-desc").value = p?.desc || "";
   $("f-price").value = p?.price || ""; $("f-cat").value = p?.cat || "chargers";
-  $("f-tag").value = p?.tag || ""; $("f-hidden").checked = !!p?.hidden;
+  $("f-tag").value = p?.tag || ""; $("f-brand").value = p?.brand || ""; $("f-hidden").checked = !!p?.hidden;
   drawGal();
   $("modal").classList.add("on");
 }
@@ -812,7 +815,7 @@ $("b-save").onclick = async () => {
   let thumb = null;
   try { thumb = imgs.length ? await makeThumb(imgs[0]) : null; } catch {}
   const data = { name, desc: $("f-desc").value.trim(), price: isNaN(pr) ? null : pr, cat: $("f-cat").value,
-    tag: $("f-tag").value.trim(), hidden: $("f-hidden").checked, imgs, thumb, imgCount: imgs.length, img: null, updated: serverTimestamp() };
+    tag: $("f-tag").value.trim(), brand: $("f-brand").value.trim().slice(0, 30), hidden: $("f-hidden").checked, imgs, thumb, imgCount: imgs.length, img: null, updated: serverTimestamp() };
   try {
     if (editId) await updateDoc(doc(db, "products", editId), data);
     else await addDoc(collection(db, "products"), { ...data, created: serverTimestamp() });
