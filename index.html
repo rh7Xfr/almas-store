@@ -6,6 +6,8 @@
 <title>شركة الماس لتجارة إكسسوارات الهاتف</title>
 <meta name="description" content="شركة الماس لتجارة إكسسوارات الهاتف: إكسسوارات، هواتف جديدة ومستعملة، رصيد، وصيانة بكل أنواعها. اطلب مباشرة عبر واتساب.">
 <meta name="color-scheme" content="light dark">
+<script>(function(){var t;try{t=localStorage.getItem("almas-theme")}catch(e){}document.documentElement.setAttribute("data-theme",t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))})()</script>
+
 <meta name="theme-color" content="#0b3a6e">
 <meta property="og:title" content="شركة الماس لتجارة إكسسوارات الهاتف">
 <meta property="og:description" content="إكسسوارات، هواتف جديدة ومستعملة، رصيد، وصيانة بكل أنواعها.">
@@ -139,21 +141,19 @@ footer img{width:54px;margin:0 auto 10px}
   .nav .btn span{display:none}
 }
 
-@media (prefers-color-scheme: dark){
-  :root{--bg:#0a1320;--card:#111c2c;--text:#e4ecf6;--muted:#9db0c6;--line:#22354d;--ice:#14304d;--shadow:0 10px 30px -12px rgba(0,0,0,.6)}
-  header{background:rgba(10,19,32,.92)}
-  .brand,.head h2,.card h3,.side h3,label{color:#e4ecf6}
-  .repair{background:#0d1726}
-  .repair-list div,.panel,.steps li{background:var(--card)}
-  .tabs{background:#0a1320}
-  .tabs button.on{background:#1a2a40;color:#8fe3f5}
-  input,select,textarea,.amounts button,.btn-ghost{background:#0d1726;color:var(--text)}
-  .amounts button{color:#e4ecf6}
-  .amounts button.on{background:#14304d;color:#8fe3f5}
-  .ic{background:linear-gradient(135deg,#14304d,#183a5c);color:#8fe3f5}
-  .card a.more{color:#6cc4ff}
-  footer{background:#050d18}
-}
+html[data-theme="dark"]{--bg:#0a1320;--card:#111c2c;--text:#e4ecf6;--muted:#9db0c6;--line:#22354d;--ice:#14304d;--shadow:0 10px 30px -12px rgba(0,0,0,.6)}
+  html[data-theme="dark"] header{background:rgba(10,19,32,.92)}
+  html[data-theme="dark"] .brand,html[data-theme="dark"] .head h2,html[data-theme="dark"] .card h3,html[data-theme="dark"] .side h3,html[data-theme="dark"] label{color:#e4ecf6}
+  html[data-theme="dark"] .repair{background:#0d1726}
+  html[data-theme="dark"] .repair-list div,html[data-theme="dark"] .panel,html[data-theme="dark"] .steps li{background:var(--card)}
+  html[data-theme="dark"] .tabs{background:#0a1320}
+  html[data-theme="dark"] .tabs button.on{background:#1a2a40;color:#8fe3f5}
+  html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea,html[data-theme="dark"] .amounts button,html[data-theme="dark"] .btn-ghost{background:#0d1726;color:var(--text)}
+  html[data-theme="dark"] .amounts button{color:#e4ecf6}
+  html[data-theme="dark"] .amounts button.on{background:#14304d;color:#8fe3f5}
+  html[data-theme="dark"] .ic{background:linear-gradient(135deg,#14304d,#183a5c);color:#8fe3f5}
+  html[data-theme="dark"] .card a.more{color:#6cc4ff}
+  html[data-theme="dark"] footer{background:#050d18}
 </style>
 </head>
 <body>
@@ -383,5 +383,6 @@ document.getElementById("send").onclick = () => {
 };
 </script>
 <script src="/products.js"></script>
+<script type="module" src="/store.js"></script>
 </body>
 </html>
