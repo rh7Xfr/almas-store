@@ -56,6 +56,15 @@ html[data-theme="dark"] .x-it{background:#111c2c}
 .x-sum{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .x-sum b{color:var(--navy);font-size:1.15rem}
 .x-note{font-size:.8rem;color:var(--muted);margin-bottom:10px}
+.x-ship{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.x-ship label{font-size:.85rem;font-weight:700;color:var(--muted);white-space:nowrap}
+.x-ship select{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--card,#fff);color:inherit;border-radius:12px;padding:9px 10px;font:inherit;font-size:16px}
+.x-lines{border-top:1px dashed var(--line);padding-top:8px;margin-bottom:8px;font-size:.9rem}
+.x-line{display:flex;justify-content:space-between;gap:10px;color:var(--muted);margin-bottom:4px}
+.x-line b{color:var(--ink,#0f172a);font-weight:700}
+.x-line small{font-size:.75rem}
+html[data-theme="dark"] .x-ship select{background:#0d1726;border-color:#22354d}
+html[data-theme="dark"] .x-line b{color:#e4ecf6}
 .x-go{width:100%;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:800;font-size:1rem;background:var(--blue);color:#fff;cursor:pointer}
 .x-go:disabled{opacity:.6}
 .x-go.g{background:#fff;color:#333;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px}
@@ -133,6 +142,23 @@ if (hasCart) {
   const unknown = () => cart.some(i => !i.price);
   const totTxt = () => total() ? fmt(total()) + (unknown() ? " +" : "") : "يتحدد بعد الطلب";
 
+  /* ---- أجور التوصيل حسب المحافظة ---- */
+  const SHIP = window.ALMAS_SHIP;
+  let gov = store.get("almas-gov", "ميسان");
+  const ship = () => SHIP && SHIP.get ? SHIP.get(gov) : null;
+  const grand = () => total() + (ship() ? ship().price : 0);
+  const govSel = id => `<select id="${id}">${GOVS.map(g => `<option ${g === gov ? "selected" : ""}>${g}</option>`).join("")}</select>`;
+  const sumHTML = () => {
+    const s = ship(), items = total();
+    const shipTxt = s ? (s.price === 0 ? "مجاني" : fmt(s.price)) : "يتحدد عند التأكيد";
+    const g = items ? fmt(grand()) + (unknown() ? " +" : "") : "يتحدد بعد الطلب";
+    return `<div class="x-lines"><div class="x-line"><span>المنتجات</span><b>${totTxt()}</b></div>
+      <div class="x-line"><span>التوصيل إلى ${esc(gov)}${s && s.days ? ` <small>(${esc(s.days)})</small>` : ""}</span><b>${shipTxt}</b></div></div>
+      <div class="x-sum"><span>المجموع</span><b>${g}</b></div>`;
+  };
+  const bindGov = id => { const s = $("#" + id, dr); if (s) s.onchange = () => { gov = s.value; store.set("almas-gov", gov); const box = $(".x-sumbox", dr); if (box) box.innerHTML = sumHTML(); }; };
+  window.addEventListener("almas:ship", () => { const box = $(".x-sumbox", dr); if (box) box.innerHTML = sumHTML(); });
+
   function view() {
     $("h3", dr).textContent = step === "cart" ? "السلة" : step === "form" ? "إكمال الطلب" : "تم الطلب";
     if (step === "cart") {
@@ -141,9 +167,10 @@ if (hasCart) {
         return `<div class="x-it"><div class="x-th">${p && (p.thumb || p.img) ? `<img src="${esc((p.thumb || p.img).startsWith("data:") ? (p.thumb || p.img) : "/" + (p.thumb || p.img))}" alt="">` : `<img src="/logo-256.webp" alt="" style="opacity:.5;padding:8px">`}</div>
           <div class="x-in"><b>${esc(i.name)}</b><small>${i.price ? fmt(i.price) : "السعر يتحدد بعد الطلب"}</small>
           <div class="x-q"><button data-m="${esc(i.id)}">−</button><span>${i.qty}</span><button data-p="${esc(i.id)}">+</button><button class="x-rm" data-r="${esc(i.id)}">حذف</button></div></div></div>`; }).join("");
-      foot.innerHTML = `<div class="x-sum"><span>المجموع</span><b>${totTxt()}</b></div>
+      foot.innerHTML = `<div class="x-ship"><label for="x-cgov">التوصيل إلى</label>${govSel("x-cgov")}</div><div class="x-sumbox">${sumHTML()}</div>
         ${unknown() ? `<div class="x-note">بعض المنتجات سعرها يتحدد بعد الطلب، ونتصل بيك نأكد السعر.</div>` : ""}
         <button class="x-go" id="x-next">إكمال الطلب</button>`;
+      bindGov("x-cgov");
       $("#x-next").onclick = () => { step = "form"; view(); };
     } else if (step === "form") form();
   }
@@ -173,18 +200,20 @@ if (hasCart) {
     }
     let prof = {};
     try { const s = await F.getDoc(F.doc(db, "users", u.uid)); if (s.exists()) prof = s.data(); } catch {}
+    if (prof.gov && GOVS.includes(prof.gov) && store.get("almas-gov", null) == null) gov = prof.gov;
     body.innerHTML = `<div class="x-who">${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="">` : ""}${esc(u.email)}</div>
       <div class="x-f">
         <label>الاسم الكامل *</label><input id="x-name" value="${esc(prof.name || u.displayName || "")}" autocomplete="name">
         <label>رقم الهاتف *</label><input id="x-phone" type="tel" inputmode="tel" dir="ltr" style="text-align:right" placeholder="07XXXXXXXXX" value="${esc(prof.phone || "")}" autocomplete="tel">
-        <label>المحافظة *</label><select id="x-gov">${GOVS.map(g => `<option ${g === (prof.gov || "ميسان") ? "selected" : ""}>${g}</option>`).join("")}</select>
+        <label>المحافظة *</label>${govSel("x-gov")}
         <label>العنوان بالتفصيل *</label><input id="x-addr" placeholder="المنطقة - الشارع - أقرب نقطة دالة" value="${esc(prof.addr || "")}">
         <label>ملاحظات (اختياري)</label><textarea id="x-notes" placeholder="مثلاً: لون الكفر، وقت التوصيل..."></textarea>
         <div class="x-note" style="margin-top:10px">الدفع نقداً عند الاستلام.</div>
       </div>`;
-    foot.innerHTML = `<div class="x-sum"><span>المجموع</span><b>${totTxt()}</b></div>
+    foot.innerHTML = `<div class="x-sumbox">${sumHTML()}</div>
       <button class="x-go" id="x-send">تأكيد الطلب</button><div class="x-err" id="x-serr"></div>
       <button class="x-link" style="border:0;background:none;width:100%;cursor:pointer;font:inherit" id="x-back">رجوع للسلة</button>`;
+    bindGov("x-gov");
     $("#x-back").onclick = () => { step = "cart"; view(); };
     $("#x-send").onclick = async () => {
       const v = id => $(id, dr).value.trim();
@@ -198,7 +227,8 @@ if (hasCart) {
       const d = new Date(), no = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
       const order = { no, uid: u.uid, email: u.email || "", name: v("#x-name").slice(0, 80), phone: phone.slice(0, 20), gov: v("#x-gov"), addr: v("#x-addr").slice(0, 300), notes: v("#x-notes").slice(0, 500),
         items: cart.map(i => ({ id: String(i.id).slice(0, 100), name: String(i.name).slice(0, 200), price: i.price || null, qty: i.qty })),
-        total: total(), priceUnknown: unknown(), status: "new", created: F.serverTimestamp() };
+        subtotal: total(), delivery: ship() ? ship().price : null, deliveryDays: ship() ? ship().days || "" : "",
+        total: grand(), priceUnknown: unknown(), status: "new", created: F.serverTimestamp() };
       try {
         await F.addDoc(F.collection(db, "orders"), order);
         F.setDoc(F.doc(db, "users", u.uid), { name: order.name, phone: order.phone, gov: order.gov, addr: order.addr, email: order.email, updated: F.serverTimestamp() }, { merge: true }).catch(() => {});
