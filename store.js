@@ -41,6 +41,7 @@ html[data-theme="dark"] .x-dh h3,html[data-theme="dark"] .x-it b,html[data-theme
 .x-db{flex:1;overflow:auto;padding:14px 16px}
 .x-df{padding:14px 16px;border-top:1px solid var(--line);background:var(--card,#fff)}
 html[data-theme="dark"] .x-df{background:#111c2c}
+html[data-theme="dark"] .x-x{color:#e4ecf6;background:#1a2a40}
 .x-it{display:flex;gap:10px;align-items:center;background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px}
 html[data-theme="dark"] .x-it{background:#111c2c}
 .x-th{width:56px;height:56px;border-radius:10px;background:var(--ice);overflow:hidden;flex:none;display:grid;place-items:center;color:var(--blue)}
