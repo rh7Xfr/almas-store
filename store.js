@@ -138,7 +138,7 @@ if (hasCart) {
     if (step === "cart") {
       if (!cart.length) { body.innerHTML = `<div class="x-empty">السلة فارغة.<br>اختار منتجات من قسم «منتجاتنا».</div>`; foot.innerHTML = ""; return; }
       body.innerHTML = cart.map(i => { const p = prod(i.id);
-        return `<div class="x-it"><div class="x-th">${p && p.img ? `<img src="${p.img.startsWith("data:") ? p.img : "/" + esc(p.img)}" alt="">` : "◆"}</div>
+        return `<div class="x-it"><div class="x-th">${p && (p.thumb || p.img) ? `<img src="${esc((p.thumb || p.img).startsWith("data:") ? (p.thumb || p.img) : "/" + (p.thumb || p.img))}" alt="">` : `<img src="/logo-256.webp" alt="" style="opacity:.5;padding:8px">`}</div>
           <div class="x-in"><b>${esc(i.name)}</b><small>${i.price ? fmt(i.price) : "السعر يتحدد بعد الطلب"}</small>
           <div class="x-q"><button data-m="${esc(i.id)}">−</button><span>${i.qty}</span><button data-p="${esc(i.id)}">+</button><button class="x-rm" data-r="${esc(i.id)}">حذف</button></div></div></div>`; }).join("");
       foot.innerHTML = `<div class="x-sum"><span>المجموع</span><b>${totTxt()}</b></div>
