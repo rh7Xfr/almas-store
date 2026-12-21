@@ -1,0 +1,213 @@
+// السلة + حساب الزبون + زر المظهر — شركة الماس
+import { FIREBASE_CONFIG, SDK } from "/firebase-config.js";
+
+const GOVS = ["ميسان","بغداد","البصرة","ذي قار","واسط","بابل","كربلاء","النجف","القادسية","المثنى","ديالى","صلاح الدين","كركوك","نينوى","الأنبار","أربيل","السليمانية","دهوك","حلبجة"];
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const fmt = n => Number(n).toLocaleString("en-US") + " د.ع";
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+/* ---------- زر المظهر (فاتح / داكن) ---------- */
+const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const theme = () => document.documentElement.getAttribute("data-theme") || "light";
+function setTheme(t, save) {
+  document.documentElement.setAttribute("data-theme", t);
+  if (save) { try { localStorage.setItem("almas-theme", t); } catch {} }
+  document.querySelectorAll(".x-theme").forEach(b => { b.innerHTML = t === "dark" ? SUN : MOON; b.title = t === "dark" ? "المظهر الفاتح" : "المظهر الداكن"; });
+}
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
+  let saved = null; try { saved = localStorage.getItem("almas-theme"); } catch {}
+  if (!saved) setTheme(e.matches ? "dark" : "light", false);
+});
+
+/* ---------- تنسيقات ---------- */
+const css = `
+.x-hbtn{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);background:var(--card,#fff);color:var(--navy);cursor:pointer;flex:none;padding:0}
+.x-hbtn svg{width:20px;height:20px}
+.x-badge{position:absolute;top:-4px;left:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#e53935;color:#fff;font-size:.7rem;font-weight:800;display:grid;place-items:center;font-family:inherit}
+.x-badge[hidden]{display:none}
+.x-tools{display:flex;align-items:center;gap:8px}
+html[data-theme="dark"] .x-hbtn{background:#111c2c;color:#e4ecf6;border-color:#22354d}
+.x-ov{position:fixed;inset:0;background:rgba(7,31,61,.55);z-index:90;display:none}
+.x-ov.on{display:block}
+.x-dr{position:fixed;top:0;bottom:0;left:0;width:min(420px,100%);background:var(--bg);z-index:91;transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:0 0 40px rgba(0,0,0,.3)}
+.x-dr.on{transform:none}
+.x-dh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--card,#fff)}
+.x-dh h3{color:var(--navy);font-size:1.15rem}
+html[data-theme="dark"] .x-dh{background:#111c2c}
+html[data-theme="dark"] .x-dh h3,html[data-theme="dark"] .x-it b,html[data-theme="dark"] .x-sum b,html[data-theme="dark"] .x-f label,html[data-theme="dark"] .x-done h4{color:#e4ecf6}
+.x-x{width:36px;height:36px;border-radius:50%;border:0;background:var(--ice);color:var(--navy);font-size:1.3rem;cursor:pointer;line-height:1}
+.x-db{flex:1;overflow:auto;padding:14px 16px}
+.x-df{padding:14px 16px;border-top:1px solid var(--line);background:var(--card,#fff)}
+html[data-theme="dark"] .x-df{background:#111c2c}
+.x-it{display:flex;gap:10px;align-items:center;background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px}
+html[data-theme="dark"] .x-it{background:#111c2c}
+.x-th{width:56px;height:56px;border-radius:10px;background:var(--ice);overflow:hidden;flex:none;display:grid;place-items:center;color:var(--blue)}
+.x-th img{width:100%;height:100%;object-fit:cover}
+.x-in{flex:1;min-width:0}
+.x-in b{display:block;color:var(--navy);font-size:.9rem;line-height:1.4}
+.x-in small{color:var(--muted);font-size:.8rem}
+.x-q{display:flex;align-items:center;gap:6px;margin-top:4px}
+.x-q button{width:28px;height:28px;border-radius:8px;border:1.5px solid var(--line);background:transparent;color:var(--text);font-weight:800;cursor:pointer;font-family:inherit}
+.x-q span{min-width:20px;text-align:center;font-weight:700}
+.x-rm{border:0;background:none;color:#d93838;font-size:.8rem;font-weight:700;cursor:pointer;font-family:inherit}
+.x-sum{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.x-sum b{color:var(--navy);font-size:1.15rem}
+.x-note{font-size:.8rem;color:var(--muted);margin-bottom:10px}
+.x-go{width:100%;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:800;font-size:1rem;background:var(--blue);color:#fff;cursor:pointer}
+.x-go:disabled{opacity:.6}
+.x-go.g{background:#fff;color:#333;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px}
+.x-go.g svg{width:20px;height:20px}
+.x-empty{text-align:center;color:var(--muted);padding:40px 10px}
+.x-f label{display:block;font-weight:700;font-size:.85rem;margin:10px 0 4px;color:var(--navy)}
+.x-f input,.x-f select,.x-f textarea{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card,#fff);color:var(--text)}
+html[data-theme="dark"] .x-f input,html[data-theme="dark"] .x-f select,html[data-theme="dark"] .x-f textarea{background:#0d1726}
+.x-f textarea{min-height:60px}
+.x-err{color:#d93838;font-weight:700;font-size:.85rem;margin-top:8px}
+.x-who{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+.x-who img{width:26px;height:26px;border-radius:50%}
+.x-done{text-align:center;padding:30px 10px}
+.x-done .ok{width:70px;height:70px;border-radius:50%;background:#1fa855;color:#fff;display:grid;place-items:center;margin:0 auto 14px;font-size:2rem}
+.x-done h4{color:var(--navy);font-size:1.2rem;margin-bottom:6px}
+.x-done p{color:var(--muted)}
+.x-done .no{display:inline-block;margin:12px 0;padding:6px 14px;border-radius:10px;background:var(--ice);color:var(--blue);font-weight:800;direction:ltr}
+.x-link{display:block;text-align:center;margin-top:10px;color:var(--blue);font-weight:700}
+@media (max-width:420px){.x-tools{gap:6px}.x-hbtn{width:36px;height:36px}}
+`;
+const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+
+const ICON_CART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L21 7H6"/></svg>';
+const ICON_USER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+const G_ICON = '<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
+
+/* ---------- أزرار الهيدر ---------- */
+const nav = $("header .nav") || $("header .wrap");
+const tools = document.createElement("div"); tools.className = "x-tools";
+const hasCart = !!document.getElementById("products");
+tools.innerHTML = `<button class="x-hbtn x-theme" aria-label="تبديل المظهر"></button>
+  <a class="x-hbtn" href="/account.html" aria-label="حسابي">${ICON_USER}</a>
+  ${hasCart ? `<button class="x-hbtn" id="x-cartbtn" aria-label="السلة">${ICON_CART}<span class="x-badge" id="x-count" hidden>0</span></button>` : ""}`;
+const waBtn = nav && nav.querySelector(".btn-wa");
+if (waBtn) { waBtn.parentNode.insertBefore(tools, waBtn); tools.appendChild(waBtn); } else if (nav) nav.appendChild(tools);
+tools.querySelector(".x-theme").onclick = () => setTheme(theme() === "dark" ? "light" : "dark", true);
+setTheme(theme(), false);
+
+/* ---------- Firebase (يتحمّل عند الحاجة) ---------- */
+let fb = null;
+async function firebase() {
+  if (fb) return fb;
+  const [{ initializeApp }, A, F] = await Promise.all([import(SDK + "firebase-app.js"), import(SDK + "firebase-auth.js"), import(SDK + "firebase-firestore.js")]);
+  const app = initializeApp(FIREBASE_CONFIG);
+  fb = { A, F, auth: A.getAuth(app), db: F.getFirestore(app) };
+  return fb;
+}
+export { firebase, esc, fmt, GOVS, G_ICON };
+
+/* ---------- السلة ---------- */
+if (hasCart) {
+  let cart = store.get("almas-cart", []);
+  const save = () => { store.set("almas-cart", cart); badge(); };
+  const badge = () => { const n = cart.reduce((a, i) => a + i.qty, 0); const b = $("#x-count"); b.textContent = n; b.hidden = !n; };
+  const prod = id => (window.ALMAS_PRODUCTS ? window.ALMAS_PRODUCTS() : []).find(p => p.id === id);
+
+  window.addEventListener("almas:add", e => {
+    const p = e.detail, it = cart.find(i => i.id === p.id);
+    if (it) it.qty = Math.min(it.qty + 1, 20); else cart.push({ id: p.id, name: p.name, price: p.price ?? null, qty: 1 });
+    save();
+  });
+  window.addEventListener("almas:products", () => { cart.forEach(i => { const p = prod(i.id); if (p) { i.name = p.name; i.price = p.price ?? null; } }); save(); if (dr.classList.contains("on")) view(); });
+
+  const ov = document.createElement("div"); ov.className = "x-ov";
+  const dr = document.createElement("aside"); dr.className = "x-dr"; dr.setAttribute("aria-label", "السلة");
+  dr.innerHTML = `<div class="x-dh"><h3>السلة</h3><button class="x-x" aria-label="إغلاق">×</button></div><div class="x-db"></div><div class="x-df"></div>`;
+  document.body.append(ov, dr);
+  const body = $(".x-db", dr), foot = $(".x-df", dr);
+  let step = "cart";
+  const open = () => { step = "cart"; view(); ov.classList.add("on"); dr.classList.add("on"); };
+  const close = () => { ov.classList.remove("on"); dr.classList.remove("on"); };
+  $("#x-cartbtn").onclick = open; ov.onclick = close; $(".x-x", dr).onclick = close;
+
+  const total = () => cart.reduce((a, i) => a + (i.price || 0) * i.qty, 0);
+  const unknown = () => cart.some(i => !i.price);
+  const totTxt = () => total() ? fmt(total()) + (unknown() ? " +" : "") : "يتحدد بعد الطلب";
+
+  function view() {
+    $("h3", dr).textContent = step === "cart" ? "السلة" : step === "form" ? "إكمال الطلب" : "تم الطلب";
+    if (step === "cart") {
+      if (!cart.length) { body.innerHTML = `<div class="x-empty">السلة فارغة.<br>اختار منتجات من قسم «منتجاتنا».</div>`; foot.innerHTML = ""; return; }
+      body.innerHTML = cart.map(i => { const p = prod(i.id);
+        return `<div class="x-it"><div class="x-th">${p && p.img ? `<img src="${p.img.startsWith("data:") ? p.img : "/" + esc(p.img)}" alt="">` : "◆"}</div>
+          <div class="x-in"><b>${esc(i.name)}</b><small>${i.price ? fmt(i.price) : "السعر يتحدد بعد الطلب"}</small>
+          <div class="x-q"><button data-m="${esc(i.id)}">−</button><span>${i.qty}</span><button data-p="${esc(i.id)}">+</button><button class="x-rm" data-r="${esc(i.id)}">حذف</button></div></div></div>`; }).join("");
+      foot.innerHTML = `<div class="x-sum"><span>المجموع</span><b>${totTxt()}</b></div>
+        ${unknown() ? `<div class="x-note">بعض المنتجات سعرها يتحدد بعد الطلب، ونتصل بيك نأكد السعر.</div>` : ""}
+        <button class="x-go" id="x-next">إكمال الطلب</button>`;
+      $("#x-next").onclick = () => { step = "form"; view(); };
+    } else if (step === "form") form();
+  }
+  body.addEventListener("click", e => {
+    const t = e.target, id = t.dataset.m || t.dataset.p || t.dataset.r; if (!id) return;
+    const it = cart.find(i => i.id === id); if (!it) return;
+    if (t.dataset.p) it.qty = Math.min(it.qty + 1, 20);
+    if (t.dataset.m) it.qty--;
+    if (t.dataset.r || it.qty < 1) cart = cart.filter(i => i !== it);
+    save(); view();
+  });
+
+  async function form() {
+    body.innerHTML = `<div class="x-empty">جاري التحميل...</div>`; foot.innerHTML = "";
+    let f;
+    try { f = await firebase(); } catch { body.innerHTML = `<div class="x-empty">ما گدرنا نتصل. تأكد من الإنترنت وجرب مرة ثانية.</div>`; return; }
+    const { A, F, auth, db } = f;
+    await auth.authStateReady();
+    const u = auth.currentUser;
+    if (!u) {
+      body.innerHTML = `<div class="x-empty">حتى تكمل الطلب وتتابعه، سجّل دخول بحساب Google.<br>مرة وحدة بس، وبعدها نتذكرك.</div>`;
+      foot.innerHTML = `<button class="x-go g" id="x-login">${G_ICON}الدخول بحساب Google</button><div class="x-err" id="x-lerr"></div>
+        <button class="x-link" style="border:0;background:none;width:100%;cursor:pointer;font:inherit" id="x-back">رجوع للسلة</button>`;
+      $("#x-login").onclick = async () => { try { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); form(); } catch (e) { $("#x-lerr").textContent = "ما تم تسجيل الدخول: " + (e.code || e.message); } };
+      $("#x-back").onclick = () => { step = "cart"; view(); };
+      return;
+    }
+    let prof = {};
+    try { const s = await F.getDoc(F.doc(db, "users", u.uid)); if (s.exists()) prof = s.data(); } catch {}
+    body.innerHTML = `<div class="x-who">${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="">` : ""}${esc(u.email)}</div>
+      <div class="x-f">
+        <label>الاسم الكامل *</label><input id="x-name" value="${esc(prof.name || u.displayName || "")}" autocomplete="name">
+        <label>رقم الهاتف *</label><input id="x-phone" type="tel" inputmode="tel" dir="ltr" style="text-align:right" placeholder="07XXXXXXXXX" value="${esc(prof.phone || "")}" autocomplete="tel">
+        <label>المحافظة *</label><select id="x-gov">${GOVS.map(g => `<option ${g === (prof.gov || "ميسان") ? "selected" : ""}>${g}</option>`).join("")}</select>
+        <label>العنوان بالتفصيل *</label><input id="x-addr" placeholder="المنطقة - الشارع - أقرب نقطة دالة" value="${esc(prof.addr || "")}">
+        <label>ملاحظات (اختياري)</label><textarea id="x-notes" placeholder="مثلاً: لون الكفر، وقت التوصيل..."></textarea>
+        <div class="x-note" style="margin-top:10px">الدفع نقداً عند الاستلام.</div>
+      </div>`;
+    foot.innerHTML = `<div class="x-sum"><span>المجموع</span><b>${totTxt()}</b></div>
+      <button class="x-go" id="x-send">تأكيد الطلب</button><div class="x-err" id="x-serr"></div>
+      <button class="x-link" style="border:0;background:none;width:100%;cursor:pointer;font:inherit" id="x-back">رجوع للسلة</button>`;
+    $("#x-back").onclick = () => { step = "cart"; view(); };
+    $("#x-send").onclick = async () => {
+      const v = id => $(id, dr).value.trim();
+      const phone = v("#x-phone").replace(/[^\d+]/g, "");
+      const err = m => $("#x-serr").textContent = m;
+      if (!v("#x-name")) return err("اكتب اسمك");
+      if (phone.length < 10 || phone.length > 15) return err("اكتب رقم هاتف صحيح");
+      if (v("#x-addr").length < 4) return err("اكتب العنوان بالتفصيل");
+      if (!cart.length) return err("السلة فارغة");
+      const btn = $("#x-send"); btn.disabled = true; btn.textContent = "جاري الإرسال..."; err("");
+      const d = new Date(), no = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+      const order = { no, uid: u.uid, email: u.email || "", name: v("#x-name").slice(0, 80), phone: phone.slice(0, 20), gov: v("#x-gov"), addr: v("#x-addr").slice(0, 300), notes: v("#x-notes").slice(0, 500),
+        items: cart.map(i => ({ id: String(i.id).slice(0, 100), name: String(i.name).slice(0, 200), price: i.price || null, qty: i.qty })),
+        total: total(), priceUnknown: unknown(), status: "new", created: F.serverTimestamp() };
+      try {
+        await F.addDoc(F.collection(db, "orders"), order);
+        F.setDoc(F.doc(db, "users", u.uid), { name: order.name, phone: order.phone, gov: order.gov, addr: order.addr, email: order.email, updated: F.serverTimestamp() }, { merge: true }).catch(() => {});
+        cart = []; save(); step = "done";
+        $("h3", dr).textContent = "تم الطلب";
+        body.innerHTML = `<div class="x-done"><div class="ok">✓</div><h4>وصلنا طلبك!</h4><p>رقم الطلب</p><div class="no">${esc(no)}</div>
+          <p>راح نتصل بيك على ${esc(order.phone)} حتى نأكد الطلب ونرتب التوصيل.</p><a class="x-link" href="/account.html">تابع طلباتي ←</a></div>`;
+        foot.innerHTML = "";
+      } catch (e) { btn.disabled = false; btn.textContent = "تأكيد الطلب"; err("ما انرسل الطلب: " + (e.code || e.message)); }
+    };
+  }
+  badge();
+}
