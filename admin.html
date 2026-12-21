@@ -74,6 +74,16 @@ textarea{min-height:70px;resize:vertical}
 .gal .add{aspect-ratio:1/1;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:.78rem;font-weight:700;background:var(--bg);cursor:pointer;padding:4px;line-height:1.4}
 .gal .add b{display:block;font-size:1.6rem;color:var(--blue);line-height:1}
 .ghint{color:var(--muted);font-size:.78rem;margin-top:6px}
+.rtools{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.rtools input{flex:1;min-width:160px}
+.rep{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.rep-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.rep-top b{color:var(--navy)}
+.rep .meta{color:var(--muted);font-size:.85rem;line-height:1.8;margin:4px 0 6px}
+.rep select{width:auto;padding:6px 10px;font-weight:700}
+.rep .links{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.rep .links a,.rep .links button{padding:6px 12px;border-radius:10px;font-weight:700;font-size:.85rem;text-decoration:none}
+.st-received{background:#e0e7ff;color:#4338ca}.st-checking{background:#fff3cd;color:#8a6100}.st-repairing{background:#dbeafe;color:#1d4ed8}.st-ready{background:#dcfce7;color:#15803d}.st-delivered{background:#e5e7eb;color:#374151}
 .chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600}
 .chk input{width:auto}
 .sheet .foot{display:flex;gap:8px;margin-top:18px}
@@ -115,7 +125,8 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
   html[data-theme="dark"] .hidden-badge{background:#22354d;color:#c9d6e6}
   html[data-theme="dark"] .tabsx,html[data-theme="dark"] .ord,html[data-theme="dark"] .ofilter button{background:#111c2c}
   html[data-theme="dark"] .tabsx button.on{background:var(--blue)}
-  html[data-theme="dark"] .ord b{color:#e4ecf6}
+  html[data-theme="dark"] .ord b,html[data-theme="dark"] .rep-top b{color:#e4ecf6}
+  html[data-theme="dark"] .rep{background:#111c2c}
   html[data-theme="dark"] .ofilter button.on{background:var(--blue);border-color:var(--blue)}
 </style>
 </head>
@@ -137,11 +148,17 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
   </div></div>
 
   <div class="view" id="v-app">
-    <div class="tabsx"><button data-t="orders" class="on">الطلبات<span class="n" id="n-new" hidden></span></button><button data-t="products">المنتجات</button><button data-t="admins">المشرفين</button></div>
+    <div class="tabsx"><button data-t="orders" class="on">الطلبات<span class="n" id="n-new" hidden></span></button><button data-t="repairs">الصيانة</button><button data-t="products">المنتجات</button><button data-t="admins">المشرفين</button></div>
 
     <div class="pane on" id="p-orders">
       <div class="ofilter" id="ofilter"></div>
       <div id="olist"><div class="empty">جاري التحميل...</div></div>
+    </div>
+
+    <div class="pane" id="p-repairs">
+      <div class="rtools"><input id="r-q" placeholder="ابحث برقم الوصل أو الجهاز أو اسم الزبون"><button class="btn btn-p" id="b-radd">＋ وصل جديد</button></div>
+      <div class="ofilter" id="rfilter"></div>
+      <div id="rlist"><div class="empty">جاري التحميل...</div></div>
     </div>
 
     <div class="pane" id="p-admins">
@@ -183,12 +200,34 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
     <button class="btn btn-g" id="b-cancel">إلغاء</button>
   </div>
 </div></div>
+<div class="modal" id="rmodal"><div class="sheet">
+  <h3 id="rm-title">وصل صيانة جديد</h3>
+  <div class="row">
+    <div><label for="r-no">رقم الوصل *</label><input id="r-no" dir="ltr" maxlength="30" placeholder="مثلاً 1024"></div>
+    <div><label for="r-status">الحالة</label><select id="r-status"></select></div>
+  </div>
+  <label for="r-device">نوع الجهاز *</label>
+  <input id="r-device" placeholder="مثلاً: آيفون 13 برو — أزرق">
+  <label for="r-issue">العطل</label>
+  <textarea id="r-issue" placeholder="مثلاً: تبديل شاشة + بطارية"></textarea>
+  <label for="r-price">السعر (دينار)</label>
+  <input id="r-price" inputmode="numeric" placeholder="فارغ = يتحدد بعد الفحص">
+  <div class="row">
+    <div><label for="r-name">اسم الزبون</label><input id="r-name"></div>
+    <div><label for="r-phone">رقم الزبون</label><input id="r-phone" type="tel" dir="ltr" placeholder="07XXXXXXXXX"></div>
+  </div>
+  <p class="ghint">اسم الزبون ورقمه يبينون بس هنا باللوحة. صفحة «تابع تصليح جهازك» تعرض الجهاز والعطل والحالة والسعر بس.</p>
+  <div class="foot">
+    <button class="btn btn-p" id="r-save">حفظ</button>
+    <button class="btn btn-g" id="r-cancel">إلغاء</button>
+  </div>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, getDocs, getDoc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, getDocs, getDoc, setDoc, onSnapshot, serverTimestamp, arrayUnion, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { FIREBASE_CONFIG, OWNERS } from "/firebase-config.js";
 
 const app = initializeApp(FIREBASE_CONFIG);
@@ -219,7 +258,7 @@ onAuthStateChanged(auth, async u => {
   }
   $("who").innerHTML = `${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="">` : ""}<button class="out" id="b-out">خروج</button>`;
   $("b-out").onclick = () => signOut(auth);
-  show("v-app"); load(); watchOrders(); loadAdmins();
+  show("v-app"); load(); watchOrders(); loadAdmins(); loadRepairs();
 });
 
 /* ---------- المظهر ---------- */
@@ -271,6 +310,77 @@ $("olist").onchange = async e => { const id = e.target.dataset.s; if (!id) retur
   try { await updateDoc(doc(db, "orders", id), { status: e.target.value, updated: serverTimestamp() }); toast("انحدثت حالة الطلب ✓"); } catch (err) { toast("ما انحدث: " + (err.code || err.message)); } };
 $("olist").onclick = async e => { const id = e.target.dataset.od; if (!id || !confirm("تريد تحذف هذا الطلب نهائياً؟")) return;
   try { await deleteDoc(doc(db, "orders", id)); toast("انحذف الطلب"); } catch (err) { toast("ما انحذف: " + (err.code || err.message)); } };
+
+/* ---------- الصيانة ---------- */
+const RS = { received: "استلمناه", checking: "قيد الفحص", repairing: "قيد التصليح", ready: "جاهز للاستلام", delivered: "تم التسليم" };
+const SITE = location.origin;
+let reps = [], rfil = "active", rEdit = null;
+const rnorm = s => String(s || "").trim().toUpperCase().replace(/\s+/g, "").replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[^A-Z0-9-]/g, "");
+$("r-status").innerHTML = Object.entries(RS).map(([k, t]) => `<option value="${k}">${t}</option>`).join("");
+async function loadRepairs() {
+  try {
+    const [a, b] = await Promise.all([getDocs(collection(db, "repairs")), getDocs(collection(db, "repairsPrivate"))]);
+    const priv = {}; b.docs.forEach(d => priv[d.id] = d.data());
+    reps = a.docs.map(d => ({ no: d.id, ...d.data(), ...(priv[d.id] || {}) })).sort((x, y) => (y.updated?.seconds || 0) - (x.updated?.seconds || 0));
+    renderRepairs();
+  } catch (e) { $("rlist").innerHTML = `<div class="empty">خطأ: ${esc(e.code || e.message)}</div>`; }
+}
+function renderRepairs() {
+  const F = { active: ["الحالية", r => r.status !== "delivered"], ready: ["جاهزة", r => r.status === "ready"], delivered: ["المسلّمة", r => r.status === "delivered"], all: ["الكل", () => true] };
+  $("rfilter").innerHTML = Object.entries(F).map(([k, [t]]) => `<button data-f="${k}" class="${k === rfil ? "on" : ""}">${t} (${reps.filter(F[k][1]).length})</button>`).join("");
+  const q = $("r-q").value.trim().toLowerCase();
+  const list = reps.filter(F[rfil][1]).filter(r => !q || [r.no, r.device, r.name, r.phone, r.issue].some(x => String(x || "").toLowerCase().includes(q)));
+  $("rlist").innerHTML = list.length ? list.map(r => { const ph = String(r.phone || "").replace(/[^\d]/g, ""), intl = ph.startsWith("0") ? "964" + ph.slice(1) : ph;
+    const link = `${SITE}/repair.html?no=${encodeURIComponent(r.no)}`;
+    const msg = `مرحبا ${r.name || ""} 👋\nهذا تحديث على جهازك (${r.device || ""}) من شركة الماس.\nالحالة: ${RS[r.status] || ""}${r.price ? "\nالسعر: " + fmt(r.price) : ""}\nتگدر تتابعه من هنا: ${link}`;
+    return `<div class="rep"><div class="rep-top"><b>وصل <span dir="ltr">${esc(r.no)}</span> — ${esc(r.device)}</b><span class="st st-${esc(r.status)}">${RS[r.status] || ""}</span></div>
+      <div class="meta">${r.issue ? `🔧 ${esc(r.issue)}<br>` : ""}💰 ${r.price ? fmt(r.price) : "السعر يتحدد بعد الفحص"}<br>👤 ${esc(r.name || "—")} — <span dir="ltr">${esc(r.phone || "—")}</span></div>
+      <div class="rep-top"><select data-rs="${esc(r.no)}">${Object.entries(RS).map(([k, t]) => `<option value="${k}" ${k === r.status ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+      <div class="links">${ph ? `<a class="l-call" href="tel:+${intl}">📞 اتصال</a><a class="l-wa" href="https://wa.me/${intl}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">أرسل الحالة بالواتساب</a>` : ""}
+        <button class="btn btn-g btn-s" data-re="${esc(r.no)}">تعديل</button>${isOwner ? `<button class="btn btn-r btn-s" data-rd="${esc(r.no)}">حذف</button>` : ""}</div></div>`; }).join("")
+    : `<div class="empty">ماكو وصولات هنا.</div>`;
+}
+$("r-q").oninput = renderRepairs;
+$("rfilter").onclick = e => { const b = e.target.closest("[data-f]"); if (b) { rfil = b.dataset.f; renderRepairs(); } };
+function openRepair(r) {
+  rEdit = r ? r.no : null;
+  $("rm-title").textContent = r ? "تعديل وصل" : "وصل صيانة جديد";
+  $("r-no").value = r?.no || ""; $("r-no").disabled = !!r;
+  $("r-status").value = r?.status || "received"; $("r-device").value = r?.device || ""; $("r-issue").value = r?.issue || "";
+  $("r-price").value = r?.price || ""; $("r-name").value = r?.name || ""; $("r-phone").value = r?.phone || "";
+  $("rmodal").classList.add("on");
+}
+$("b-radd").onclick = () => openRepair(null);
+$("r-cancel").onclick = () => $("rmodal").classList.remove("on");
+$("r-save").onclick = async () => {
+  const no = rEdit || rnorm($("r-no").value), device = $("r-device").value.trim();
+  if (!no) { toast("اكتب رقم الوصل (أرقام أو حروف إنگليزية)"); return; }
+  if (!device) { toast("اكتب نوع الجهاز"); return; }
+  const pr = parseInt($("r-price").value.replace(/[^\d]/g, ""), 10), status = $("r-status").value;
+  const old = reps.find(r => r.no === no);
+  if (!rEdit && old) { toast("هذا رقم الوصل موجود، اختار رقم ثاني أو عدّل القديم"); return; }
+  const now = Date.now();
+  const pub = { device: device.slice(0, 120), issue: $("r-issue").value.trim().slice(0, 300), price: isNaN(pr) ? null : pr, status, updated: serverTimestamp() };
+  if (!old) { pub.created = serverTimestamp(); pub.history = [{ s: status, t: now }]; }
+  else if (old.status !== status) pub.history = arrayUnion({ s: status, t: now });
+  $("r-save").disabled = true;
+  try {
+    const bt = writeBatch(db);
+    bt.set(doc(db, "repairs", no), pub, { merge: true });
+    bt.set(doc(db, "repairsPrivate", no), { name: $("r-name").value.trim().slice(0, 80), phone: $("r-phone").value.replace(/[^\d+]/g, "").slice(0, 20), updated: serverTimestamp() }, { merge: true });
+    await bt.commit();
+    $("rmodal").classList.remove("on"); toast(`انحفظ وصل ${no} ✓`); loadRepairs();
+  } catch (e) { toast("ما انحفظ: " + (e.code || e.message)); }
+  $("r-save").disabled = false;
+};
+$("rlist").onchange = async e => { const no = e.target.dataset.rs; if (!no) return;
+  try { await updateDoc(doc(db, "repairs", no), { status: e.target.value, history: arrayUnion({ s: e.target.value, t: Date.now() }), updated: serverTimestamp() }); toast("انحدثت الحالة ✓"); loadRepairs(); }
+  catch (err) { toast("ما انحدثت: " + (err.code || err.message)); } };
+$("rlist").onclick = async e => {
+  const ed = e.target.closest("[data-re]"); if (ed) { openRepair(reps.find(r => r.no === ed.dataset.re)); return; }
+  const dl = e.target.closest("[data-rd]"); if (!dl || !confirm(`تريد تحذف وصل ${dl.dataset.rd} نهائياً؟`)) return;
+  try { const bt = writeBatch(db); bt.delete(doc(db, "repairs", dl.dataset.rd)); bt.delete(doc(db, "repairsPrivate", dl.dataset.rd)); await bt.commit(); toast("انحذف الوصل"); loadRepairs(); }
+  catch (err) { toast("ما انحذف: " + (err.code || err.message)); } };
 
 /* ---------- المشرفين ---------- */
 let isOwner = false;
