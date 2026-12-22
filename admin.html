@@ -120,6 +120,12 @@ textarea{min-height:70px;resize:vertical}
 @media (max-width:420px){.crrow{gap:6px}.crrow input{padding:10px 8px}.crrow .cdel{width:38px}}
 .shrow.off{opacity:.5}.shrow label input{width:18px;height:18px;padding:0;margin:0}
 .shhead{display:grid;grid-template-columns:1.1fr 1fr 1.1fr auto;gap:8px;font-size:.75rem;color:var(--muted);font-weight:700;padding:0 10px 4px}
+.lcard{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:14px}
+.lcb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#lc-msg{margin-top:10px;font-size:.9rem;line-height:1.7}#lc-msg:empty{display:none}#lc-msg.bad{color:#d93838;font-weight:700}#lc-msg.warn{color:#b45309;font-weight:700}
+html[data-theme="dark"] #lc-msg.bad{color:#ff8a8a}html[data-theme="dark"] #lc-msg.warn{color:#ffc043}
+#lc-del[hidden]{display:none}
+#lc-map iframe{display:block;width:100%;height:260px;border:0;border-radius:12px;margin-top:10px;background:var(--bg)}
 .shsave{position:sticky;bottom:0;padding:10px 0;background:linear-gradient(transparent,var(--bg) 35%)}.shsave .btn{width:100%}
 html[data-theme="dark"] .shrow{background:#111c2c;border-color:#22354d}
 @media (max-width:520px){.shrow,.shhead{grid-template-columns:1fr 1fr}.shrow b{grid-column:1/-1}.shhead{display:none}.shrow label{grid-column:1/-1}}
@@ -178,7 +184,7 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
   </div></div>
 
   <div class="view" id="v-app">
-    <div class="tabsx"><button data-t="orders" class="on">الطلبات<span class="n" id="n-new" hidden></span></button><button data-t="offers">العروض</button><button data-t="repairs">الصيانة</button><button data-t="used">المستعمل</button><button data-t="credit">الرصيد</button><button data-t="ship">التوصيل</button><button data-t="prices">الأسعار</button><button data-t="products">المنتجات</button><button data-t="reviews">الآراء<span class="n" id="n-rv" hidden></span></button><button data-t="admins">المشرفين</button></div>
+    <div class="tabsx"><button data-t="orders" class="on">الطلبات<span class="n" id="n-new" hidden></span></button><button data-t="offers">العروض</button><button data-t="repairs">الصيانة</button><button data-t="used">المستعمل</button><button data-t="credit">الرصيد</button><button data-t="ship">التوصيل</button><button data-t="loc">الموقع</button><button data-t="prices">الأسعار</button><button data-t="products">المنتجات</button><button data-t="reviews">الآراء<span class="n" id="n-rv" hidden></span></button><button data-t="admins">المشرفين</button></div>
 
     <div class="pane on" id="p-orders">
       <div class="ofilter" id="ofilter"></div>
@@ -208,6 +214,19 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
       <div class="shbulk"><input id="sh-all" inputmode="numeric" placeholder="سعر واحد لكل المحافظات"><button class="btn btn-g btn-s" id="sh-apply">طبّق على الكل</button></div>
       <div id="shlist"><div class="empty">جاري التحميل...</div></div>
       <div class="shsave"><button class="btn btn-p" id="sh-save">حفظ أجور التوصيل</button></div>
+    </div>
+
+    <div class="pane" id="p-loc">
+      <p class="note">مكان المحل على الخريطة. تبين بقسم «تواصل معنا» ويا زر «افتح بالخرائط». إذا ما محفوظ مكان، الخريطة ما تطلع للزبائن.</p>
+      <div class="lcard">
+        <label for="lc-in">الإحداثيات أو رابط خرائط Google</label>
+        <input id="lc-in" dir="ltr" autocomplete="off" placeholder="31.xxxxxx, 47.xxxxxx">
+        <div class="lcb"><button class="btn btn-g btn-s" id="lc-gps">أني بالمحل، خذ موقعي هسه</button></div>
+        <div id="lc-msg" role="status"></div>
+        <div id="lc-map"></div>
+        <div class="lcb"><button class="btn btn-p" id="lc-save" disabled>حفظ</button><button class="btn btn-r" id="lc-del" hidden>شيل الخريطة</button></div>
+      </div>
+      <p class="note" style="margin-top:14px"><b>شلون تجيب الإحداثيات من تلفونك:</b> افتح خرائط Google، ودوس دوسة طويلة على مكان المحل. تطلعلك أرقام بمربع البحث فوگ، انسخها والصقها هنا.</p>
     </div>
 
     <div class="pane" id="p-used">
@@ -392,7 +411,7 @@ onAuthStateChanged(auth, async u => {
   }
   $("who").innerHTML = `${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="">` : ""}<button class="out" id="b-out">خروج</button>`;
   $("b-out").onclick = () => signOut(auth);
-  show("v-app"); load(); watchOrders(); loadAdmins(); loadRepairs(); loadPrices(); loadUsed(); loadOffers(); loadShip(); loadCredit(); watchReviews();
+  show("v-app"); load(); watchOrders(); loadAdmins(); loadRepairs(); loadPrices(); loadUsed(); loadOffers(); loadShip(); loadCredit(); watchReviews(); loadLoc();
 });
 
 /* ---------- المظهر ---------- */
@@ -599,6 +618,65 @@ $("sh-save").onclick = async () => {
   try { await setDoc(doc(db, "settings", "shipping"), { rates, updated: serverTimestamp() }); shRates = rates; toast("انحفظت أجور التوصيل ✓ وتبين بالموقع هسه"); }
   catch (e) { toast("ما انحفظت: " + (e.code || e.message)); }
   $("sh-save").disabled = false;
+};
+
+/* ---------- موقع المحل على الخريطة ---------- */
+let locSaved = null, locNow = null, locAcc = 0;
+// يقبل: أرقام (31.5, 47.3)، درجات ودقائق، أو رابط خرائط Google الطويل
+function parseLoc(raw) {
+  let s = String(raw || "").replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/\u066b/g, ".").replace(/\u060c/g, ",").replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").trim();
+  if (!s) return null;
+  try { s = decodeURIComponent(s); } catch {}
+  let p = null, m;
+  if ((m = [...s.matchAll(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/g)].pop())) p = [m[1], m[2]];
+  else if ((m = s.match(/[?&](?:q|query|ll|destination|daddr)=(?:loc:)?(-?\d+\.\d+),[\s+]*(-?\d+\.\d+)/i))) p = [m[1], m[2]];
+  else if ((m = s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/))) p = [m[1], m[2]];
+  else if (/goo\.gl|g\.co\//i.test(s)) return { err: "هذا رابط مختصر وما بيه أرقام. افتحه، ودوس دوسة طويلة على المكان، وانسخ الأرقام اللي تطلع." };
+  else if ((m = s.match(/(\d{1,3})\s*°\s*(\d{1,2})\s*['′’]\s*([\d.]+)\s*["″”]*\s*N[\s,+]*(\d{1,3})\s*°\s*(\d{1,2})\s*['′’]\s*([\d.]+)\s*["″”]*\s*E/i))) p = [+m[1] + m[2] / 60 + m[3] / 3600, +m[4] + m[5] / 60 + m[6] / 3600];
+  else if ((m = s.match(/(-?\d{1,3}\.\d+)[°\s,;+NnEe]+(-?\d{1,3}\.\d+)/))) p = [m[1], m[2]];
+  if (!p) return { err: "ما گدرت ألگى إحداثيات. لازم تكون رقمين مثل: 31.xxxxxx, 47.xxxxxx" };
+  let [lat, lng] = p.map(x => Math.round(+x * 1e6) / 1e6);
+  if (lat > 38.5 && lng < 38) [lat, lng] = [lng, lat];
+  if (lat < 29 || lat > 37.5 || lng < 38.5 || lng > 49) return { err: "هاي الإحداثيات برا العراق، تأكد منها." };
+  return { lat, lng };
+}
+const locKm = (a, b) => { const r = Math.PI / 180, x = (b.lng - a.lng) * r * Math.cos((a.lat + b.lat) / 2 * r), y = (b.lat - a.lat) * r; return Math.hypot(x, y) * 6371; };
+function showLoc(p) {
+  locNow = p && !p.err ? p : null;
+  const msg = $("lc-msg"); msg.className = ""; msg.textContent = "";
+  if (p?.err) { msg.className = "bad"; msg.textContent = p.err; }
+  else if (locNow) {
+    const km = locKm(locNow, { lat: 31.5247, lng: 47.2919 });
+    if (km > 15) { msg.className = "warn"; msg.textContent = `انتبه: هذا المكان يبعد تقريباً ${Math.round(km)} كم عن مركز قلعة صالح. تأكد من الخريطة قبل الحفظ.`; }
+    else if (locAcc > 60) { msg.className = "warn"; msg.textContent = `الدقة ضعيفة (${Math.round(locAcc)} متر تقريباً). جرب من التلفون والـGPS شغال، أو حط الإحداثيات بإيدك.`; }
+    else msg.textContent = "تأكد إن العلامة على المحل بالضبط، وبعدها احفظ.";
+    if (locSaved && locSaved.lat === locNow.lat && locSaved.lng === locNow.lng) { msg.className = ""; msg.textContent = "هذا المكان محفوظ، ويبين بالموقع هسه ✓"; }
+  }
+  const src = locNow ? `https://maps.google.com/maps?q=${locNow.lat},${locNow.lng}&z=17&hl=ar&output=embed` : "", f = $("lc-map").querySelector("iframe");
+  if (!src) $("lc-map").innerHTML = ""; else if (!f || f.getAttribute("src") !== src) $("lc-map").innerHTML = `<iframe src="${src}" title="معاينة مكان المحل"></iframe>`;
+  $("lc-save").disabled = !locNow || !!(locSaved && locSaved.lat === locNow.lat && locSaved.lng === locNow.lng); $("lc-del").hidden = !locSaved;
+}
+async function loadLoc() {
+  try { const s = await getDoc(doc(db, "settings", "location")), v = s.exists() ? s.data() : null; locSaved = v && v.lat != null ? { lat: v.lat, lng: v.lng } : null;
+    $("lc-in").value = locSaved ? `${locSaved.lat}, ${locSaved.lng}` : ""; locAcc = 0; showLoc(locSaved); }
+  catch (e) { showLoc({ err: "ما گدرنا نقرا الموقع المحفوظ: " + (e.code || e.message) }); }
+}
+let locT; $("lc-in").oninput = () => { clearTimeout(locT); locNow = null; $("lc-save").disabled = true; locT = setTimeout(() => { locAcc = 0; showLoc(parseLoc($("lc-in").value)); }, 400); };
+$("lc-gps").onclick = () => {
+  if (!navigator.geolocation) { showLoc({ err: "هذا المتصفح ما يدعم تحديد الموقع." }); return; }
+  const b = $("lc-gps"), t = b.textContent; b.disabled = true; b.textContent = "جاري تحديد موقعك...";
+  const end = () => { b.disabled = false; b.textContent = t; };
+  navigator.geolocation.getCurrentPosition(g => { end(); locAcc = g.coords.accuracy || 0; const p = parseLoc(`${g.coords.latitude.toFixed(6)}, ${g.coords.longitude.toFixed(6)}`); if (!p.err) $("lc-in").value = `${p.lat}, ${p.lng}`; showLoc(p); },
+    e => { end(); showLoc({ err: e.code === 1 ? "لازم تسمح للمتصفح يستخدم موقعك، أو حط الإحداثيات بإيدك." : "ما گدرنا نحدد موقعك. شغل الـGPS وجرب مرة ثانية." }); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+};
+$("lc-save").onclick = async () => {
+  if (!locNow) return; const p = locNow, b = $("lc-save"); b.disabled = true;
+  try { await setDoc(doc(db, "settings", "location"), { ...p, updated: serverTimestamp() }); locSaved = p; toast("انحفظ المكان ✓ والخريطة تبين بالموقع هسه"); } catch (e) { toast("ما انحفظ: " + (e.code || e.message)); }
+  showLoc(p);
+};
+$("lc-del").onclick = async () => {
+  if (!confirm("تريد تشيل الخريطة من الموقع؟")) return;
+  try { await deleteDoc(doc(db, "settings", "location")); toast("انشالت الخريطة"); loadLoc(); } catch (e) { toast("ما انشالت: " + (e.code || e.message)); }
 };
 
 /* ---------- العروض ---------- */
