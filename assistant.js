@@ -167,6 +167,13 @@
       return `تدلل 🌹 دزلي <b>رقم الطلب</b> اللي طلعلك من كملت الطلب من السلة، وأگلك وين وصل.\nما عندك الرقم؟ تلگاه بصفحة <a href="/account.html">حسابي ←</a>`;
     }
 
+    // نقاط الولاء وقناة العروض
+    if (has(t, ["نقاط", "نقاطي", "ولاء"])) {
+      const r = await fetch(`${DB}/settings/loyalty?key=${K}`), f = r.ok ? (await r.json()).fields || {} : {};
+      return f.on && f.on.booleanValue ? `🎁 كل ${num(val(f.per))} د.ع تشتريها${f.repair && f.repair.booleanValue === false ? "" : " أو تصلّح بيها"} عدنا تنطيك <b>نقطة</b>، والنقطة تساوي ${num(val(f.val))} د.ع خصم بطلبك الجاي.\nرصيدك تشوفه بصفحة <a href="/account.html">حسابي ←</a>` : `هسه ما عدنا نظام نقاط 🙏 بس تگدر تشوف <a href="/#offers">عروضنا ←</a>`;
+    }
+    if (has(t, ["قناه", "قناتكم", "تليجرام", "تلگرام", "تلكرام"])) return window.ALMAS_CHANNEL ? `📣 اشترك بقناة العروض حتى يوصلك الجديد أول بأول:\n<a href="${esc(window.ALMAS_CHANNEL)}" target="_blank" rel="noopener">افتح القناة ←</a>` : `ما عدنا قناة هسه 🙏 تابعنا على الإنستا <a href="https://instagram.com/${INSTA}" target="_blank" rel="noopener">@${INSTA}</a>`;
+
     // الضمان
     if (has(t, ["ضمان", "كفاله", "مضمون"])) return `🛡️ تگدر تفحص ضمان جهازك أو تصليحك برقم الوصل، وتشوف إلى متى:\n<a href="/warranty.html">افحص الضمان ←</a>`;
 

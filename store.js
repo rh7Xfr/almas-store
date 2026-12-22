@@ -83,6 +83,10 @@ html[data-theme="dark"] .x-f input,html[data-theme="dark"] .x-f select,html[data
 .x-done p{color:var(--muted)}
 .x-done .no{display:inline-block;margin:12px 0;padding:6px 14px;border-radius:10px;background:var(--ice);color:var(--blue);font-weight:800;direction:ltr}
 .x-cpbox{margin-bottom:8px}
+.x-lp{display:flex;align-items:center;gap:12px;margin-bottom:10px;padding:10px 14px;border:1.5px solid #e6c36a;border-radius:12px;background:#fdf6e0;color:#5d4100}
+.x-lp div{flex:1;min-width:0}.x-lp b{display:block}.x-lp small{font-size:.83rem;line-height:1.5}
+.x-lp button{flex:none;min-height:42px;padding:0 16px;border:0;border-radius:10px;background:#5d4100;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+html[data-theme="dark"] .x-lp{background:#2c220b;border-color:#6d5518;color:#ffd98a}html[data-theme="dark"] .x-lp button{background:#ffd98a;color:#2c220b}
 .x-cpf{display:flex;gap:8px}
 .x-cpf input{flex:1;min-width:0;border:1.5px dashed var(--line);background:var(--card,#fff);color:inherit;border-radius:12px;padding:9px 12px;font:inherit;font-size:16px}
 .x-cpf input:focus{outline:0;border-style:solid;border-color:var(--blue)}
@@ -118,6 +122,9 @@ if (waBtn) { waBtn.parentNode.insertBefore(tools, waBtn); tools.appendChild(waBt
 tools.querySelector(".x-theme").onclick = () => setTheme(theme() === "dark" ? "light" : "dark", true);
 setTheme(theme(), false);
 
+// رقم الهاتف بصيغة وحدة 07XXXXXXXXX، حتى النقاط تنربط بيه
+const phoneKey = p => { let d = String(p || "").replace(/[\u0660-\u0669]/g, x => x.charCodeAt(0) - 0x660).replace(/\D/g, "").replace(/^00/, ""); if (d.startsWith("964")) d = "0" + d.slice(3).replace(/^0/, ""); if (d.length === 10 && d[0] === "7") d = "0" + d; return /^07\d{9}$/.test(d) ? d : ""; };
+
 /* ---------- Firebase (يتحمّل عند الحاجة) ---------- */
 let fb = null;
 async function firebase() {
@@ -133,7 +140,7 @@ async function firebase() {
   });
   return fb;
 }
-export { firebase, esc, fmt, GOVS, G_ICON };
+export { firebase, esc, fmt, GOVS, G_ICON, phoneKey };
 
 /* ---------- السلة ---------- */
 if (hasCart) {
@@ -193,14 +200,40 @@ if (hasCart) {
     if (rm) rm.onclick = () => { cpn = null; cpMsg = ""; store.set("almas-coupon", ""); paintCp(); };
     if (go) { go.onclick = async () => { const val = inp.value; go.disabled = true; go.textContent = "..."; await applyCoupon(val); paintCp(); const i2 = $("#x-cp", dr); if (i2) i2.value = cnorm(val); }; inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go.click(); } }; } };
 
-  const grand = () => total() - discount() + (ship() ? ship().price : 0);
+  /* ---- نقاط الولاء: الرصيد مربوط برقم الهاتف، والأسعار من لوحة التحكم ---- */
+  let loy = null, lbal = null, luse = false, lpWarn = false;
+  const loyReady = fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/settings/loyalty?key=${FIREBASE_CONFIG.apiKey}`).then(r => r.ok ? r.json() : null).then(j => {
+    const f = j && j.fields; if (!f || !(f.on && f.on.booleanValue)) return; const n = k => f[k] ? Number(f[k].integerValue ?? f[k].doubleValue) || 0 : 0;
+    if (n("per") > 0 && n("val") > 0) loy = { per: n("per"), val: n("val"), min: n("min"), max: n("max") || 100, mix: !!(f.mix && f.mix.booleanValue) };
+  }).catch(() => {});
+  // الخصم مضاعفات 250 حتى الدفع نقداً يصير سهل
+  const pdisc = () => !luse || !loy || !lbal || lbal < loy.min || (!loy.mix && discount()) ? 0 : Math.floor(Math.min(lbal * loy.val, (total() - discount()) * loy.max / 100) / 250) * 250;
+  const ppts = () => pdisc() ? Math.ceil(pdisc() / loy.val) : 0;
+  async function loadPoints(phone, F, db, u) {
+    lbal = null; luse = false; const k = phoneKey(phone); await loyReady; if (!loy || k.length !== 11) return;
+    try {
+      const s = await F.getDoc(F.doc(db, "loyalty", k)), d = s.exists() ? s.data() : {}; let b = d.points || 0;
+      // نقاط انحجزت بطلبات بعدها ما انحسبت باللوحة
+      if (b) (await F.getDocs(F.query(F.collection(db, "orders"), F.where("uid", "==", u.uid)))).docs.forEach(x => { const o = x.data(); if (o.points && o.status !== "cancel" && phoneKey(o.phone) === k && (o.created?.seconds || 0) > (d.updated?.seconds || 0)) b -= o.points; });
+      lbal = Math.max(0, b);
+    } catch { lbal = null; }
+  }
+  const lpHTML = () => {
+    if (!loy || lbal == null || !lbal) return "";
+    const worth = fmt(lbal * loy.val), was = luse; luse = true; const can = pdisc(); luse = was;
+    return `<div class="x-lp"><div><b>عندك ${lbal.toLocaleString("en-US")} نقطة</b><small>${lbal < loy.min ? `تگدر تستخدمها من توصل ${loy.min.toLocaleString("en-US")} نقطة` : !loy.mix && discount() ? "ما تشتغل ويا كود الخصم، شيل الكود إذا تريدها" : can ? `تساوي ${worth}${can < lbal * loy.val ? `، وتگدر تستخدم منها ${fmt(can)} بهذا الطلب` : ""}` : "مجموع الطلب قليل حتى تستخدمها"}</small></div>${can ? `<button type="button" id="x-lpgo">${luse ? "لا تستخدمها" : "استخدمها"}</button>` : ""}</div>`;
+  };
+  const paintLp = () => { const c = $(".x-lpbox", dr), s = $(".x-sumbox", dr); if (c) { c.innerHTML = lpHTML(); const g = $("#x-lpgo", dr); if (g) g.onclick = () => { luse = !luse; paintLp(); }; } if (s) s.innerHTML = sumHTML(); };
+
+  const grand = () => total() - discount() - pdisc() + (ship() ? ship().price : 0);
   const govSel = id => `<select id="${id}">${GOVS.map(g => `<option ${g === gov ? "selected" : ""}>${g}</option>`).join("")}</select>`;
   const sumHTML = () => {
     const s = ship(), items = total();
     const shipTxt = s ? (s.price === 0 ? "مجاني" : fmt(s.price)) : "يتحدد عند التأكيد";
     const g = items ? fmt(grand()) + (unknown() ? " +" : "") : "يتحدد بعد الطلب";
     return `<div class="x-lines"><div class="x-line"><span>المنتجات</span><b>${totTxt()}</b></div>${discount() ? `
-      <div class="x-line x-disc"><span>خصم (${esc(cpn.code)})</span><b>− ${fmt(discount())}</b></div>` : ""}
+      <div class="x-line x-disc"><span>خصم (${esc(cpn.code)})</span><b>− ${fmt(discount())}</b></div>` : ""}${pdisc() ? `
+      <div class="x-line x-disc"><span>خصم النقاط (${ppts()} نقطة)</span><b>− ${fmt(pdisc())}</b></div>` : ""}
       <div class="x-line"><span>التوصيل إلى ${esc(gov)}${s && s.days ? ` <small>(${esc(s.days)})</small>` : ""}</span><b>${shipTxt}</b></div></div>
       <div class="x-sum"><span>المجموع</span><b>${g}</b></div>`;
   };
@@ -258,10 +291,11 @@ if (hasCart) {
         <label>ملاحظات (اختياري)</label><textarea id="x-notes" placeholder="مثلاً: لون الكفر، وقت التوصيل..."></textarea>
         <div class="x-note" style="margin-top:10px">الدفع نقداً عند الاستلام.</div>
       </div>`;
-    foot.innerHTML = `<div class="x-sumbox">${sumHTML()}</div>
+    foot.innerHTML = `<div class="x-lpbox"></div><div class="x-sumbox">${sumHTML()}</div>
       <button class="x-go" id="x-send">تأكيد الطلب</button><div class="x-err" id="x-serr"></div>
       <button class="x-link" style="border:0;background:none;width:100%;cursor:pointer;font:inherit" id="x-back">رجوع للسلة</button>`;
     bindGov("x-gov");
+    lpWarn = false; const lp = () => { if (pdisc()) lpWarn = true; return loadPoints($("#x-phone", dr).value, F, db, u).then(paintLp); }; lp(); $("#x-phone", dr).onchange = lp;
     $("#x-back").onclick = () => { step = "cart"; view(); };
     $("#x-send").onclick = async () => {
       const v = id => $(id, dr).value.trim();
@@ -272,6 +306,7 @@ if (hasCart) {
       if (v("#x-addr").length < 4) return err("اكتب العنوان بالتفصيل");
       if (!cart.length) return err("السلة فارغة");
       const btn = $("#x-send"); btn.disabled = true; btn.textContent = "جاري الإرسال..."; err("");
+      if (lpWarn) { lpWarn = false; paintLp(); btn.disabled = false; btn.textContent = "تأكيد الطلب"; return err("رقم الهاتف تغيّر، فالنقاط انشالت والمجموع صار " + fmt(grand()) + ". راجعه واضغط تأكيد مرة ثانية."); }
       if (cpn) { // نتأكد من الكود مرة ثانية قبل الإرسال
         const was = grand(); await applyCoupon(cpn.code, true);
         if (grand() !== was) { $(".x-sumbox", dr).innerHTML = sumHTML(); btn.disabled = false; btn.textContent = "تأكيد الطلب"; return err("كود الخصم تغيّر، والمجموع صار " + fmt(grand()) + ". راجعه واضغط تأكيد مرة ثانية."); }
@@ -279,17 +314,18 @@ if (hasCart) {
       const d = new Date(), no = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
       const order = { no, uid: u.uid, email: u.email || "", name: v("#x-name").slice(0, 80), phone: phone.slice(0, 20), gov: v("#x-gov"), addr: v("#x-addr").slice(0, 300), notes: v("#x-notes").slice(0, 500),
         items: cart.map(i => ({ id: String(i.id).slice(0, 100), name: String(i.name).slice(0, 200), price: i.price || null, qty: i.qty })),
-        subtotal: total(), ...(discount() ? { coupon: cpn.code, discount: discount() } : {}), delivery: ship() ? ship().price : null, deliveryDays: ship() ? ship().days || "" : "",
+        subtotal: total(), ...(discount() ? { coupon: cpn.code, discount: discount() } : {}), ...(pdisc() ? { points: ppts(), pointsDisc: pdisc() } : {}), delivery: ship() ? ship().price : null, deliveryDays: ship() ? ship().days || "" : "",
         total: grand(), priceUnknown: unknown(), status: "new", created: F.serverTimestamp() };
       try {
         const ref = await F.addDoc(F.collection(db, "orders"), order);
         // نسخة التتبع العامة: الحالة والوقت بس، بدون اسم أو رقم أو عنوان
         F.setDoc(F.doc(db, "orderTrack", no), { oid: ref.id, status: "new", at: { new: F.serverTimestamp() } }).catch(() => {});
         F.setDoc(F.doc(db, "users", u.uid), { name: order.name, phone: order.phone, gov: order.gov, addr: order.addr, email: order.email, updated: F.serverTimestamp() }, { merge: true }).catch(() => {});
-        cart = []; save(); cpn = null; cpMsg = ""; store.set("almas-coupon", ""); step = "done";
+        const earn = loy ? Math.floor((total() - discount() - pdisc()) / loy.per) : 0;
+        cart = []; save(); lbal = null; luse = false; cpn = null; cpMsg = ""; store.set("almas-coupon", ""); step = "done";
         $("h3", dr).textContent = "تم الطلب";
         body.innerHTML = `<div class="x-done"><div class="ok">✓</div><h4>وصلنا طلبك!</h4><p>رقم الطلب</p><div class="no">${esc(no)}</div>
-          <p>راح نتصل بيك على ${esc(order.phone)} حتى نأكد الطلب ونرتب التوصيل.</p><a class="x-link" href="/track.html?no=${encodeURIComponent(no)}">تتبع طلبك ←</a><a class="x-link" href="/account.html">كل طلباتي ←</a></div>`;
+          <p>راح نتصل بيك على ${esc(order.phone)} حتى نأكد الطلب ونرتب التوصيل.</p>${earn > 0 ? `<p style="margin-top:8px;font-weight:700">من يوصل طلبك تنضاف إلك ${earn.toLocaleString("en-US")} نقطة.</p>` : ""}<a class="x-link" href="/track.html?no=${encodeURIComponent(no)}">تتبع طلبك ←</a><a class="x-link" href="/account.html">كل طلباتي ←</a></div>`;
         foot.innerHTML = "";
       } catch (e) { btn.disabled = false; btn.textContent = "تأكيد الطلب"; err("ما انرسل الطلب: " + (e.code || e.message)); }
     };

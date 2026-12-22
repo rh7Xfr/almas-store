@@ -51,6 +51,7 @@ input,select{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--
 .st-new{background:#fff3cd;color:#8a6100}.st-prep{background:#dbeafe;color:#1d4ed8}.st-given{background:#fae8ff;color:#86198f}.st-ship{background:#e0e7ff;color:#4338ca}.st-done{background:#dcfce7;color:#15803d}.st-cancel{background:#fee2e2;color:#b91c1c}
 .cancel{border:0;background:none;color:#d93838;font:inherit;font-weight:700;cursor:pointer;font-size:.85rem}
 .empty{text-align:center;color:var(--muted);padding:24px}
+.pts{display:flex;align-items:center;gap:16px;margin-top:16px}.pts b{font-size:1.7rem;line-height:1.2;color:var(--blue)}.pts p{line-height:1.7}html[data-theme="dark"] .pts b{color:#8fe3f5}
 .rvl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}.rvl .go{color:var(--blue);white-space:nowrap}html[data-theme="dark"] .rvl .go{color:#8fe3f5}
 .view{display:none}.view.on{display:block}
 @media(max-width:480px){.row{grid-template-columns:1fr}}
@@ -73,6 +74,7 @@ input,select{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--
 
   <div class="view" id="v-me">
     <div class="me"><img id="me-pic" alt="" hidden><div><h1 id="me-name"></h1><div class="muted" id="me-mail"></div></div><button class="out" id="b-out">خروج</button></div>
+    <div id="pts"></div>
     <h2>طلباتي</h2>
     <div id="orders"></div>
     <a class="card rvl" href="/review.html"><span><b>شلون كانت تجربتك ويانا؟</b><br><small class="muted">رأيك يطلع بالموقع ويا اسمك الأول بس.</small></span><b class="go">اكتب رأيك ←</b></a>
@@ -85,7 +87,7 @@ input,select{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--
   </div>
 </main>
 <script type="module">
-import { firebase, esc, fmt, GOVS, G_ICON } from "/store.js";
+import { firebase, esc, fmt, GOVS, G_ICON, phoneKey } from "/store.js";
 const $ = id => document.getElementById(id);
 const show = v => document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === v));
 const ST = { new: ["جديد", "st-new"], prep: ["قيد التجهيز", "st-prep"], given: ["انسلم لأوفى", "st-given"], ship: ["بالطريق", "st-ship"], done: ["وصل", "st-done"], cancel: ["ملغي", "st-cancel"] };
@@ -95,6 +97,15 @@ const { A, F, auth, db } = await firebase();
 $("b-login").onclick = async () => { $("login-err").textContent = ""; try { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); } catch (e) { $("login-err").textContent = "ما تم تسجيل الدخول: " + (e.code || e.message); } };
 $("b-out").onclick = () => A.signOut(auth);
 let unsub = null;
+// نقاط الولاء: تبين إذا النظام شغال، والرصيد حسب رقم الهاتف المحفوظ
+async function points(phone) {
+  const box = $("pts"); box.innerHTML = "";
+  try {
+    const s = await F.getDoc(F.doc(db, "settings", "loyalty")), l = s.exists() ? s.data() : null; if (!l || !l.on) return;
+    const k = phoneKey(phone); let n = 0; if (k) { const d = await F.getDoc(F.doc(db, "loyalty", k)); n = d.exists() ? d.data().points || 0 : 0; }
+    box.innerHTML = `<div class="card pts"><b>${n.toLocaleString("en-US")}</b><p><strong>نقطة برصيدك${n ? `، تساوي ${fmt(n * l.val)} خصم` : ""}</strong><br><small class="muted">${!k ? "احفظ رقم هاتفك جوه حتى تنحسب نقاطك." : `كل ${fmt(l.per)} تشتريها تنطيك نقطة. ${l.min && n < l.min ? `تگدر تستخدمها من توصل ${l.min} نقطة.` : "تگدر تستخدمها بالسلة من تكمل الطلب."}`}</small></p></div>`;
+  } catch {}
+}
 A.onAuthStateChanged(auth, async u => {
   if (unsub) { unsub(); unsub = null; }
   if (!u) { show("v-login"); return; }
@@ -102,7 +113,7 @@ A.onAuthStateChanged(auth, async u => {
   if (u.photoURL) { $("me-pic").src = u.photoURL; $("me-pic").hidden = false; }
   show("v-me");
   try { const s = await F.getDoc(F.doc(db, "users", u.uid)); const p = s.exists() ? s.data() : {};
-    $("p-name").value = p.name || u.displayName || ""; $("p-phone").value = p.phone || ""; $("p-gov").value = p.gov || "ميسان"; $("p-addr").value = p.addr || ""; } catch {}
+    $("p-name").value = p.name || u.displayName || ""; $("p-phone").value = p.phone || ""; $("p-gov").value = p.gov || "ميسان"; $("p-addr").value = p.addr || ""; points(p.phone); } catch {}
   $("orders").innerHTML = `<p class="empty">جاري التحميل...</p>`;
   unsub = F.onSnapshot(F.query(F.collection(db, "orders"), F.where("uid", "==", u.uid)), snap => {
     const list = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.created?.seconds || 0) - (a.created?.seconds || 0));
@@ -110,7 +121,7 @@ A.onAuthStateChanged(auth, async u => {
       return `<div class="o"><div class="o-top"><b>طلب <span dir="ltr">${esc(o.no || "")}</span></b><span class="st ${s[1]}">${s[0]}</span></div>
         <div class="muted" style="font-size:.8rem">${o.created ? new Date(o.created.seconds * 1000).toLocaleString("ar-IQ") : ""}</div>
         <ul>${(o.items || []).map(i => `<li>${esc(i.name)} × ${i.qty}${i.price ? " — " + fmt(i.price * i.qty) : ""}</li>`).join("")}</ul>
-        <div class="o-top"><span class="tot">${o.total ? fmt(o.total) + (o.priceUnknown ? " +" : "") : "السعر يتحدد"}${o.discount ? ` <small style="font-weight:600;color:#1fa855">(خصم ${fmt(o.discount)})</small>` : ""}</span>${o.status === "new" ? `<button class="cancel" data-c="${o.id}" data-no="${esc(o.no || "")}">إلغاء الطلب</button>` : o.no && o.status !== "cancel" ? `<a href="/track.html?no=${encodeURIComponent(o.no)}" style="color:var(--blue);font-weight:700;font-size:.9rem">تتبع الطلب ←</a>` : ""}</div></div>`; }).join("")
+        <div class="o-top"><span class="tot">${o.total ? fmt(o.total) + (o.priceUnknown ? " +" : "") : "السعر يتحدد"}${o.discount || o.pointsDisc ? ` <small style="font-weight:600;color:#1fa855">(خصم ${fmt((o.discount || 0) + (o.pointsDisc || 0))})</small>` : ""}${o.pts ? ` <small class="muted" style="font-weight:600">+${o.pts} نقطة</small>` : ""}</span>${o.status === "new" ? `<button class="cancel" data-c="${o.id}" data-no="${esc(o.no || "")}">إلغاء الطلب</button>` : o.no && o.status !== "cancel" ? `<a href="/track.html?no=${encodeURIComponent(o.no)}" style="color:var(--blue);font-weight:700;font-size:.9rem">تتبع الطلب ←</a>` : ""}</div></div>`; }).join("")
       : `<p class="empty">ماكو طلبات بعد. <a href="/#products" style="color:var(--blue);font-weight:700">تسوّق هسه</a></p>`;
   }, e => { $("orders").innerHTML = `<p class="empty">ما گدرنا نحمّل الطلبات (${esc(e.code)})</p>`; });
 });
@@ -122,7 +133,7 @@ $("orders").onclick = async e => {
 $("b-save").onclick = async () => {
   const u = auth.currentUser; if (!u) return;
   try { await F.setDoc(F.doc(db, "users", u.uid), { name: $("p-name").value.trim().slice(0, 80), phone: $("p-phone").value.replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[^\d+]/g, "").slice(0, 20), gov: $("p-gov").value, addr: $("p-addr").value.trim().slice(0, 300), email: u.email || "", updated: F.serverTimestamp() }, { merge: true });
-    $("saved").textContent = "انحفظ ✓"; setTimeout(() => $("saved").textContent = "", 2000); } catch (e) { $("saved").textContent = "ما انحفظ"; }
+    points($("p-phone").value); $("saved").textContent = "انحفظ ✓"; setTimeout(() => $("saved").textContent = "", 2000); } catch (e) { $("saved").textContent = "ما انحفظ"; }
 };
 </script>
 </body>
