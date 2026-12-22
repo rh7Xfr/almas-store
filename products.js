@@ -73,11 +73,15 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   .pv{background:var(--bg);width:100%;max-width:560px;max-height:94vh;overflow:auto;border-radius:22px 22px 0 0;position:relative}
   @media (min-width:700px){.pv-ov{align-items:center}.pv{border-radius:22px}}
   .pv-x{position:absolute;top:12px;left:12px;z-index:3;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#0a2f5c;font-size:1.4rem;cursor:pointer;line-height:1;box-shadow:0 2px 10px rgba(0,0,0,.2)}
-  .pv-gal{position:relative;aspect-ratio:1/1;background:#fff}
+  .pv-gal{position:relative;aspect-ratio:1/1;max-height:62vh;width:100%;background:#fff}
   .pv-track{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
   .pv-track::-webkit-scrollbar{display:none}
-  .pv-track>div{flex:0 0 100%;height:100%;scroll-snap-align:center;position:relative;display:grid;place-items:center;background:#fff}
-  .pv-track img{width:100%;height:100%;object-fit:contain}
+  .pv-track>div{flex:0 0 100%;height:100%;scroll-snap-align:center;position:relative;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;background:#fff}
+  .pv-track.drag{scroll-snap-type:none;cursor:grabbing!important}
+  .pv-hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:2;background:rgba(7,31,61,.82);color:#fff;font-size:.82rem;font-weight:700;padding:6px 14px;border-radius:999px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}
+  .pv-hint.on{opacity:1}
+  .pv-track img{width:100%;height:auto;margin:auto 0;flex:none;display:block;user-select:none;-webkit-user-drag:none}
+  @media (hover:hover) and (pointer:fine){.pv-track{cursor:grab}}
   .pv-dots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:6px}
   .pv-dots span{width:8px;height:8px;border-radius:50%;background:rgba(10,47,92,.25)}
   .pv-dots span.on{background:var(--blue);width:20px;border-radius:999px}
@@ -260,22 +264,38 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
 
   // نافذة المنتج: معرض صور كامل
   const ov = document.createElement("div"); ov.className = "pv-ov";
-  ov.innerHTML = `<div class="pv" role="dialog" aria-modal="true"><button class="pv-x" aria-label="إغلاق">×</button><div class="pv-gal"><div class="pv-track"></div><div class="pv-dots"></div></div><div class="pv-thumbs"></div><div class="pv-b"></div></div>`;
+  ov.innerHTML = `<div class="pv" role="dialog" aria-modal="true"><button class="pv-x" aria-label="إغلاق">×</button><div class="pv-gal"><div class="pv-track"></div><div class="pv-dots"></div><div class="pv-hint">↕ حرّك الصورة فوق وتحت</div></div><div class="pv-thumbs"></div><div class="pv-b"></div></div>`;
   document.body.appendChild(ov);
-  const track = ov.querySelector(".pv-track"), dots = ov.querySelector(".pv-dots"), thumbs = ov.querySelector(".pv-thumbs"), vb = ov.querySelector(".pv-b");
+  const track = ov.querySelector(".pv-track"), dots = ov.querySelector(".pv-dots"), thumbs = ov.querySelector(".pv-thumbs"), vb = ov.querySelector(".pv-b"), hint = ov.querySelector(".pv-hint");
   const cache = {};
-  let cur3 = null;
+  let cur3 = null, dragged = false;
   const closeView = () => { ov.classList.remove("on"); document.body.style.overflow = ""; cur3 = null; };
-  ov.addEventListener("click", e => { if (e.target === ov || e.target.closest(".pv-x")) closeView(); });
+  ov.addEventListener("click", e => { if (dragged) { dragged = false; return; } if (e.target === ov || e.target.closest(".pv-x")) closeView(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && ov.classList.contains("on")) closeView(); });
   function gallery(p, imgs) {
     const list = imgs.length ? imgs : (cover(p) ? [cover(p)] : []);
-    track.innerHTML = list.length ? list.map((s, i) => `<div><img src="${esc(src(s))}" alt="${esc(p.name)} ${i + 1}" ${i ? 'loading="lazy"' : ""}></div>`).join("") : `<div style="position:relative">${ph(p)}</div>`;
+    track.innerHTML = list.length ? list.map((s, i) => `<div><img src="${esc(src(s))}" alt="${esc(p.name)} ${i + 1}" ${i ? 'loading="lazy"' : ""} draggable="false"></div>`).join("") : `<div style="position:relative">${ph(p)}</div>`;
     dots.innerHTML = list.length > 1 ? list.map((_, i) => `<span class="${i ? "" : "on"}"></span>`).join("") : "";
     thumbs.innerHTML = list.length > 1 ? list.map((s, i) => `<button data-i="${i}" class="${i ? "" : "on"}"><img src="${esc(src(s))}" alt=""></button>`).join("") : "";
     thumbs.style.display = list.length > 1 ? "flex" : "none";
-    track.scrollLeft = 0;
+    track.scrollLeft = 0; checkHint();
+    track.querySelectorAll("img").forEach(im => im.addEventListener("load", checkHint, { once: true }));
   }
+  // الصورة الطويلة تتحرك فوق وتحت: بالإصبع، بعجلة الماوس، أو بالسحب بالماوس
+  const slide = () => track.children[Math.round(Math.abs(track.scrollLeft) / (track.clientWidth || 1))];
+  const checkHint = () => { const s = slide(); hint.classList.toggle("on", !!s && s.scrollHeight - s.clientHeight > 12 && s.scrollTop < 4); };
+  track.addEventListener("scroll", checkHint, { passive: true, capture: true });
+  let dg = null;
+  track.addEventListener("pointerdown", e => { dragged = false; if (e.pointerType !== "mouse" || e.button) return; const s = slide(); if (!s || e.offsetX < 0) return;
+    dg = { s, x: e.clientX, y: e.clientY, sl: track.scrollLeft, st: s.scrollTop, ax: null }; });
+  window.addEventListener("pointermove", e => { if (!dg) return; const dx = e.clientX - dg.x, dy = e.clientY - dg.y;
+    if (!dg.ax) { if (Math.hypot(dx, dy) < 5) return; dg.ax = Math.abs(dy) >= Math.abs(dx) ? "y" : "x"; track.classList.add("drag"); }
+    e.preventDefault(); if (dg.ax === "y") dg.s.scrollTop = dg.st - dy; else track.scrollLeft = dg.sl - dx; });
+  const endDrag = e => { if (!dg) return; const { ax } = dg, dx = e.clientX - dg.x, w = track.clientWidth, from = Math.round(dg.sl / w); dg = null; if (!ax) return;
+    dragged = true; setTimeout(() => { dragged = false; }, 60);
+    if (ax === "x") track.scrollTo({ left: (Math.abs(dx) > w * .15 ? from - Math.sign(dx) : from) * w, behavior: "smooth" });
+    setTimeout(() => track.classList.remove("drag"), ax === "x" ? 400 : 0); };
+  window.addEventListener("pointerup", endDrag); window.addEventListener("pointercancel", endDrag);
   track.addEventListener("scroll", () => {
     const i = Math.round(Math.abs(track.scrollLeft) / track.clientWidth);
     dots.querySelectorAll("span").forEach((d, k) => d.classList.toggle("on", k === i));
@@ -293,8 +313,8 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
       <div class="pacts"><button class="padd" data-vadd="${esc(p.id)}">أضف للسلة</button>
       <a class="pwa" href="${typeof waLink === "function" ? waLink(msg) : "#"}" target="_blank" rel="noopener" aria-label="اطلب عبر واتساب"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg></a></div>`;
     gallery(p, cache[id] || []);
-    ov.classList.add("on"); document.body.style.overflow = "hidden";
-    if (!cache[id] && p.imgCount > 1 && !id.startsWith("demo-")) {
+    ov.classList.add("on"); document.body.style.overflow = "hidden"; checkHint();
+    if (!cache[id] && p.imgCount > 0 && !id.startsWith("demo-")) {
       fetch(`${BASE}/${encodeURIComponent(id)}?mask.fieldPaths=imgs&key=${K}`).then(r => r.ok ? r.json() : Promise.reject())
         .then(j => { const imgs = val((j.fields || {}).imgs) || []; cache[id] = imgs; if (cur3 === id && imgs.length) gallery(p, imgs); }).catch(() => {});
     }
