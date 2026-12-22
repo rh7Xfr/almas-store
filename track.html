@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var t;try{t=localStorage.getItem("almas-theme")}catch(e){}document.documentElement.setAttribute("data-theme",t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))})()</script>
+<title>تتبع طلبك — شركة الماس</title>
+<meta name="description" content="اكتب رقم طلبك وشوف وين وصل — شركة الماس لتجارة إكسسوارات الهاتف.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a2f5c;--blue:#1565c0;--cyan:#1fb5d4;--ice:#e8f4fb;--bg:#f5f9fd;--card:#fff;--text:#13243a;--muted:#5b6b80;--line:#d9e6f2;--ok:#1fa855}
+html[data-theme="dark"]{--bg:#0a1320;--card:#111c2c;--text:#e4ecf6;--muted:#9db0c6;--line:#22354d;--ice:#14304d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+html[data-theme="dark"] header{background:rgba(10,19,32,.92)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--navy)}
+.brand img{width:42px;height:42px}
+html[data-theme="dark"] .brand,html[data-theme="dark"] h1,html[data-theme="dark"] .dev b,html[data-theme="dark"] .st b{color:#e4ecf6}
+.hero{background:linear-gradient(160deg,var(--navy),#0e4a8a 60%,#1784b8);color:#fff;padding:34px 0 70px;text-align:center}
+.hero .ic{width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.14);display:grid;place-items:center;margin:0 auto 12px}
+.hero .ic svg{width:34px;height:34px}
+.hero h1{font-size:1.6rem;color:#fff}
+.hero p{opacity:.85;margin-top:4px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 14px 34px -18px rgba(10,47,92,.45);margin-top:-46px;position:relative}
+form{display:flex;gap:8px}
+input{flex:1;min-width:0;font:inherit;font-size:1.05rem;font-weight:700;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);direction:ltr;text-align:center;letter-spacing:.5px}
+input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(31,181,212,.18)}
+button{font:inherit;cursor:pointer;border:0}
+.go{background:var(--blue);color:#fff;font-weight:800;border-radius:12px;padding:0 20px}
+.go:disabled{opacity:.6}
+.hint{color:var(--muted);font-size:.82rem;text-align:center;margin-top:8px}
+.msg{text-align:center;color:var(--muted);padding:22px 8px}
+.msg.err{color:#d93838;font-weight:700}
+#res{margin-top:16px}
+.tl{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px}
+.st{display:flex;gap:12px;position:relative;padding-bottom:16px}
+.st:not(:last-child)::before{content:"";position:absolute;right:15px;top:32px;bottom:0;width:2px;background:var(--line)}
+.st.done:not(:last-child)::before{background:var(--ok)}
+.dot{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;border:2px solid var(--line);background:var(--card);color:var(--muted);font-weight:800;font-size:.85rem;z-index:1}
+.st.done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.st.now .dot{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 0 0 5px rgba(21,101,192,.18)}
+.st b{display:block;color:var(--navy);line-height:1.3;margin-top:4px}
+.st small{color:var(--muted);font-size:.8rem}
+.st:not(.done):not(.now) b{color:var(--muted);font-weight:600}
+.ready{background:#e9f9ef;border:1.5px solid #9fe0b6;color:#126b34;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:700;text-align:center}
+html[data-theme="dark"] .ready{background:#0f2a1b;border-color:#1f6b3d;color:#9fe0b6}
+.foot{text-align:center;color:var(--muted);font-size:.85rem;margin:22px 0 40px}
+.foot a{color:var(--blue);font-weight:700}
+.no{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.no small{display:block;color:var(--muted);font-size:.8rem}
+.no b{color:var(--navy);font-size:1.05rem}.no b[dir=ltr]{white-space:nowrap}
+html[data-theme="dark"] .no b{color:#e4ecf6}
+.no .now-s{text-align:end}.no .now-s b{color:var(--blue)}
+html[data-theme="dark"] .no .now-s b{color:#8fe3f5}
+.ready a{text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.off{background:#fee2e2;border:1.5px solid #f3b4b4;color:#a11d1d;border-radius:14px;padding:14px;font-weight:700;text-align:center}
+html[data-theme="dark"] .off{background:#3a1717;border-color:#7a2c2c;color:#ffb4b4}
+html[data-theme="dark"] .msg.err{color:#ff8a8a}
+html[data-theme="dark"] .foot a{color:#8fe3f5}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a href="/" class="brand"><img src="/logo-256.webp" alt="شعار شركة الماس">شركة الماس</a>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></div>
+  <h1>تتبع طلبك</h1>
+  <p>اكتب رقم الطلب وشوف وين وصل</p>
+</div></div>
+
+<main class="wrap">
+  <div class="box">
+    <form id="f"><input id="no" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="رقم الطلب" aria-label="رقم الطلب" maxlength="30"><button class="go" id="go">تتبع</button></form>
+    <div class="hint">رقم الطلب طلعلك من كملت الطلب، وتلگاه هم بصفحة <a href="/account.html" style="font-weight:700;text-decoration:underline">حسابي</a></div>
+  </div>
+  <div id="res" aria-live="polite"></div>
+  <p class="foot">عندك سؤال؟ <a href="#" id="wa">راسلنا على واتساب</a> · جهازك بالصيانة؟ <a href="/repair.html">تابعه من هنا</a></p>
+</main>
+
+<script>
+const P = "almas-store-60fb6", K = "AIzaSyCDIVfLST2dBZhFbFih2i2G_95eYQhgadE";
+const STEPS = [["new","استلمنا طلبك"],["prep","قيد التجهيز"],["given","انسلم لشركة التوصيل (أوفى)"],["ship","بالطريق إلك"],["done","وصل"]];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+// يقبل الرقم بأي شكل: أحرف صغيرة، أرقام عربية، مسافات، وبدون الشخطة
+const norm = s => { const x = String(s || "").replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).toUpperCase().replace(/[^A-Z0-9]/g, ""); if (/^\d{6}./.test(x)) return x.slice(0, 6) + "-" + x.slice(6); const r = x.match(/^([A-Z0-9]{4})(\d{6})$/); return r ? r[2] + "-" + r[1] : x; };
+const when = t => new Date(t).toLocaleString("ar-IQ", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
+const waLink = no => "https://wa.me/9647722390495?text=" + encodeURIComponent("مرحبا شركة الماس، أريد أسأل عن طلبي" + (no ? " رقم " + no : ""));
+$("wa").href = waLink(""); $("wa").target = "_blank"; $("wa").rel = "noopener";
+const fail = (t, s) => { $("res").innerHTML = `<p class="msg err">${t}${s ? `<br><span style="font-weight:400;color:var(--muted)">${s}</span>` : ""}</p>`; };
+
+async function look(raw) {
+  const no = norm(raw);
+  if (!no) { fail("اكتب رقم الطلب"); return; }
+  $("no").value = no; $("go").disabled = true; $("wa").href = waLink(no);
+  $("res").innerHTML = `<p class="msg">جاري البحث...</p>`;
+  try { history.replaceState(null, "", "?no=" + encodeURIComponent(no)); } catch {}
+  try {
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${P}/databases/(default)/documents/orderTrack/${encodeURIComponent(no)}?key=${K}`);
+    if (r.status === 404) { fail("ما لگينا طلب بهذا الرقم.", "تأكد من الرقم، أو راسلنا على واتساب."); return; }
+    if (!r.ok) throw 0;
+    const f = (await r.json()).fields || {}, m = (f.at && f.at.mapValue && f.at.mapValue.fields) || {}, at = {};
+    for (const k in m) if (m[k].timestampValue) at[k] = Date.parse(m[k].timestampValue);
+    show(no, (f.status && f.status.stringValue) || "new", at);
+  } catch { fail("صار خطأ بالاتصال، جرب مرة ثانية."); }
+  finally { $("go").disabled = false; }
+}
+
+function show(no, status, at) {
+  const top = s => `<div class="no"><div><small>رقم الطلب</small><b dir="ltr">${esc(no)}</b></div><div class="now-s"><small>الحالة</small><b>${s}</b></div></div>`;
+  if (status === "cancel") { $("res").innerHTML = top("ملغي") + `<div class="off">هذا الطلب ملغي${at.cancel ? " من " + when(at.cancel) : ""}.</div>`; return; }
+  const cur = Math.max(0, STEPS.findIndex(s => s[0] === status));
+  // المرحلة اللي تعدّاها الطلب وما إلها وقت (مثلاً ما راح لشركة التوصيل) ما تنعرض
+  const list = STEPS.map(([k, t], i) => ({ k, t, i })).filter(s => s.i >= cur || at[s.k]);
+  $("res").innerHTML = top(STEPS[cur][1]) + (status === "done" ? `<div class="ready">وصل طلبك، بالعافية عليك! <a href="/review.html">اكتب رأيك</a></div>` : "")
+    + `<div class="tl">${list.map((s, n) => { const ok = s.i < cur || (s.i === cur && status === "done"), now = s.i === cur && !ok;
+      return `<div class="st ${ok ? "done" : now ? "now" : ""}"${now ? ' aria-current="step"' : ""}><div class="dot">${ok ? "✓" : n + 1}</div><div><b>${s.t}</b><small>${s.i <= cur && at[s.k] ? when(at[s.k]) : now ? "الحالة الحالية" : ""}</small></div></div>`; }).join("")}</div>`;
+}
+
+$("f").onsubmit = e => { e.preventDefault(); look($("no").value); };
+const q = new URLSearchParams(location.search).get("no");
+if (q) look(q); else $("no").focus();
+</script>
+<script type="module" src="/store.js"></script>
+</body>
+</html>

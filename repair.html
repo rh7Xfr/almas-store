@@ -86,7 +86,7 @@ html[data-theme="dark"] .ready{background:#0f2a1b;border-color:#1f6b3d;color:#9f
     <div class="hint">رقم الوصل مكتوب على الورقة اللي استلمتها وية جهازك</div>
   </div>
   <div id="res"></div>
-  <p class="foot">عندك سؤال؟ <a href="#" id="wa">راسلنا على واتساب</a></p>
+  <p class="foot">عندك سؤال؟ <a href="#" id="wa">راسلنا على واتساب</a> · طلبت من السلة؟ <a href="/track.html">تتبع طلبك</a></p>
 </main>
 
 <script>
@@ -133,6 +133,7 @@ function show(no, d) {
     </div>
     <div class="tl">${STEPS.map(([k, t], i) => `<div class="st ${i < idx || (i === idx && k === "delivered") ? "done" : i === idx ? "now" : ""}">
       <div class="dot">${i < idx || (i === idx && k === "delivered") ? "✓" : i + 1}</div><div><b>${t}</b><small>${hist[k] ? when(hist[k]) : i === idx ? "الحالة الحالية" : ""}</small></div></div>`).join("")}</div>
+    ${d.status === "delivered" ? `<p class="hint" style="margin-top:12px"><a href="/warranty.html?no=${encodeURIComponent(no)}" style="color:var(--blue);font-weight:800;font-size:.95rem">افحص ضمان هذا التصليح ←</a></p>` : ""}
     ${d.updated ? `<p class="hint" style="margin-top:10px">آخر تحديث: ${when(d.updated)}</p>` : ""}`;
 }
 

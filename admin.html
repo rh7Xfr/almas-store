@@ -31,7 +31,7 @@ button{font:inherit;cursor:pointer;border:0}
 .btn-r{background:#fde8e8;color:var(--red)}
 .btn-s{padding:6px 12px;font-size:.85rem;border-radius:10px}
 .out{background:rgba(255,255,255,.15);color:#fff;padding:6px 12px;border-radius:10px;font-size:.8rem}
-main{padding:24px 0 60px}
+main,main.wrap{padding:20px 16px 60px}
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:0 8px 24px -14px rgba(10,47,92,.25)}
 .center{text-align:center;max-width:420px;margin:40px auto}
 .center img{width:110px;margin:0 auto 12px;display:block}
@@ -101,11 +101,31 @@ textarea{min-height:70px;resize:vertical}
 .sheet .foot .btn{flex:1}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;display:none;z-index:60}
 .view{display:none}.view.on{display:block}
-.tabsx{display:flex;gap:6px;margin-bottom:18px;background:var(--card,#fff);border:1px solid var(--line);padding:5px;border-radius:14px}
-.tabsx{overflow-x:auto;scrollbar-width:none}.tabsx::-webkit-scrollbar{display:none}
-.tabsx button{flex:1 0 auto;white-space:nowrap;background:transparent;color:var(--muted);padding:9px 6px;border-radius:10px;font-weight:700;position:relative}
+.tabsx{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:18px;background:var(--card,#fff);border:1px solid var(--line);padding:8px;border-radius:18px}
+.tabsx button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:62px;padding:8px 2px;border-radius:12px;background:transparent;color:var(--muted);font-weight:700;font-size:.86rem;line-height:1.3;white-space:nowrap;position:relative}
+.tabsx svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabsx button:hover{background:var(--bg);color:var(--text)}
 .tabsx button.on{background:var(--blue);color:#fff}
-.tabsx .n{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:#e53935;color:#fff;font-size:.72rem;margin-inline-start:4px}
+.tabsx button:focus-visible{outline:3px solid var(--cyan,#1fb5d4);outline-offset:1px}
+.tabsx .n{position:absolute;top:5px;inset-inline-start:calc(50% + 7px);min-width:19px;padding:0 5px;border-radius:999px;background:#e53935;color:#fff;font-size:.7rem;line-height:19px;text-align:center}
+@media(max-width:640px){.tabsx{grid-template-columns:repeat(4,1fr);gap:4px;padding:6px}.tabsx button{font-size:.8rem;min-height:58px}}
+.admh{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-size:1rem;color:var(--navy)}
+html[data-theme="dark"] .admh{color:#e4ecf6}
+.admh span{font-size:.78rem;font-weight:800;padding:1px 9px;border-radius:999px;background:var(--ice);color:var(--blue)}
+.admc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+html[data-theme="dark"] .admc{background:#111c2c;border-color:#22354d}
+.admc label{margin-top:0}.admc .adm-add{margin:0}
+.admr{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+html[data-theme="dark"] .admr{background:#111c2c;border-color:#22354d}
+.admr .av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--ice);color:var(--blue);font-weight:800;font-size:1.15rem;text-transform:uppercase}
+.admr.own .av{background:#fff3cd;color:#8a6100}
+.admr .i{flex:1;min-width:0}
+.admr .i b{display:block;direction:ltr;text-align:right;font-size:.95rem;overflow-wrap:anywhere;line-height:1.4;color:var(--navy)}
+html[data-theme="dark"] .admr .i b{color:#e4ecf6}
+.admr .i small{color:var(--muted);font-size:.8rem}
+.admr .me{display:inline-block;font-size:.72rem;font-weight:800;padding:1px 8px;border-radius:999px;background:#dcfce7;color:#15803d;margin-inline-start:6px}
+.st-given{background:#fae8ff;color:#86198f}
+html[data-theme="dark"] .admh span,html[data-theme="dark"] .admr:not(.own) .av,html[data-theme="dark"] .ord .links .l-call,html[data-theme="dark"] .rep .links .l-call{color:#8fe3f5}
 .pane{display:none}.pane.on{display:block}
 .shbulk{display:flex;gap:8px;margin-bottom:12px}.shbulk input{flex:1}
 .shrow{display:grid;grid-template-columns:1.1fr 1fr 1.1fr auto;gap:8px;align-items:center;background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px}
@@ -187,7 +207,20 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
   </div></div>
 
   <div class="view" id="v-app">
-    <div class="tabsx"><button data-t="orders" class="on">الطلبات<span class="n" id="n-new" hidden></span></button><button data-t="offers">العروض</button><button data-t="repairs">الصيانة</button><button data-t="used">المستعمل</button><button data-t="credit">الرصيد</button><button data-t="ship">التوصيل</button><button data-t="loc">الموقع</button><button data-t="prices">الأسعار</button><button data-t="products">المنتجات</button><button data-t="reviews">الآراء<span class="n" id="n-rv" hidden></span></button><button data-t="war">الضمان</button><button data-t="admins">المشرفين</button></div>
+    <div class="tabsx">
+      <button data-t="orders" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>الطلبات<span class="n" id="n-new" hidden></span></button>
+      <button data-t="repairs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg>الصيانة</button>
+      <button data-t="products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5"/></svg>المنتجات</button>
+      <button data-t="reviews"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg>الآراء<span class="n" id="n-rv" hidden></span></button>
+      <button data-t="offers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.2"/></svg>العروض</button>
+      <button data-t="used"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>المستعمل</button>
+      <button data-t="credit"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/></svg>الرصيد</button>
+      <button data-t="prices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>الأسعار</button>
+      <button data-t="ship"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 5h14v11H1zM15 9h4l4 4v3h-8z"/><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="18.5" r="2"/></svg>التوصيل</button>
+      <button data-t="loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>الموقع</button>
+      <button data-t="war"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></svg>الضمان</button>
+      <button data-t="admins"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>المشرفين</button>
+    </div>
 
     <div class="pane on" id="p-orders">
       <div class="ofilter" id="ofilter"></div>
@@ -201,9 +234,16 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
     </div>
 
     <div class="pane" id="p-offers">
+      <div class="ofilter" id="cp-tabs"><button data-w="offers" class="on">عروض الأسبوع</button><button data-w="codes">كودات الخصم</button></div>
+      <div id="cp-offers">
       <div class="rtools"><input id="o-q" placeholder="ابحث باسم العرض"><button class="btn btn-p" id="b-oadd">＋ عرض جديد</button></div>
       <p class="note">العروض الفعّالة تبين بقسم «عروض الأسبوع» وبالشريط الأحمر فوگ الموقع، وتختفي وحدها لما يخلص وقتها.</p>
       <div class="list" id="oflist"><div class="empty">جاري التحميل...</div></div>
+      </div>
+      <div id="cp-codes" hidden>
+        <div class="rtools"><p class="note" style="flex:1;margin:0">الزبون يكتب الكود بالسلة وينزل السعر. أنت تحدد الخصم نسبة أو مبلغ، ولحد أي يوم يشتغل.</p><button class="btn btn-p" id="cp-add">＋ كود جديد</button></div>
+        <div id="cplist"><div class="empty">جاري التحميل...</div></div>
+      </div>
     </div>
 
     <div class="pane" id="p-credit">
@@ -251,15 +291,23 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
     </div>
 
     <div class="pane" id="p-war">
-      <p class="note">نص صفحة «الضمان والإرجاع». اكتب تحت كل عنوان واضغط «حفظ». العناوين تنعدل هم، وإذا مسحت العنوان القسم ما يبين. <a href="/warranty.html" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700">شوف الصفحة ←</a></p>
-      <div id="wrlist"><div class="empty">جاري التحميل...</div></div>
-      <div class="shsave"><button class="btn btn-p" id="wr-save" disabled>حفظ</button></div>
+      <div class="ofilter" id="wa-tabs"><button data-w="list" class="on">وصولات الضمان</button><button data-w="text">نص الصفحة</button></div>
+      <div id="wa-list">
+        <p class="note">سجّل ضمان الجهاز أو التصليح برقم الوصل. الزبون يكتب الرقم بصفحة الضمان ويشوف الجهاز والتاريخ بس، بدون اسمه أو رقمه. <a href="/warranty.html" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700">شوف الصفحة ←</a></p>
+        <div class="rtools"><input id="wa-q" placeholder="ابحث برقم الوصل أو الجهاز"><button class="btn btn-p" id="wa-add">＋ ضمان جديد</button></div>
+        <div id="walist"><div class="empty">جاري التحميل...</div></div>
+      </div>
+      <div id="wa-text" hidden>
+        <p class="note">نص صفحة «الضمان والإرجاع». اكتب تحت كل عنوان واضغط «حفظ». العناوين تنعدل هم، وإذا مسحت العنوان القسم ما يبين. <a href="/warranty.html" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700">شوف الصفحة ←</a></p>
+        <div id="wrlist"><div class="empty">جاري التحميل...</div></div>
+        <div class="shsave"><button class="btn btn-p" id="wr-save" disabled>حفظ</button></div>
+      </div>
     </div>
 
     <div class="pane" id="p-admins">
       <p class="note" id="adm-note"></p>
-      <div class="adm-add" id="adm-form"><input id="adm-email" type="email" dir="ltr" placeholder="example@gmail.com"><button class="btn btn-p" id="b-adm">إضافة مشرف</button></div>
-      <div class="list" id="alist"></div>
+      <div class="admc" id="adm-form"><label for="adm-email">ضيف مشرف جديد</label><div class="adm-add"><input id="adm-email" type="email" dir="ltr" autocomplete="off" placeholder="example@gmail.com"><button class="btn btn-p" id="b-adm">إضافة</button></div></div>
+      <div id="alist"></div>
     </div>
 
     <div class="pane" id="p-products">
@@ -319,6 +367,26 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
     <button class="btn btn-p" id="r-save">حفظ</button>
     <button class="btn btn-g" id="r-cancel">إلغاء</button>
   </div>
+</div></div>
+<div class="modal" id="cpmodal"><div class="sheet">
+  <h3 id="cp-title">كود خصم جديد</h3>
+  <label for="cp-code">الكود * <small style="font-weight:600;color:var(--muted)">(حروف أو أرقام بدون فراغ، مثلاً EID10)</small></label><input id="cp-code" dir="auto" maxlength="30" autocomplete="off" autocapitalize="characters">
+  <div class="row"><div><label for="cp-type">نوع الخصم</label><select id="cp-type"><option value="percent">نسبة %</option><option value="amount">مبلغ بالدينار</option></select></div>
+    <div><label for="cp-val" id="cp-vl">النسبة % *</label><input id="cp-val" inputmode="numeric" dir="ltr"></div></div>
+  <div class="row"><div><label for="cp-end">آخر يوم <small style="font-weight:600;color:var(--muted)">(اختياري)</small></label><input id="cp-end" type="date"></div>
+    <div><label for="cp-min">أقل طلب بالدينار <small style="font-weight:600;color:var(--muted)">(اختياري)</small></label><input id="cp-min" inputmode="numeric" dir="ltr"></div></div>
+  <p class="note" id="cp-ex" style="margin:12px 0 0"></p>
+  <div class="foot"><button class="btn btn-p" id="cp-save">حفظ</button><button class="btn btn-g" id="cp-cancel">إلغاء</button></div>
+</div></div>
+<div class="modal" id="wamodal"><div class="sheet">
+  <h3 id="wa-title">ضمان جديد</h3>
+  <div class="row"><div><label for="wa-no">رقم الوصل *</label><input id="wa-no" dir="ltr" maxlength="30" placeholder="مثلاً 1024"></div>
+    <div><label for="wa-kind">النوع</label><select id="wa-kind"><option value="repair">تصليح</option><option value="device">جهاز</option></select></div></div>
+  <label for="wa-item">الجهاز أو التصليح *</label><input id="wa-item" maxlength="120" placeholder="مثلاً: iPhone 12 — تبديل شاشة">
+  <div class="row"><div><label for="wa-start">يبدي من *</label><input id="wa-start" type="date"></div>
+    <div><label for="wa-dur">المدة</label><select id="wa-dur"><option value="">اختار المدة</option><option value="d7">7 أيام</option><option value="d14">14 يوم</option><option value="m1">شهر</option><option value="m3">3 أشهر</option><option value="m6">6 أشهر</option><option value="m12">سنة</option><option value="m24">سنتين</option></select></div></div>
+  <label for="wa-end">يخلص يوم * <small style="font-weight:600;color:var(--muted)">(ينحسب من المدة، وتگدر تغيره)</small></label><input id="wa-end" type="date">
+  <div class="foot"><button class="btn btn-p" id="wa-save">حفظ</button><button class="btn btn-g" id="wa-cancel">إلغاء</button></div>
 </div></div>
 <div class="modal" id="omodal"><div class="sheet">
   <h3 id="om-title">عرض جديد</h3>
@@ -420,7 +488,7 @@ onAuthStateChanged(auth, async u => {
   }
   $("who").innerHTML = `${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="">` : ""}<button class="out" id="b-out">خروج</button>`;
   $("b-out").onclick = () => signOut(auth);
-  show("v-app"); load(); watchOrders(); loadAdmins(); loadRepairs(); loadPrices(); loadUsed(); loadOffers(); loadShip(); loadCredit(); watchReviews(); loadLoc(); loadWar();
+  show("v-app"); load(); watchOrders(); watchTracks(); loadAdmins(); loadRepairs(); loadPrices(); loadUsed(); loadOffers(); loadShip(); loadCredit(); watchReviews(); loadLoc(); loadWar(); loadWarr(); loadCoupons();
 });
 
 /* ---------- المظهر ---------- */
@@ -436,8 +504,27 @@ document.querySelector(".tabsx").onclick = e => { const b = e.target.closest("[d
   document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "p-" + b.dataset.t)); };
 
 /* ---------- الطلبات ---------- */
-const ST = { new: ["جديد", "st-new"], prep: ["قيد التجهيز", "st-prep"], ship: ["بالطريق", "st-ship"], done: ["تم التسليم", "st-done"], cancel: ["ملغي", "st-cancel"] };
+const ST = { new: ["جديد", "st-new"], prep: ["قيد التجهيز", "st-prep"], given: ["انسلم لأوفى", "st-given"], ship: ["بالطريق", "st-ship"], done: ["وصل", "st-done"], cancel: ["ملغي", "st-cancel"] };
+const NEXT = { new: ["prep", "ابدي التجهيز"], prep: ["given", "انسلم لأوفى"], given: ["ship", "صار بالطريق"], ship: ["done", "وصل للزبون"] };
 let orders = [], ofil = "active", firstSnap = true, unsubO = null;
+// صفحة التتبع العامة تقرا من orderTrack (الحالة والوقت بس). هنا نخليها دايماً تطابق الطلبات.
+let tracks = null, unsubT = null; const trOff = new Set();
+function watchTracks() {
+  if (unsubT) unsubT();
+  unsubT = onSnapshot(collection(db, "orderTrack"), s => { tracks = new Map(s.docs.map(d => [d.id, d.data()])); syncTracks(); }, () => { tracks = null; });
+}
+function syncTracks() {
+  if (!tracks || firstSnap) return;
+  orders.forEach(o => {
+    if (!/^\d{6}-[A-Z0-9]{1,6}$/.test(o.no || "") || trOff.has(o.no)) return;
+    const t = tracks.get(o.no); if (t && (t.status === o.status || t.oid !== o.id)) return;
+    const now = serverTimestamp(), at = t ? { [o.status]: now } : { new: o.created || now, [o.status]: (o.status === "new" ? o.created : o.updated) || now };
+    // نحدّث النسخة المحلية أول، حتى ما تنعاد الكتابة قبل ما يوصل الرد
+    trOff.add(o.no); tracks.set(o.no, { ...t, oid: o.id, status: o.status });
+    setDoc(doc(db, "orderTrack", o.no), { oid: o.id, status: o.status, at }, { merge: true })
+      .then(() => { trOff.delete(o.no); syncTracks(); }, e => toast("صفحة التتبع ما تحدثت: " + (e.code || e.message)));
+  });
+}
 const fmt = n => Number(n || 0).toLocaleString("en-US") + " د.ع";
 function watchOrders() {
   if (unsubO) unsubO();
@@ -445,7 +532,7 @@ function watchOrders() {
     const before = new Set(orders.map(o => o.id));
     orders = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.created?.seconds || Date.now() / 1000) - (a.created?.seconds || Date.now() / 1000));
     if (!firstSnap && orders.some(o => !before.has(o.id) && o.status === "new")) { toast("🔔 وصل طلب جديد!"); try { navigator.vibrate?.(200); } catch {} }
-    firstSnap = false; renderOrders(); renderReviews();
+    firstSnap = false; renderOrders(); renderReviews(); renderCoupons(); syncTracks();
   }, e => { $("olist").innerHTML = `<div class="empty">خطأ: ${esc(e.code || e.message)}</div>`; });
 }
 function renderOrders() {
@@ -457,21 +544,25 @@ function renderOrders() {
   const list = orders.filter(F[ofil][1]);
   $("olist").innerHTML = list.length ? list.map(o => { const s = ST[o.status] || ST.new, ph = String(o.phone || "").replace(/[^\d]/g, ""), intl = ph.startsWith("0") ? "964" + ph.slice(1) : ph;
     return `<div class="ord ${o.status === "new" ? "new" : ""}">
-      <div class="ord-top"><b>طلب ${esc(o.no || o.id.slice(0, 6))}</b><span class="st ${s[1]}">${s[0]}</span></div>
+      <div class="ord-top"><b>طلب <span dir="ltr">${esc(o.no || o.id.slice(0, 6))}</span></b><span class="st ${s[1]}">${s[0]}</span></div>
       <div class="meta">${o.created ? new Date(o.created.seconds * 1000).toLocaleString("ar-IQ") : ""}<br>
         👤 ${esc(o.name)} — <span dir="ltr">${esc(o.phone)}</span><br>📍 ${esc(o.gov)} — ${esc(o.addr)}${o.notes ? `<br>📝 ${esc(o.notes)}` : ""}</div>
       <ul>${(o.items || []).map(i => `<li>${esc(i.name)} × ${i.qty}${i.price ? " — " + fmt(i.price * i.qty) : " — (السعر يتحدد)"}</li>`).join("")}</ul>
+      ${o.discount ? `<div class="meta" style="color:#15803d;font-weight:700">🏷️ خصم ${fmt(o.discount)} بالكود <span dir="auto">${esc(o.coupon || "")}</span></div>${cpWarn(o) ? `<div class="meta" style="color:#d93838;font-weight:700">⚠ ${cpWarn(o)}</div>` : ""}` : ""}
       <div class="ord-top"><span class="tot">المجموع: ${o.total ? fmt(o.total) + (o.priceUnknown ? " + منتجات بدون سعر" : "") : "يتحدد"}${o.delivery != null ? ` <small style="font-weight:600;color:var(--muted)">(منها توصيل ${o.delivery ? fmt(o.delivery) : "مجاني"})</small>` : o.subtotal != null ? ` <small style="font-weight:600;color:var(--muted)">+ توصيل يتحدد</small>` : ""}</span>
         <select data-s="${o.id}">${Object.entries(ST).map(([k, [t]]) => `<option value="${k}" ${k === o.status ? "selected" : ""}>${t}</option>`).join("")}</select></div>
-      <div class="links"><a class="l-call" href="tel:+${intl}">📞 اتصال</a><a class="l-wa" href="https://wa.me/${intl}" target="_blank" rel="noopener">واتساب</a>
+      <div class="links">${NEXT[o.status] ? `<button class="btn btn-p btn-s" data-nx="${o.id}">${NEXT[o.status][1]} ←</button>` : ""}<a class="l-call" href="tel:+${intl}">📞 اتصال</a><a class="l-wa" href="https://wa.me/${intl}" target="_blank" rel="noopener">واتساب</a>
         ${isOwner ? `<button class="btn btn-r btn-s" data-od="${o.id}">حذف</button>` : ""}</div></div>`; }).join("")
     : `<div class="empty">ماكو طلبات هنا.</div>`;
 }
 $("ofilter").onclick = e => { const b = e.target.closest("[data-f]"); if (b) { ofil = b.dataset.f; renderOrders(); } };
-$("olist").onchange = async e => { const id = e.target.dataset.s; if (!id) return;
-  try { await updateDoc(doc(db, "orders", id), { status: e.target.value, updated: serverTimestamp() }); toast("انحدثت حالة الطلب ✓"); } catch (err) { toast("ما انحدث: " + (err.code || err.message)); } };
-$("olist").onclick = async e => { const id = e.target.dataset.od; if (!id || !confirm("تريد تحذف هذا الطلب نهائياً؟")) return;
-  try { await deleteDoc(doc(db, "orders", id)); toast("انحذف الطلب"); } catch (err) { toast("ما انحذف: " + (err.code || err.message)); } };
+const setOrder = async (id, status) => {
+  try { await updateDoc(doc(db, "orders", id), { status, updated: serverTimestamp() }); toast(`حالة الطلب صارت: ${ST[status][0]} ✓`); } catch (err) { toast("ما انحدث: " + (err.code || err.message)); renderOrders(); } };
+$("olist").onchange = e => { const id = e.target.dataset.s; if (id) setOrder(id, e.target.value); };
+$("olist").onclick = async e => { const nx = e.target.dataset.nx, cur = nx && orders.find(o => o.id === nx); if (cur && NEXT[cur.status]) { e.target.disabled = true; setOrder(nx, NEXT[cur.status][0]); return; }
+  const id = e.target.dataset.od; if (!id || !confirm("تريد تحذف هذا الطلب نهائياً؟")) return;
+  const no = orders.find(o => o.id === id)?.no;
+  try { await deleteDoc(doc(db, "orders", id)); if (no && tracks?.get(no)?.oid === id) deleteDoc(doc(db, "orderTrack", no)).catch(() => {}); toast("انحذف الطلب"); } catch (err) { toast("ما انحذف: " + (err.code || err.message)); } };
 
 /* ---------- الصيانة ---------- */
 const RS = { received: "استلمناه", checking: "قيد الفحص", repairing: "قيد التصليح", ready: "جاهز للاستلام", delivered: "تم التسليم" };
@@ -499,7 +590,7 @@ function renderRepairs() {
       <div class="meta">${r.issue ? `🔧 ${esc(r.issue)}<br>` : ""}💰 ${r.price ? fmt(r.price) : "السعر يتحدد بعد الفحص"}<br>👤 ${esc(r.name || "—")} — <span dir="ltr">${esc(r.phone || "—")}</span></div>
       <div class="rep-top"><select data-rs="${esc(r.no)}">${Object.entries(RS).map(([k, t]) => `<option value="${k}" ${k === r.status ? "selected" : ""}>${t}</option>`).join("")}</select></div>
       <div class="links">${ph ? `<a class="l-call" href="tel:+${intl}">📞 اتصال</a><a class="l-wa" href="https://wa.me/${intl}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">أرسل الحالة بالواتساب</a>` : ""}
-        <button class="btn btn-g btn-s" data-re="${esc(r.no)}">تعديل</button>${isOwner ? `<button class="btn btn-r btn-s" data-rd="${esc(r.no)}">حذف</button>` : ""}</div></div>`; }).join("")
+        ${wars && r.status === "delivered" ? `<button class="btn btn-g btn-s" data-rw="${esc(r.no)}">${wars.some(w => w.no === r.no) ? "🛡️ الضمان" : "＋ ضمان"}</button>` : ""}<button class="btn btn-g btn-s" data-re="${esc(r.no)}">تعديل</button>${isOwner ? `<button class="btn btn-r btn-s" data-rd="${esc(r.no)}">حذف</button>` : ""}</div></div>`; }).join("")
     : `<div class="empty">ماكو وصولات هنا.</div>`;
 }
 $("r-q").oninput = renderRepairs;
@@ -687,6 +778,119 @@ $("lc-del").onclick = async () => {
   if (!confirm("تريد تشيل الخريطة من الموقع؟")) return;
   try { await deleteDoc(doc(db, "settings", "location")); toast("انشالت الخريطة"); loadLoc(); } catch (e) { toast("ما انشالت: " + (e.code || e.message)); }
 };
+
+/* ---------- كودات الخصم ---------- */
+let cps = null, cpEdit = null;
+const cpNorm = s => String(s || "").replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).toUpperCase().replace(/[^A-Z0-9\u0621-\u064A_-]/g, "").slice(0, 30);
+// نفس حساب السلة: على سعر المنتجات، والنسبة تتقرب لأقرب 250 لصالح الزبون
+const cpDisc = (c, sub) => sub < (c.min || 0) ? 0 : Math.min(sub, c.type === "percent" ? Math.ceil(sub * c.value / 25000) * 250 : c.value);
+const cpTxt = c => c.type === "percent" ? `${c.value}%` : fmt(c.value);
+const cpState = c => !c.on ? ["موقوف", "st-delivered"] : c.end && c.end < wToday() ? ["خلصت مدته", "st-cancel"] : ["فعّال", "st-done"];
+$("cp-tabs").onclick = e => { const b = e.target.closest("[data-w]"); if (!b) return; $("cp-tabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); $("cp-offers").hidden = b.dataset.w !== "offers"; $("cp-codes").hidden = b.dataset.w !== "codes"; };
+async function loadCoupons() {
+  try { const s = await getDocs(collection(db, "coupons")); cps = s.docs.map(d => ({ code: d.id, ...d.data() })).sort((a, b) => (b.created?.seconds || 0) - (a.created?.seconds || 0)); renderCoupons(); renderOrders(); }
+  catch (e) { $("cplist").innerHTML = `<div class="empty">خطأ: ${esc(e.code || e.message)}</div>`; }
+}
+function renderCoupons() {
+  if (!cps) return;
+  $("cplist").innerHTML = cps.length ? cps.map(c => { const s = cpState(c), n = orders.filter(o => o.coupon === c.code && o.status !== "cancel").length;
+    return `<div class="rep"><div class="rep-top"><b><span dir="auto">${esc(c.code)}</span> — خصم ${cpTxt(c)}</b><span class="st ${s[1]}">${s[0]}</span></div>
+      <div class="meta">${c.end ? "لحد " + wDay(c.end) : "بدون تاريخ انتهاء"}${c.min ? ` · للطلبات من ${fmt(c.min)}` : ""}<br>${n ? `انستخدم بـ ${n} طلب` : "بعده ما انستخدم"}</div>
+      <div class="links"><button class="btn btn-g btn-s" data-cc="${esc(c.code)}">نسخ الكود</button><button class="btn btn-g btn-s" data-ce="${esc(c.code)}">تعديل</button><button class="btn btn-g btn-s" data-ct="${esc(c.code)}">${c.on ? "إيقاف" : "تفعيل"}</button><button class="btn btn-r btn-s" data-cd="${esc(c.code)}">حذف</button></div></div>`; }).join("")
+    : `<div class="empty">ماكو كودات بعد. اضغط «＋ كود جديد».</div>`;
+}
+const cpEx = () => { const p = $("cp-type").value === "percent", v = num($("cp-val").value), m = num($("cp-min").value) || 0; $("cp-vl").textContent = p ? "النسبة % *" : "مبلغ الخصم بالدينار *";
+  const sub = Math.max(50000, m); $("cp-ex").textContent = v && (!p || v <= 100) ? `مثال: منتجات بـ ${fmt(sub)} تصير ${fmt(sub - cpDisc({ type: p ? "percent" : "amount", value: v, min: m }, sub))}، والتوصيل ينضاف عليها.` : ""; };
+["cp-type", "cp-val", "cp-min"].forEach(i => { $(i).oninput = cpEx; });
+function openCoupon(c) {
+  cpEdit = c || null; $("cp-title").textContent = c ? "تعديل كود" : "كود خصم جديد";
+  $("cp-code").value = c?.code || ""; $("cp-code").disabled = !!c; $("cp-type").value = c?.type || "percent"; $("cp-val").value = c?.value || ""; $("cp-min").value = c?.min || ""; $("cp-end").value = c?.end || ""; cpEx();
+  $("cpmodal").classList.add("on");
+}
+$("cp-add").onclick = () => openCoupon(null);
+$("cp-cancel").onclick = () => $("cpmodal").classList.remove("on");
+$("cp-save").onclick = async () => {
+  const code = cpEdit ? cpEdit.code : cpNorm($("cp-code").value), type = $("cp-type").value, value = num($("cp-val").value), end = $("cp-end").value;
+  if (code.length < 3) { toast("اكتب كود من 3 حروف أو أرقام وفوگ"); return; }
+  if (!value) { toast(type === "percent" ? "اكتب نسبة الخصم" : "اكتب مبلغ الخصم"); return; }
+  if (type === "percent" && value > 100) { toast("النسبة لازم تكون من 1 إلى 100"); return; }
+  if (end && end < wToday()) { toast("تاريخ الانتهاء فات"); return; }
+  if (!cpEdit && (cps || []).some(c => c.code === code)) { toast("هذا الكود موجود، عدّله من القائمة"); return; }
+  if (type === "percent" && value > 50 && !confirm(`خصم ${value}% كبير، متأكد؟`)) return;
+  $("cp-save").disabled = true;
+  try { await setDoc(doc(db, "coupons", code), { type, value, min: num($("cp-min").value) || 0, end: end || "", on: cpEdit ? !!cpEdit.on : true, created: cpEdit?.created || serverTimestamp() }); $("cpmodal").classList.remove("on"); toast(`انحفظ الكود ${code} ✓`); loadCoupons(); }
+  catch (e) { toast("ما انحفظ: " + (e.code || e.message)); }
+  $("cp-save").disabled = false;
+};
+$("cplist").onclick = async e => {
+  const d = e.target.dataset, c = (cps || []).find(x => x.code === (d.cc || d.ce || d.ct || d.cd)); if (!c) return;
+  if (d.cc) { try { await navigator.clipboard.writeText(c.code); toast("انتسخ الكود ✓"); } catch { prompt("انسخ الكود:", c.code); } return; }
+  if (d.ce) { openCoupon(c); return; }
+  if (d.cd && !confirm(`تريد تحذف الكود ${c.code}؟`)) return;
+  try { if (d.cd) await deleteDoc(doc(db, "coupons", c.code)); else await updateDoc(doc(db, "coupons", c.code), { on: !c.on }); toast(d.cd ? "انحذف الكود" : c.on ? "انوگف الكود" : "تفعّل الكود ✓"); loadCoupons(); }
+  catch (err) { toast("ما صار: " + (err.code || err.message)); }
+};
+// تنبيه بالطلب الجديد إذا الخصم المكتوب ما يطابق الكود
+const cpWarn = o => { if (!o.discount || o.status !== "new" || !cps) return ""; const c = cps.find(x => x.code === o.coupon); return !c ? "هذا الكود ما موجود باللوحة، تأكد قبل ما توافق" : cpDisc(c, o.subtotal || 0) !== o.discount ? "الخصم ما يطابق الكود، تأكد قبل ما توافق" : ""; };
+
+/* ---------- وصولات الضمان ---------- */
+let wars = null, waEdit = null;
+const wToday = () => new Date(Date.now() + 108e5).toISOString().slice(0, 10); // بتوقيت بغداد
+const wAdd = (s, d) => { let [y, m, dd] = s.split("-").map(Number); const n = +d.slice(1);
+  if (d[0] === "d") return new Date(Date.UTC(y, m - 1, dd + n)).toISOString().slice(0, 10);
+  const last = new Date(Date.UTC(y, m - 1 + n + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m - 1 + n, Math.min(dd, last))).toISOString().slice(0, 10); };
+const wDay = s => s ? new Date(s + "T12:00:00Z").toLocaleDateString("ar-IQ", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "";
+const wLeft = w => Math.round((Date.parse(w.end) - Date.parse(wToday())) / 864e5);
+$("wa-tabs").onclick = e => { const b = e.target.closest("[data-w]"); if (!b) return; $("wa-tabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); $("wa-list").hidden = b.dataset.w !== "list"; $("wa-text").hidden = b.dataset.w !== "text"; };
+async function loadWarr() {
+  try { const s = await getDocs(collection(db, "warranties")); wars = s.docs.map(d => ({ no: d.id, ...d.data() })).sort((a, b) => (b.updated?.seconds || 0) - (a.updated?.seconds || 0)); renderWarr(); renderRepairs(); }
+  catch (e) { $("walist").innerHTML = `<div class="empty">خطأ: ${esc(e.code || e.message)}</div>`; }
+}
+function renderWarr() {
+  if (!wars) return; const q = rnorm($("wa-q").value) || $("wa-q").value.trim().toLowerCase();
+  const list = wars.filter(w => !q || w.no.includes(q) || String(w.item || "").toLowerCase().includes(q.toLowerCase()));
+  $("walist").innerHTML = list.length ? list.map(w => { const l = wLeft(w);
+    return `<div class="rep"><div class="rep-top"><b>وصل <span dir="ltr">${esc(w.no)}</span> — ${esc(w.item)}</b><span class="st ${l >= 0 ? "st-done" : "st-cancel"}">${l >= 0 ? "بالضمان" : "خلص"}</span></div>
+      <div class="meta">${w.kind === "device" ? "جهاز" : "تصليح"} · من ${wDay(w.start)} إلى ${wDay(w.end)}${l >= 0 ? `<br>باقي ${l} يوم` : ""}</div>
+      <div class="links"><button class="btn btn-g btn-s" data-we="${esc(w.no)}">تعديل</button><button class="btn btn-r btn-s" data-wd="${esc(w.no)}">حذف</button></div></div>`; }).join("")
+    : `<div class="empty">${wars.length ? "ماكو نتائج." : "ماكو وصولات ضمان بعد. اضغط «＋ ضمان جديد»."}</div>`;
+}
+$("wa-q").oninput = renderWarr;
+// w: ضمان موجود للتعديل، r: وصل صيانة ينعبي منه
+function openWarr(w, r) {
+  waEdit = w ? w.no : null; $("wa-title").textContent = w ? "تعديل ضمان" : "ضمان جديد";
+  $("wa-no").value = w?.no || r?.no || ""; $("wa-no").disabled = !!(w || r); $("wa-kind").value = w?.kind || "repair"; $("wa-item").value = w?.item || ""; $("wa-start").value = w?.start || wToday(); $("wa-dur").value = ""; $("wa-end").value = w?.end || "";
+  if (r) fillFromRepair(r);
+  $("wamodal").classList.add("on");
+}
+function fillFromRepair(r) {
+  $("wa-kind").value = "repair"; $("wa-item").value = [r.device, r.issue].filter(Boolean).join(" — ").slice(0, 120);
+  const h = (r.history || []).filter(x => x?.s === "delivered").pop(); if (h?.t) $("wa-start").value = new Date(h.t + 108e5).toISOString().slice(0, 10);
+}
+const waCalc = () => { const s = $("wa-start").value, d = $("wa-dur").value; if (s && d) $("wa-end").value = wAdd(s, d); };
+$("wa-start").onchange = waCalc; $("wa-dur").onchange = waCalc; $("wa-end").onchange = () => { $("wa-dur").value = ""; };
+$("wa-no").onchange = () => { const r = reps.find(x => x.no === rnorm($("wa-no").value)); if (r && !$("wa-item").value.trim()) { fillFromRepair(r); waCalc(); toast("لگينا الوصل بالصيانة وعبّينا المعلومات"); } };
+$("wa-add").onclick = () => openWarr(null);
+$("wa-cancel").onclick = () => $("wamodal").classList.remove("on");
+$("wa-save").onclick = async () => {
+  const no = waEdit || rnorm($("wa-no").value), item = $("wa-item").value.trim(), start = $("wa-start").value, end = $("wa-end").value;
+  if (!no) { toast("اكتب رقم الوصل (أرقام أو حروف إنگليزية)"); return; }
+  if (!item) { toast("اكتب الجهاز أو التصليح"); return; }
+  if (!start) { toast("حدد تاريخ البداية"); return; }
+  if (!end) { toast("اختار المدة أو تاريخ الانتهاء"); return; }
+  if (end < start) { toast("تاريخ الانتهاء قبل البداية"); return; }
+  if (!waEdit && (wars || []).some(w => w.no === no)) { toast("هذا الوصل مسجل إله ضمان، عدّله من القائمة"); return; }
+  $("wa-save").disabled = true;
+  try { await setDoc(doc(db, "warranties", no), { kind: $("wa-kind").value, item: item.slice(0, 120), start, end, updated: serverTimestamp() }); $("wamodal").classList.remove("on"); toast(`انحفظ ضمان وصل ${no} ✓`); loadWarr(); }
+  catch (e) { toast("ما انحفظ: " + (e.code || e.message)); }
+  $("wa-save").disabled = false;
+};
+$("walist").onclick = async e => {
+  const ed = e.target.dataset.we; if (ed) { openWarr(wars.find(w => w.no === ed)); return; }
+  const no = e.target.dataset.wd; if (!no || !confirm(`تريد تحذف ضمان وصل ${no}؟`)) return;
+  try { await deleteDoc(doc(db, "warranties", no)); toast("انحذف الضمان"); loadWarr(); } catch (err) { toast("ما انحذف: " + (err.code || err.message)); }
+};
+$("rlist").addEventListener("click", e => { const no = e.target.dataset.rw; if (!no) return; const w = (wars || []).find(x => x.no === no); openWarr(w || null, w ? null : reps.find(r => r.no === no)); });
 
 /* ---------- صفحة الضمان والإرجاع ---------- */
 const WR_DEF = ["مدة الضمان", "شنو يشمل الضمان", "شنو ما يشمل الضمان", "ضمان التصليح", "التبديل والإرجاع", "شلون تقدم طلب ضمان أو إرجاع"];
@@ -933,7 +1137,7 @@ function renderReviews() {
       <div class="ord-top"><b>${esc(r.name)}</b><span class="st ${s[1]}">${s[0]}</span></div>
       <div style="color:#d97f00;font-size:1.15rem;letter-spacing:2px;margin-top:4px" role="img" aria-label="${+r.stars || 0} من 5 نجوم">${"★".repeat(Math.min(5, +r.stars || 0))}${"☆".repeat(5 - Math.min(5, +r.stars || 0))}</div>
       <div style="white-space:pre-line;overflow-wrap:anywhere;margin:4px 0 8px">${esc(r.text)}</div>
-      <div class="meta">${r.created ? new Date(r.created.seconds * 1000).toLocaleString("ar-IQ") : ""}<br>${os.length ? `🛒 عنده طلب بالموقع: ${esc(os[0].no || "")} باسم ${esc(os[0].name)}${os.length > 1 ? ` (المجموع ${os.length} طلبات)` : ""}` : "ما عنده طلب من الموقع بهذا الحساب"}</div>
+      <div class="meta">${r.created ? new Date(r.created.seconds * 1000).toLocaleString("ar-IQ") : ""}<br>${os.length ? `🛒 عنده طلب بالموقع: <span dir="ltr">${esc(os[0].no || "")}</span> باسم ${esc(os[0].name)}${os.length > 1 ? ` (المجموع ${os.length} طلبات)` : ""}` : "ما عنده طلب من الموقع بهذا الحساب"}</div>
       <div class="links">${r.status === "ok" ? `<button class="btn btn-g btn-s" data-rs="hidden" data-id="${r.id}">إخفاء</button>` : `<button class="btn btn-p btn-s" data-rs="ok" data-id="${r.id}">انشر</button>`}${r.status === "pending" ? `<button class="btn btn-g btn-s" data-rs="hidden" data-id="${r.id}">لا تنشره</button>` : ""}<button class="btn btn-r btn-s" data-rs="del" data-id="${r.id}">حذف</button></div></div>`; }).join("")
     : `<div class="empty">ماكو آراء بعد. دز رابط كتابة الرأي لزبائنك.</div>`;
 }
@@ -949,14 +1153,16 @@ $("rv-link").onclick = async () => { const u = location.origin + "/review.html";
 /* ---------- المشرفين ---------- */
 let isOwner = false;
 async function loadAdmins() {
-  $("adm-form").style.display = isOwner ? "flex" : "none";
-  $("adm-note").textContent = isOwner ? "المشرف يگدر يدخل اللوحة ويدير المنتجات والطلبات. بس المالك يضيف ويحذف المشرفين. المشرف لازم يدخل بحساب Google بنفس الإيميل." : "بس المالك يگدر يضيف أو يحذف مشرفين.";
-  const own = OWNERS.map(e => `<div class="item"><div class="th">👑</div><div class="info"><b dir="ltr" style="text-align:right">${esc(e)}</b><small>مالك</small></div></div>`).join("");
+  $("adm-form").hidden = !isOwner;
+  $("adm-note").textContent = isOwner ? "المشرف يدخل اللوحة بحساب Google بنفس الإيميل، ويدير الطلبات والمنتجات. الإضافة والحذف بيد المالك بس." : "بس المالك يگدر يضيف أو يحذف مشرفين.";
+  const my = (auth.currentUser?.email || "").toLowerCase(), day = x => x?.seconds ? new Date(x.seconds * 1000).toLocaleDateString("ar-IQ", { day: "numeric", month: "long", year: "numeric" }) : "";
+  const row = (em, sub, own, del) => `<div class="admr ${own ? "own" : ""}"><div class="av" aria-hidden="true">${esc(em[0])}</div><div class="i"><b>${esc(em)}</b><small>${sub}</small>${em === my ? '<span class="me">أنت</span>' : ""}</div>${del ? `<button class="btn btn-r btn-s" data-ad="${esc(em)}">حذف</button>` : ""}</div>`;
+  const head = (t, n) => `<h3 class="admh">${t}<span>${n}</span></h3>`;
+  const own = head("المالكين", OWNERS.length) + OWNERS.map(e => row(e, "كل الصلاحيات", true, false)).join("");
   try {
-    const s = await getDocs(collection(db, "admins"));
-    $("alist").innerHTML = own + s.docs.map(d => `<div class="item"><div class="th">🛡️</div><div class="info"><b dir="ltr" style="text-align:right">${esc(d.id)}</b><small>مشرف</small></div>
-      ${isOwner ? `<div class="acts"><button class="btn btn-r btn-s" data-ad="${esc(d.id)}">حذف</button></div>` : ""}</div>`).join("");
-  } catch { $("alist").innerHTML = own; }
+    const s = await getDocs(collection(db, "admins")), l = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.added?.seconds || 0) - (a.added?.seconds || 0));
+    $("alist").innerHTML = own + head("المشرفين", l.length) + (l.length ? l.map(d => row(d.id, d.added ? "انضاف " + day(d.added) : "مشرف", false, isOwner)).join("") : `<div class="empty">ماكو مشرفين بعد.${isOwner ? " ضيف أول واحد من فوگ." : ""}</div>`);
+  } catch (e) { $("alist").innerHTML = own + `<div class="empty">ما گدرنا نحمّل المشرفين: ${esc(e.code || e.message)}</div>`; }
 }
 $("b-adm").onclick = async () => {
   const em = $("adm-email").value.trim().toLowerCase();

@@ -89,7 +89,7 @@
   document.body.append(btn, box);
   const M = box.querySelector(".ai-m"), Q = box.querySelector(".ai-q"), F = box.querySelector(".ai-f"), I = F.querySelector("input");
 
-  const QUICK = ["العروض", "أسعار التصليح", "تابع جهازي", "أجهزة مستعملة", "رصيد وبطاقات", "أوقات الدوام", "العنوان", "التوصيل", "كيف أطلب؟", "أكلم موظف"];
+  const QUICK = ["العروض", "أسعار التصليح", "تتبع طلبي", "تابع جهازي", "أجهزة مستعملة", "رصيد وبطاقات", "أوقات الدوام", "العنوان", "التوصيل", "كيف أطلب؟", "أكلم موظف"];
   Q.innerHTML = QUICK.map(q => `<button type="button">${q}</button>`).join("");
 
   const add = (html, who = "bot") => { const d = document.createElement("div"); d.className = "b " + who; d.innerHTML = html; M.appendChild(d); M.scrollTop = M.scrollHeight; return d; };
@@ -132,6 +132,16 @@
     return `📱 <b>${esc(d.device || "جهازك")}</b>\nالحالة: <b>${STEPS[d.status] || esc(d.status)}</b>${d.issue ? "\nالعطل: " + esc(d.issue) : ""}${d.price ? "\nالسعر: " + num(d.price) + " د.ع" : ""}${d.status === "ready" ? "\n\nجهازك جاهز، تگدر تجي تستلمه من 9 الصبح لحد 12 بالليل 🎉" : ""}\n<a href="/repair.html?no=${encodeURIComponent(no)}">شوف التفاصيل كاملة ←</a>`;
   }
 
+  // تتبع طلب من السلة برقمه (مثل 261221-AB12)
+  const OSTEPS = { new: "استلمنا طلبك 📥", prep: "قيد التجهيز 📦", given: "انسلم لشركة التوصيل أوفى 🤝", ship: "بالطريق إلك 🚚", done: "وصل ✅", cancel: "ملغي" };
+  async function trackOrder(no) {
+    const r = await fetch(`${DB}/orderTrack/${encodeURIComponent(no)}?key=${K}`);
+    if (r.status === 404) return `ما لگيت طلب بهالرقم (<span dir="ltr">${esc(no)}</span>) 🤔\nتأكد من الرقم وجرب مرة ثانية، أو دز لنا:\n${waBtn("مرحبا، أريد أسأل عن طلبي رقم " + no)}`;
+    if (!r.ok) throw r.status;
+    const f = (await r.json()).fields || {}, s = f.status ? val(f.status) : "new"; mode = null;
+    return `طلبك <b dir="ltr">${esc(no)}</b>\nالحالة: <b>${OSTEPS[s] || esc(s)}</b>\n<a href="/track.html?no=${encodeURIComponent(no)}">شوف التفاصيل ←</a>`;
+  }
+
   async function repairPrice(t) {
     const rows = await load("prices", "repairPrices", ["brand", "model", "screenC", "screenO", "batteryC", "batteryO", "portC", "portO"]);
     const k = mkey(t);
@@ -148,6 +158,17 @@
   async function reply(raw) {
     const t = norm(raw);
     const digits = (t.match(/\d[\d\-]{2,}/) || [])[0];
+
+    // تتبع طلب
+    const on = t.match(/(?:^|[^a-z0-9])(\d{6})(-?)([a-z0-9]{2,6})(?![a-z0-9])/);
+    if (on && (on[2] || /[a-z]/.test(on[3]) || mode === "order")) return trackOrder(on[1] + "-" + on[3].toUpperCase());
+    if (has(t, ["طلبي", "طلبيتي", "رقم الطلب", "تتبع", "وصل الطلب"])) {
+      mode = "order";
+      return `تدلل 🌹 دزلي <b>رقم الطلب</b> اللي طلعلك من كملت الطلب من السلة، وأگلك وين وصل.\nما عندك الرقم؟ تلگاه بصفحة <a href="/account.html">حسابي ←</a>`;
+    }
+
+    // الضمان
+    if (has(t, ["ضمان", "كفاله", "مضمون"])) return `🛡️ تگدر تفحص ضمان جهازك أو تصليحك برقم الوصل، وتشوف إلى متى:\n<a href="/warranty.html">افحص الضمان ←</a>`;
 
     // متابعة حالة جهاز
     if (mode === "track" && digits) return track(digits.replace(/-/g, ""));

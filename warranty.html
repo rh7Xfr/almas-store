@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <script>(function(){var t;try{t=localStorage.getItem("almas-theme")}catch(e){}document.documentElement.setAttribute("data-theme",t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))})()</script>
 <title>الضمان والإرجاع — شركة الماس</title>
-<meta name="description" content="الضمان والإرجاع — شركة الماس لتجارة إكسسوارات الهاتف.">
+<meta name="description" content="افحص ضمان جهازك أو تصليحك برقم الوصل — شركة الماس لتجارة إكسسوارات الهاتف.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,6 +32,26 @@ h1{color:var(--navy);font-size:1.4rem;margin-bottom:4px}
 .sec p{margin-top:8px;line-height:1.9;white-space:pre-line;overflow-wrap:anywhere}
 .sec p:empty{display:none}
 html[data-theme="dark"] .sec h2{color:#e4ecf6}
+.chk{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0 22px;box-shadow:0 14px 34px -22px rgba(10,47,92,.45)}
+.chk h2{color:var(--navy);font-size:1.15rem}
+.chk .muted{font-size:.9rem;margin-top:2px}
+.chk form{display:flex;gap:8px;margin-top:12px}
+.chk input{flex:1;min-width:0;font:inherit;font-size:1.05rem;font-weight:700;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);direction:ltr;text-align:center}
+.chk input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(31,181,212,.18)}
+.chk button{border:0;border-radius:12px;padding:0 22px;min-height:48px;background:var(--blue);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.chk button:disabled{opacity:.6}
+.msg{text-align:center;color:var(--muted);padding-top:14px}
+.msg b{display:block;color:#d93838}
+html[data-theme="dark"] .msg b{color:#ff8a8a}
+.msg a,.w a{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.w{margin-top:14px;border-radius:14px;padding:16px;border:1.5px solid}
+.w.yes{background:#e9f9ef;border-color:#9fe0b6;color:#126b34}
+.w.no{background:#fee2e2;border-color:#f3b4b4;color:#a11d1d}
+html[data-theme="dark"] .w.yes{background:#0f2a1b;border-color:#1f6b3d;color:#9fe0b6}
+html[data-theme="dark"] .w.no{background:#3a1717;border-color:#7a2c2c;color:#ffb4b4}
+.w strong{display:block;font-size:1.25rem;line-height:1.4}
+.w dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin-top:10px;font-size:.95rem}
+.w dt{opacity:.8}.w dd{font-weight:700;overflow-wrap:anywhere}
 .ask{margin-top:20px;text-align:center;color:var(--muted)}
 .ask a{display:inline-block;padding:10px 4px;color:var(--blue);font-weight:800}
 html[data-theme="dark"] .ask a{color:#8fe3f5}
@@ -44,6 +64,12 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offse
 </div></header>
 <main class="wrap">
   <h1>الضمان والإرجاع</h1>
+  <div class="chk">
+    <h2>افحص ضمانك</h2>
+    <p class="muted">اكتب رقم الوصل وشوف إذا جهازك أو تصليحك بعده بالضمان، وإلى متى.</p>
+    <form id="f"><input id="no" autocomplete="off" placeholder="رقم الوصل" aria-label="رقم الوصل" maxlength="30"><button id="go">افحص</button></form>
+    <div id="res" aria-live="polite"></div>
+  </div>
   <div id="secs">
     <section class="sec"><h2>مدة الضمان</h2><p></p></section>
     <section class="sec"><h2>شنو يشمل الضمان</h2><p></p></section>
@@ -55,8 +81,41 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offse
   <p class="ask">عندك سؤال؟ <a href="https://wa.me/9647722390495?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D8%B4%D8%B1%D9%83%D8%A9%20%D8%A7%D9%84%D9%85%D8%A7%D8%B3%D8%8C%20%D8%B9%D9%86%D8%AF%D9%8A%20%D8%B3%D8%A4%D8%A7%D9%84%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%B6%D9%85%D8%A7%D9%86%20%D9%88%D8%A7%D9%84%D8%A5%D8%B1%D8%AC%D8%A7%D8%B9" target="_blank" rel="noopener">راسلنا على واتساب</a></p>
 </main>
 <script>
+const DB = "https://firestore.googleapis.com/v1/projects/almas-store-60fb6/databases/(default)/documents/", KEY = "?key=AIzaSyCDIVfLST2dBZhFbFih2i2G_95eYQhgadE";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const norm = s => String(s || "").trim().toUpperCase().replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[^A-Z0-9-]/g, "");
+const day = s => new Date(s + "T12:00:00Z").toLocaleDateString("ar-IQ", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const days = n => n === 0 ? "اليوم آخر يوم" : n === 1 ? "يوم واحد" : n === 2 ? "يومين" : n <= 10 ? n + " أيام" : n + " يوم";
+const wa = no => "https://wa.me/9647722390495?text=" + encodeURIComponent("مرحبا شركة الماس، أريد أسأل عن ضمان وصل رقم " + no);
+const msg = (b, s) => { $("res").innerHTML = `<p class="msg"><b>${b}</b>${s || ""}</p>`; };
+async function check(raw) {
+  const no = norm(raw); if (!no) { msg("اكتب رقم الوصل"); return; }
+  $("no").value = no; $("go").disabled = true; $("res").innerHTML = `<p class="msg">جاري الفحص...</p>`;
+  const ask = `<a href="${wa(no)}" target="_blank" rel="noopener">راسلنا على واتساب</a>`;
+  try {
+    const r = await fetch(DB + "warranties/" + encodeURIComponent(no) + KEY);
+    if (r.status === 404) {
+      const p = await fetch(DB + "repairs/" + encodeURIComponent(no) + KEY);
+      if (p.ok) { const f = (await p.json()).fields || {}; msg("هذا الوصل ما مسجل إله ضمان", `الوصل موجود بالصيانة${f.device && f.device.stringValue ? " (" + esc(f.device.stringValue) + ")" : ""}. إذا عندك سؤال ${ask}.`); }
+      else msg("ما لگينا وصل بهذا الرقم", `تأكد من الرقم، أو ${ask}.`);
+      return;
+    }
+    if (!r.ok) throw 0;
+    const f = (await r.json()).fields || {}, g = k => (f[k] && f[k].stringValue) || "", end = g("end"), start = g("start"); if (!end) throw 0;
+    // التاريخ بتوقيت بغداد، ويوم الانتهاء محسوب ضمن الضمان
+    const today = new Date(Date.now() + 108e5).toISOString().slice(0, 10), left = Math.round((Date.parse(end) - Date.parse(today)) / 864e5), ok = left >= 0;
+    $("res").innerHTML = `<div class="w ${ok ? "yes" : "no"}"><strong>${ok ? "✓ بعده بالضمان" : "خلص الضمان"}</strong><dl>
+      <dt>${g("kind") === "device" ? "الجهاز" : "التصليح"}</dt><dd>${esc(g("item"))}</dd><dt>رقم الوصل</dt><dd><span dir="ltr">${esc(no)}</span></dd>
+      ${start ? `<dt>بدا من</dt><dd>${day(start)}</dd>` : ""}<dt>${ok ? "إلى" : "خلص يوم"}</dt><dd>${day(end)}</dd>${ok ? `<dt>باقي</dt><dd>${days(left)}</dd>` : ""}</dl></div>`;
+  } catch { msg("صار خطأ بالاتصال، جرب مرة ثانية."); }
+  finally { $("go").disabled = false; }
+}
+$("f").onsubmit = e => { e.preventDefault(); check($("no").value); };
+const q0 = new URLSearchParams(location.search).get("no"); if (q0) check(q0);
+
 // النص ينكتب من لوحة التحكم (تبويب «الضمان») وينحفظ بـ settings/warranty
-fetch("https://firestore.googleapis.com/v1/projects/almas-store-60fb6/databases/(default)/documents/settings/warranty?key=AIzaSyCDIVfLST2dBZhFbFih2i2G_95eYQhgadE")
+fetch(DB + "settings/warranty" + KEY)
   .then(r => r.ok ? r.json() : null).then(j => {
     const v = j && j.fields && j.fields.sections && j.fields.sections.arrayValue && j.fields.sections.arrayValue.values; if (!v) return;
     const box = document.getElementById("secs"); box.textContent = "";

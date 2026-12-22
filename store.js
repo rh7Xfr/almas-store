@@ -82,6 +82,21 @@ html[data-theme="dark"] .x-f input,html[data-theme="dark"] .x-f select,html[data
 .x-done h4{color:var(--navy);font-size:1.2rem;margin-bottom:6px}
 .x-done p{color:var(--muted)}
 .x-done .no{display:inline-block;margin:12px 0;padding:6px 14px;border-radius:10px;background:var(--ice);color:var(--blue);font-weight:800;direction:ltr}
+.x-cpbox{margin-bottom:8px}
+.x-cpf{display:flex;gap:8px}
+.x-cpf input{flex:1;min-width:0;border:1.5px dashed var(--line);background:var(--card,#fff);color:inherit;border-radius:12px;padding:9px 12px;font:inherit;font-size:16px}
+.x-cpf input:focus{outline:0;border-style:solid;border-color:var(--blue)}
+.x-cpf button{border:1.5px solid var(--blue);background:transparent;color:var(--blue);border-radius:12px;padding:0 16px;min-height:44px;font:inherit;font-weight:800;cursor:pointer}
+.x-cpon{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#e9f9ef;border:1.5px solid #9fe0b6;color:#126b34;border-radius:12px;padding:4px 12px;font-size:.92rem;font-weight:700}
+.x-cpon button{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;min-height:40px;padding:0 4px;cursor:pointer}
+.x-cpm{font-size:.83rem;color:var(--muted);margin-top:4px}.x-cpm.bad{color:#d93838;font-weight:700}
+.x-disc,.x-line.x-disc b{color:#15803d}
+html[data-theme="dark"] .x-cpf input{background:#0d1726;border-color:#2c4360}
+html[data-theme="dark"] .x-cpf button{color:#8fe3f5;border-color:#8fe3f5}
+html[data-theme="dark"] .x-cpon{background:#0f2a1b;border-color:#1f6b3d;color:#9fe0b6}
+html[data-theme="dark"] .x-cpm.bad{color:#ff8a8a}
+html[data-theme="dark"] .x-disc,html[data-theme="dark"] .x-line.x-disc b{color:#6ee7a0}
+html[data-theme="dark"] .x-link,html[data-theme="dark"] .x-done .no{color:#8fe3f5}
 .x-link{display:block;text-align:center;margin-top:10px;color:var(--blue);font-weight:700}
 @media (max-width:420px){.x-tools{gap:6px}.x-hbtn{width:36px;height:36px}}
 `;
@@ -134,7 +149,7 @@ if (hasCart) {
   document.body.append(ov, dr);
   const body = $(".x-db", dr), foot = $(".x-df", dr);
   let step = "cart";
-  const open = () => { step = "cart"; view(); ov.classList.add("on"); dr.classList.add("on"); };
+  const open = () => { step = "cart"; const sv = store.get("almas-coupon", ""); if (sv && !cpn) applyCoupon(sv, true).then(paintCp); view(); ov.classList.add("on"); dr.classList.add("on"); };
   const close = () => { ov.classList.remove("on"); dr.classList.remove("on"); };
   $("#x-cartbtn").onclick = open; ov.onclick = close; $(".x-x", dr).onclick = close;
 
@@ -146,13 +161,40 @@ if (hasCart) {
   const SHIP = window.ALMAS_SHIP;
   let gov = store.get("almas-gov", "ميسان");
   const ship = () => SHIP && SHIP.get ? SHIP.get(gov) : null;
-  const grand = () => total() + (ship() ? ship().price : 0);
+  /* ---- كود الخصم (ينسوى من لوحة التحكم، تبويب «العروض») ---- */
+  let cpn = null, cpMsg = "", cpBad = false;
+  const cnorm = s => String(s || "").replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).toUpperCase().replace(/[^A-Z0-9\u0621-\u064A_-]/g, "").slice(0, 30);
+  const cpLow = () => !!cpn && total() < (cpn.min || 0);
+  // الخصم على سعر المنتجات بس، والنسبة تتقرب لأقرب 250 لصالح الزبون
+  const discount = () => !cpn || cpLow() ? 0 : Math.min(total(), cpn.type === "percent" ? Math.ceil(total() * cpn.value / 25000) * 250 : cpn.value);
+  async function applyCoupon(raw, quiet) {
+    const code = cnorm(raw); if (!code) { cpMsg = "اكتب كود الخصم"; cpBad = true; return; }
+    try {
+      const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/coupons/${encodeURIComponent(code)}?key=${FIREBASE_CONFIG.apiKey}`);
+      if (!r.ok && r.status !== 404) throw 0;
+      const f = r.ok ? (await r.json()).fields || {} : null, n = k => f[k] && f[k].integerValue ? Number(f[k].integerValue) : 0;
+      const end = f && f.end && f.end.stringValue || "", today = new Date(Date.now() + 108e5).toISOString().slice(0, 10);
+      const why = !f || !n("value") || !(f.on && f.on.booleanValue) ? "هذا الكود ما يشتغل، تأكد منه" : end && end < today ? "هذا الكود خلصت مدته" : "";
+      if (why) { cpn = null; store.set("almas-coupon", ""); cpMsg = why; cpBad = true; return; }
+      cpn = { code, type: f.type && f.type.stringValue === "percent" ? "percent" : "amount", value: n("value"), min: n("min") }; store.set("almas-coupon", code); cpMsg = ""; cpBad = false;
+    } catch { if (!quiet) { cpMsg = "ما گدرنا نتأكد من الكود، جرب مرة ثانية"; cpBad = true; } }
+  }
+  const cpHTML = () => cpn
+    ? `<div class="x-cpon"><span>كود <b dir="auto">${esc(cpn.code)}</b> · خصم ${cpn.type === "percent" ? cpn.value + "%" : fmt(cpn.value)}</span><button type="button" id="x-cprm">شيله</button></div>${cpLow() ? `<div class="x-cpm">يشتغل على منتجات بمجموع ${fmt(cpn.min)} وفوگ</div>` : ""}`
+    : `<div class="x-cpf"><input id="x-cp" placeholder="كود خصم" aria-label="كود خصم" maxlength="30" autocomplete="off" autocapitalize="characters"><button type="button" id="x-cpgo">تطبيق</button></div>${cpMsg ? `<div class="x-cpm ${cpBad ? "bad" : ""}" role="status">${cpMsg}</div>` : ""}`;
+  const paintCp = () => { const c = $(".x-cpbox", dr), s = $(".x-sumbox", dr); if (s) s.innerHTML = sumHTML(); if (!c) return; c.innerHTML = cpHTML();
+    const go = $("#x-cpgo", dr), inp = $("#x-cp", dr), rm = $("#x-cprm", dr);
+    if (rm) rm.onclick = () => { cpn = null; cpMsg = ""; store.set("almas-coupon", ""); paintCp(); };
+    if (go) { go.onclick = async () => { const val = inp.value; go.disabled = true; go.textContent = "..."; await applyCoupon(val); paintCp(); const i2 = $("#x-cp", dr); if (i2) i2.value = cnorm(val); }; inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go.click(); } }; } };
+
+  const grand = () => total() - discount() + (ship() ? ship().price : 0);
   const govSel = id => `<select id="${id}">${GOVS.map(g => `<option ${g === gov ? "selected" : ""}>${g}</option>`).join("")}</select>`;
   const sumHTML = () => {
     const s = ship(), items = total();
     const shipTxt = s ? (s.price === 0 ? "مجاني" : fmt(s.price)) : "يتحدد عند التأكيد";
     const g = items ? fmt(grand()) + (unknown() ? " +" : "") : "يتحدد بعد الطلب";
-    return `<div class="x-lines"><div class="x-line"><span>المنتجات</span><b>${totTxt()}</b></div>
+    return `<div class="x-lines"><div class="x-line"><span>المنتجات</span><b>${totTxt()}</b></div>${discount() ? `
+      <div class="x-line x-disc"><span>خصم (${esc(cpn.code)})</span><b>− ${fmt(discount())}</b></div>` : ""}
       <div class="x-line"><span>التوصيل إلى ${esc(gov)}${s && s.days ? ` <small>(${esc(s.days)})</small>` : ""}</span><b>${shipTxt}</b></div></div>
       <div class="x-sum"><span>المجموع</span><b>${g}</b></div>`;
   };
@@ -167,10 +209,10 @@ if (hasCart) {
         return `<div class="x-it"><div class="x-th">${p && (p.thumb || p.img) ? `<img src="${esc((p.thumb || p.img).startsWith("data:") ? (p.thumb || p.img) : "/" + (p.thumb || p.img))}" alt="">` : `<img src="/logo-256.webp" alt="" style="opacity:.5;padding:8px">`}</div>
           <div class="x-in"><b>${esc(i.name)}</b><small>${i.price ? fmt(i.price) : "السعر يتحدد بعد الطلب"}</small>
           <div class="x-q"><button data-m="${esc(i.id)}">−</button><span>${i.qty}</span><button data-p="${esc(i.id)}">+</button><button class="x-rm" data-r="${esc(i.id)}">حذف</button></div></div></div>`; }).join("");
-      foot.innerHTML = `<div class="x-ship"><label for="x-cgov">التوصيل إلى</label>${govSel("x-cgov")}</div><div class="x-sumbox">${sumHTML()}</div>
+      foot.innerHTML = `<div class="x-ship"><label for="x-cgov">التوصيل إلى</label>${govSel("x-cgov")}</div><div class="x-cpbox"></div><div class="x-sumbox">${sumHTML()}</div>
         ${unknown() ? `<div class="x-note">بعض المنتجات سعرها يتحدد بعد الطلب، ونتصل بيك نأكد السعر.</div>` : ""}
         <button class="x-go" id="x-next">إكمال الطلب</button>`;
-      bindGov("x-cgov");
+      bindGov("x-cgov"); paintCp();
       $("#x-next").onclick = () => { step = "form"; view(); };
     } else if (step === "form") form();
   }
@@ -224,18 +266,24 @@ if (hasCart) {
       if (v("#x-addr").length < 4) return err("اكتب العنوان بالتفصيل");
       if (!cart.length) return err("السلة فارغة");
       const btn = $("#x-send"); btn.disabled = true; btn.textContent = "جاري الإرسال..."; err("");
+      if (cpn) { // نتأكد من الكود مرة ثانية قبل الإرسال
+        const was = grand(); await applyCoupon(cpn.code, true);
+        if (grand() !== was) { $(".x-sumbox", dr).innerHTML = sumHTML(); btn.disabled = false; btn.textContent = "تأكيد الطلب"; return err("كود الخصم تغيّر، والمجموع صار " + fmt(grand()) + ". راجعه واضغط تأكيد مرة ثانية."); }
+      }
       const d = new Date(), no = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
       const order = { no, uid: u.uid, email: u.email || "", name: v("#x-name").slice(0, 80), phone: phone.slice(0, 20), gov: v("#x-gov"), addr: v("#x-addr").slice(0, 300), notes: v("#x-notes").slice(0, 500),
         items: cart.map(i => ({ id: String(i.id).slice(0, 100), name: String(i.name).slice(0, 200), price: i.price || null, qty: i.qty })),
-        subtotal: total(), delivery: ship() ? ship().price : null, deliveryDays: ship() ? ship().days || "" : "",
+        subtotal: total(), ...(discount() ? { coupon: cpn.code, discount: discount() } : {}), delivery: ship() ? ship().price : null, deliveryDays: ship() ? ship().days || "" : "",
         total: grand(), priceUnknown: unknown(), status: "new", created: F.serverTimestamp() };
       try {
-        await F.addDoc(F.collection(db, "orders"), order);
+        const ref = await F.addDoc(F.collection(db, "orders"), order);
+        // نسخة التتبع العامة: الحالة والوقت بس، بدون اسم أو رقم أو عنوان
+        F.setDoc(F.doc(db, "orderTrack", no), { oid: ref.id, status: "new", at: { new: F.serverTimestamp() } }).catch(() => {});
         F.setDoc(F.doc(db, "users", u.uid), { name: order.name, phone: order.phone, gov: order.gov, addr: order.addr, email: order.email, updated: F.serverTimestamp() }, { merge: true }).catch(() => {});
-        cart = []; save(); step = "done";
+        cart = []; save(); cpn = null; cpMsg = ""; store.set("almas-coupon", ""); step = "done";
         $("h3", dr).textContent = "تم الطلب";
         body.innerHTML = `<div class="x-done"><div class="ok">✓</div><h4>وصلنا طلبك!</h4><p>رقم الطلب</p><div class="no">${esc(no)}</div>
-          <p>راح نتصل بيك على ${esc(order.phone)} حتى نأكد الطلب ونرتب التوصيل.</p><a class="x-link" href="/account.html">تابع طلباتي ←</a></div>`;
+          <p>راح نتصل بيك على ${esc(order.phone)} حتى نأكد الطلب ونرتب التوصيل.</p><a class="x-link" href="/track.html?no=${encodeURIComponent(no)}">تتبع طلبك ←</a><a class="x-link" href="/account.html">كل طلباتي ←</a></div>`;
         foot.innerHTML = "";
       } catch (e) { btn.disabled = false; btn.textContent = "تأكيد الطلب"; err("ما انرسل الطلب: " + (e.code || e.message)); }
     };
