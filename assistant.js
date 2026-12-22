@@ -89,7 +89,7 @@
   document.body.append(btn, box);
   const M = box.querySelector(".ai-m"), Q = box.querySelector(".ai-q"), F = box.querySelector(".ai-f"), I = F.querySelector("input");
 
-  const QUICK = ["العروض", "أسعار التصليح", "تابع جهازي", "أجهزة مستعملة", "أوقات الدوام", "العنوان", "التوصيل", "كيف أطلب؟", "أكلم موظف"];
+  const QUICK = ["العروض", "أسعار التصليح", "تابع جهازي", "أجهزة مستعملة", "رصيد وبطاقات", "أوقات الدوام", "العنوان", "التوصيل", "كيف أطلب؟", "أكلم موظف"];
   Q.innerHTML = QUICK.map(q => `<button type="button">${q}</button>`).join("");
 
   const add = (html, who = "bot") => { const d = document.createElement("div"); d.className = "b " + who; d.innerHTML = html; M.appendChild(d); M.scrollTop = M.scrollHeight; return d; };
@@ -164,6 +164,22 @@
     }
     if (has(t, ["سعر", "بكم", "شكد", "اسعار", "كم سعر"])) { const r = await repairPrice(raw); if (r) return r; }
 
+    // الرصيد والبطاقات («زين» وحدها تنحسب شركة بس إذا وياها كلمة تخص الرصيد)
+    const crCo = has(t, ["اسيا"]) ? "asiacell" : has(t, ["كورك"]) ? "korek" : /(^|\s)زين(\s|\d|[؟?]|$)/.test(t) && (has(t, ["رصيد", "كارت", "كرت", "بطاق", "تعبي", "فيات"]) || /زين\s*\d/.test(t) || /^(شكد|سعر|اسعار|بكم|عندكم|اكو|اريد|\s|؟|\?)+زين[\s؟?]*$/.test(t)) ? "zain" : null;
+    if (crCo || (has(t, ["رصيد", "كارت", "كرت", "بطاقه", "بطاقات", "تعبيه", "تعبئه"]) && !has(t, ["ميموري", "ذاكره", "رام", "ماستر", "فيزا"]))) {
+      const C = window.ALMAS_CREDIT; if (C) await C.ready;
+      const link = `<a href="/#credit" onclick="document.querySelector('.ai .x').click()">شوف كل الفئات والأسعار ←</a>`;
+      if (C && crCo) {
+        const co = C.COS.find(c => c.id === crCo), list = C.cards[crCo] || [];
+        const am = (t.replace(/,/g, "").match(/\d+/) || [])[0], amt = am ? (Number(am) < 1000 ? Number(am) * 1000 : Number(am)) : null, one = list.find(c => c.amount === amt);
+        const go = (m, l) => `<a class="wa" href="${C.wa(m)}" target="_blank" rel="noopener">💬 ${l}</a>`;
+        if (one) return `📶 بطاقة <b>${co.name}</b> فئة <b>${num(one.amount)}</b>${one.price != null ? `\nالسعر: <b>${num(one.price)} د.ع</b>` : ""}\n${go(C.msg(co, one), "اطلبها على واتساب")}`;
+        if (list.length) return `📶 فئات <b>${co.name}</b> المتوفرة:${list.map(c => `<div class="row"><span>${num(c.amount)}</span><span><b>${c.price != null ? num(c.price) + " د.ع" : "اسأل"}</b></span></div>`).join("")}\n${link}`;
+        return `📶 عدنا رصيد <b>${co.name}</b>. راسلنا ونگلك الفئات المتوفرة وأسعارها:\n${go(C.ask(co), "اسأل على واتساب")}`;
+      }
+      return `📶 عدنا رصيد وبطاقات آسياسيل وزين وكورك.\nاكتبلي الشركة والفئة، مثلاً: «كارت زين 10»\n${link}`;
+    }
+
     // العروض
     if (has(t, ["عرض", "عروض", "خصم", "تخفيض", "تنزيل", "اوفر"])) {
       const now = Date.now();
@@ -199,10 +215,6 @@
       if (r) return `🚚 التوصيل إلى <b>${govHit}</b>: <b>${SH.money(r.price)}</b>${r.days ? `\nالمدة التقريبية: ${esc(r.days)}` : ""}\nوتنضاف الأجرة تلقائياً بالسلة لما تختار محافظتك.`;
       return `🚚 نوصل لـ<b>كل محافظات العراق</b>.\n${SH && SH.rates ? `اكتبلي اسم محافظتك وأگلك الأجرة والمدة، أو <a href="/#delivery" onclick="document.querySelector('.ai .x').click()">شوف جدول الأجور ←</a>` : "ضيف اللي تريده للسلة وكمل الطلب، أو دزلنا على واتساب ونرتبها إلك."}\n${waBtn("مرحبا، أريد أطلب ويه توصيل")}`;
     }
-
-    // الرصيد
-    if (has(t, ["رصيد", "كارت", "اسيا", "زين", "كورك", "تعبئه", "شحن رصيد"]))
-      return `📶 نعبي رصيد وكارتات لكل الشبكات: آسيا سيل، زين، كورك.\nدزلنا الرقم والمبلغ:\n${waBtn("مرحبا، أريد رصيد\nالشبكة: \nالرقم: \nالمبلغ: ")}`;
 
     // كيف أطلب
     if (has(t, ["اطلب", "اشتري", "طلب", "سله"]))
