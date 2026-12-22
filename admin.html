@@ -126,6 +126,9 @@ textarea{min-height:70px;resize:vertical}
 html[data-theme="dark"] .lcard{background:#111c2c;border-color:#22354d}html[data-theme="dark"] #lc-msg.bad{color:#ff8a8a}html[data-theme="dark"] #lc-msg.warn{color:#ffc043}
 #lc-del[hidden]{display:none}
 #lc-map iframe{display:block;width:100%;height:260px;border:0;border-radius:12px;margin-top:10px;background:var(--bg)}
+.wrsec{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.wrsec input{font-weight:700;margin-bottom:8px}.wrsec textarea{min-height:110px;line-height:1.8}
+html[data-theme="dark"] .wrsec{background:#111c2c;border-color:#22354d}
 .shsave{position:sticky;bottom:0;padding:10px 0;background:linear-gradient(transparent,var(--bg) 35%)}.shsave .btn{width:100%}
 html[data-theme="dark"] .shrow{background:#111c2c;border-color:#22354d}
 @media (max-width:520px){.shrow,.shhead{grid-template-columns:1fr 1fr}.shrow b{grid-column:1/-1}.shhead{display:none}.shrow label{grid-column:1/-1}}
@@ -184,7 +187,7 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
   </div></div>
 
   <div class="view" id="v-app">
-    <div class="tabsx"><button data-t="orders" class="on">الطلبات<span class="n" id="n-new" hidden></span></button><button data-t="offers">العروض</button><button data-t="repairs">الصيانة</button><button data-t="used">المستعمل</button><button data-t="credit">الرصيد</button><button data-t="ship">التوصيل</button><button data-t="loc">الموقع</button><button data-t="prices">الأسعار</button><button data-t="products">المنتجات</button><button data-t="reviews">الآراء<span class="n" id="n-rv" hidden></span></button><button data-t="admins">المشرفين</button></div>
+    <div class="tabsx"><button data-t="orders" class="on">الطلبات<span class="n" id="n-new" hidden></span></button><button data-t="offers">العروض</button><button data-t="repairs">الصيانة</button><button data-t="used">المستعمل</button><button data-t="credit">الرصيد</button><button data-t="ship">التوصيل</button><button data-t="loc">الموقع</button><button data-t="prices">الأسعار</button><button data-t="products">المنتجات</button><button data-t="reviews">الآراء<span class="n" id="n-rv" hidden></span></button><button data-t="war">الضمان</button><button data-t="admins">المشرفين</button></div>
 
     <div class="pane on" id="p-orders">
       <div class="ofilter" id="ofilter"></div>
@@ -245,6 +248,12 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
       <p class="note">الزبائن يكتبون آراءهم بنفسهم من الموقع. كل رأي يوصلك هنا أول، وما يطلع للزبائن إلا من تضغط «انشر». وإذا ماكو ولا رأي منشور، القسم ما يطلع بالموقع.</p>
       <div style="margin-bottom:12px"><button class="btn btn-g" id="rv-link">نسخ رابط كتابة الرأي</button></div>
       <div class="list" id="rvlist"><div class="empty">جاري التحميل...</div></div>
+    </div>
+
+    <div class="pane" id="p-war">
+      <p class="note">نص صفحة «الضمان والإرجاع». اكتب تحت كل عنوان واضغط «حفظ». العناوين تنعدل هم، وإذا مسحت العنوان القسم ما يبين. <a href="/warranty.html" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700">شوف الصفحة ←</a></p>
+      <div id="wrlist"><div class="empty">جاري التحميل...</div></div>
+      <div class="shsave"><button class="btn btn-p" id="wr-save" disabled>حفظ</button></div>
     </div>
 
     <div class="pane" id="p-admins">
@@ -411,7 +420,7 @@ onAuthStateChanged(auth, async u => {
   }
   $("who").innerHTML = `${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="">` : ""}<button class="out" id="b-out">خروج</button>`;
   $("b-out").onclick = () => signOut(auth);
-  show("v-app"); load(); watchOrders(); loadAdmins(); loadRepairs(); loadPrices(); loadUsed(); loadOffers(); loadShip(); loadCredit(); watchReviews(); loadLoc();
+  show("v-app"); load(); watchOrders(); loadAdmins(); loadRepairs(); loadPrices(); loadUsed(); loadOffers(); loadShip(); loadCredit(); watchReviews(); loadLoc(); loadWar();
 });
 
 /* ---------- المظهر ---------- */
@@ -677,6 +686,24 @@ $("lc-save").onclick = async () => {
 $("lc-del").onclick = async () => {
   if (!confirm("تريد تشيل الخريطة من الموقع؟")) return;
   try { await deleteDoc(doc(db, "settings", "location")); toast("انشالت الخريطة"); loadLoc(); } catch (e) { toast("ما انشالت: " + (e.code || e.message)); }
+};
+
+/* ---------- صفحة الضمان والإرجاع ---------- */
+const WR_DEF = ["مدة الضمان", "شنو يشمل الضمان", "شنو ما يشمل الضمان", "ضمان التصليح", "التبديل والإرجاع", "شلون تقدم طلب ضمان أو إرجاع"];
+async function loadWar() {
+  try {
+    const s = await getDoc(doc(db, "settings", "warranty")), v = s.exists() ? s.data().sections || [] : null;
+    $("wrlist").innerHTML = WR_DEF.map((t, i) => { const x = v ? v[i] || { title: "", text: "" } : { title: t, text: "" };
+      return `<div class="wrsec"><input class="wt" maxlength="80" value="${esc(x.title)}" placeholder="عنوان القسم" aria-label="عنوان القسم ${i + 1}"><textarea class="wx" maxlength="2000" placeholder="اكتب النص هنا" aria-label="نص القسم ${i + 1}">${esc(x.text)}</textarea></div>`; }).join("");
+    $("wr-save").disabled = false;
+  } catch (e) { $("wrlist").innerHTML = `<div class="empty">خطأ: ${esc(e.code || e.message)}</div>`; }
+}
+$("wr-save").onclick = async () => {
+  const sections = [...document.querySelectorAll("#wrlist .wrsec")].map(r => ({ title: r.querySelector(".wt").value.trim(), text: r.querySelector(".wx").value.trim() }));
+  const lost = sections.find(x => !x.title && x.text); if (lost) { toast("أكو قسم بيه نص وبدون عنوان، اكتب عنوانه"); return; }
+  const b = $("wr-save"); b.disabled = true;
+  try { await setDoc(doc(db, "settings", "warranty"), { sections, updated: serverTimestamp() }); toast("انحفظ ✓ ويبين بالصفحة هسه"); } catch (e) { toast("ما انحفظ: " + (e.code || e.message)); }
+  b.disabled = false;
 };
 
 /* ---------- العروض ---------- */
