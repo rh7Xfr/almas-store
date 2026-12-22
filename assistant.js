@@ -102,6 +102,8 @@
   };
   const close = () => { box.classList.remove("on"); btn.classList.remove("on"); };
   btn.onclick = open; box.querySelector(".x").onclick = close;
+  // الرابط اللي يودي لقسم بنفس الصفحة يسد المحادثة، لأنها تغطي الشاشة بالتلفون
+  box.addEventListener("click", e => { if (e.target.closest('a[href^="/#"],a[href^="#"]')) close(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && box.classList.contains("on")) close(); });
   Q.onclick = e => { const b = e.target.closest("button"); if (b) ask(b.textContent); };
   F.onsubmit = e => { e.preventDefault(); const t = I.value.trim(); if (!t) return; I.value = ""; ask(t); };
@@ -202,8 +204,8 @@
       return `🕘 دوامنا <b>يومياً</b> من الساعة 9 الصبح لحد 12 بالليل.\n${openNow() ? "هسه إحنا <b>متواجدين</b> ✅" : "هسه إحنا <b>غير متواجدين</b>، ونكون متواجدين من الساعة 9 الصبح 🌙"}`;
 
     // العنوان
-    if (has(t, ["وين", "عنوان", "موقع", "مكان", "محلكم", "المحل", "لوكيشن", "اوصل"]))
-      return `📍 عنوانا: <b>${ADDRESS}</b>.\nإذا ما تعرف تجي، دزلنا وندلّك 🙏\n${waBtn("مرحبا، أريد أعرف الطريق للمحل")}`;
+    if (has(t, ["وين", "عنوان", "موقع", "مكان", "محلكم", "المحل", "لوكيشن", "خريطه", "الخرائط", "اوصل"]))
+      return `📍 عنوانا: <b>${ADDRESS}</b>.\n${window.ALMAS_LOC ? `<a href="#shop-map">شوف المحل بالخريطة ←</a>\n` : ""}إذا ما تعرف تجي، دزلنا وندلّك 🙏\n${waBtn("مرحبا، أريد أعرف الطريق للمحل")}`;
 
     // التوصيل (مع السعر حسب المحافظة إذا محدد)
     const SH = window.ALMAS_SHIP, gn = s => norm(s).replace(/\s+/g, "").replace(/^ال/, "");
