@@ -18,14 +18,17 @@
     const at = lat + "," + lng, android = /Android/i.test(navigator.userAgent);
     window.ALMAS_LOC = { lat, lng };
     const css = `
-    .mp{scroll-margin-top:84px;max-width:860px;margin:20px auto 0;display:grid;grid-template-columns:1.5fr 1fr;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
-    .mp iframe{display:block;width:100%;height:250px;border:0;background:rgba(255,255,255,.08)}
+    .mp{position:relative;scroll-margin-top:84px;max-width:860px;margin:20px auto 0;display:grid;grid-template-columns:1.5fr 1fr;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+    .mp iframe{display:block;width:100%;height:250px;border:0;background:rgba(255,255,255,.08);pointer-events:none}
     .mp-i{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:20px;color:#fff}
     .mp-i b{font-size:1.1rem}
     .mp-i p{color:rgba(255,255,255,.85);line-height:1.7;font-size:.95rem}
-    .mp-go{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin-top:10px;padding:0 20px;border:0;border-radius:12px;background:#fff;color:#0a2f5c;font:inherit;font-weight:800;cursor:pointer}
-    .mp-go svg,.mp-o svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-    .mp-go:focus-visible,.mp-o:focus-visible,.mp-x:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+    .mp-hit{position:absolute;inset:0;z-index:1;width:100%;height:100%;border:0;border-radius:20px;background:transparent;cursor:pointer}
+    .mp:hover{border-color:rgba(255,255,255,.55)}
+    .mp-i small{color:#8fe3f5;font-weight:700;font-size:.9rem;line-height:1.7}
+    #c-addr.mp-a{cursor:pointer}#c-addr.mp-a:hover{background:rgba(255,255,255,.14)}
+    .mp-o svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .mp-hit:focus-visible,#c-addr.mp-a:focus-visible,.mp-o:focus-visible,.mp-x:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
     .mp-d{margin:auto;width:min(400px,calc(100vw - 24px));padding:0;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--text)}
     .mp-b{padding:18px}
     .mp-d::backdrop{background:rgba(5,15,30,.6)}
@@ -45,8 +48,9 @@
     const PIN = '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>';
     const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
     const m = document.createElement("div"); m.className = "mp"; m.id = "shop-map";
-    m.innerHTML = `<iframe title="موقع ${NAME} على الخريطة" src="https://maps.google.com/maps?q=${at}&z=16&hl=ar&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-      <div class="mp-i"><b>موقع المحل</b><p></p><button type="button" class="mp-go">${svg(PIN)}افتح بالخرائط</button></div>`;
+    m.innerHTML = `<iframe title="موقع ${NAME} على الخريطة" src="https://maps.google.com/maps?q=${at}&z=16&hl=ar&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" tabindex="-1"></iframe>
+      <div class="mp-i"><b>موقع المحل</b><p></p><small>اضغط على الخريطة، واختار البرنامج اللي تفتحها بيه</small></div>
+      <button type="button" class="mp-hit" aria-label="افتح موقع المحل بالخرائط"></button>`;
     m.querySelector("p").textContent = (document.getElementById("c-addr-t") || {}).textContent || "";
     box.after(m);
 
@@ -61,7 +65,11 @@
       + opts.map(([t, s, u, i]) => `<a class="mp-o" href="${u}"${u.startsWith("geo:") ? "" : ' target="_blank" rel="noopener"'}>${svg(i)}<span>${t}${s ? `<small>${s}</small>` : ""}</span></a>`).join("")
       + `<button type="button" class="mp-o mp-c">${svg('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>')}<span><span class="mp-ct">نسخ الإحداثيات</span><small dir="ltr" style="text-align:end">${lat}, ${lng}</small></span></button></div>`;
     document.body.appendChild(d);
-    m.querySelector(".mp-go").onclick = () => d.showModal();
+    // الضغط على الخريطة أو على مربع العنوان يطلّع الاختيار
+    m.querySelector(".mp-hit").onclick = () => d.showModal();
+    const a = document.getElementById("c-addr");
+    if (a) { a.classList.add("mp-a"); a.tabIndex = 0; a.setAttribute("role", "button"); a.onclick = () => d.showModal();
+      a.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); d.showModal(); } }; }
     d.onclick = async e => {
       const c = e.target.closest(".mp-c");
       if (c) { const t = c.querySelector(".mp-ct"); try { await navigator.clipboard.writeText(`${lat}, ${lng}`); t.textContent = "انتسخت ✓"; } catch { t.textContent = "انسخها من هنا:"; } setTimeout(() => t.textContent = "نسخ الإحداثيات", 2500); return; }
