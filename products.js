@@ -76,7 +76,8 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   .pv-gal{position:relative;aspect-ratio:1/1;max-height:62vh;width:100%;background:#fff}
   .pv-track{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
   .pv-track::-webkit-scrollbar{display:none}
-  .pv-track>div{flex:0 0 100%;height:100%;scroll-snap-align:center;position:relative;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;background:#fff}
+  .pv-track>div{flex:0 0 100%;height:100%;scroll-snap-align:center;position:relative;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;background:#fff}
+  .pv-track>div::-webkit-scrollbar{display:none}
   .pv-track.drag{scroll-snap-type:none;cursor:grabbing!important}
   .pv-hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:2;background:rgba(7,31,61,.82);color:#fff;font-size:.82rem;font-weight:700;padding:6px 14px;border-radius:999px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}
   .pv-hint.on{opacity:1}
@@ -120,6 +121,7 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   html[data-theme="dark"] .pph i{background:rgba(10,19,32,.6);color:#8fe3f5}
   html[data-theme="dark"] .pph b{background:rgba(10,19,32,.6);color:#e4ecf6}
   html[data-theme="dark"] .pv-b h3{color:#e4ecf6}
+  html[data-theme="dark"] .pv-gal,html[data-theme="dark"] .pv-track>div{background:#0d1726}
   @media (max-width:480px){.padd{font-size:.8rem;padding:9px 4px;white-space:nowrap}.padd svg{display:none}.pwa{width:38px}.pgrid{grid-template-columns:repeat(2,1fr);gap:10px}.pbody{padding:10px 12px 12px}.pbody h3{font-size:.9rem}.pbody p{display:none}}
   `;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
