@@ -110,6 +110,7 @@ textarea{min-height:70px;resize:vertical}
 .shbulk{display:flex;gap:8px;margin-bottom:12px}.shbulk input{flex:1}
 .shrow{display:grid;grid-template-columns:1.1fr 1fr 1.1fr auto;gap:8px;align-items:center;background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px}
 .shrow b{font-size:.95rem}.shrow input{padding:8px 10px;font-size:16px}.shrow label{display:flex;align-items:center;gap:4px;font-size:.78rem;color:var(--muted);white-space:nowrap}
+.tabsx .n[hidden]{display:none}
 .shrow.off{opacity:.5}.shrow label input{width:18px;height:18px;padding:0;margin:0}
 .shhead{display:grid;grid-template-columns:1.1fr 1fr 1.1fr auto;gap:8px;font-size:.75rem;color:var(--muted);font-weight:700;padding:0 10px 4px}
 .shsave{position:sticky;bottom:0;padding:10px 0;background:linear-gradient(transparent,var(--bg) 35%)}.shsave .btn{width:100%}
@@ -186,7 +187,7 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
     <div class="pane" id="p-offers">
       <div class="rtools"><input id="o-q" placeholder="ابحث باسم العرض"><button class="btn btn-p" id="b-oadd">＋ عرض جديد</button></div>
       <p class="note">العروض الفعّالة تبين بقسم «عروض الأسبوع» وبالشريط الأحمر فوگ الموقع، وتختفي وحدها لما يخلص وقتها.</p>
-      <div class="list" id="olist"><div class="empty">جاري التحميل...</div></div>
+      <div class="list" id="oflist"><div class="empty">جاري التحميل...</div></div>
     </div>
 
     <div class="pane" id="p-ship">
@@ -334,7 +335,7 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
   <h3>إضافة مجموعة موديلات</h3>
   <p class="ghint" style="margin-bottom:8px">كل موديل بسطر، والقيم مفصولة بعلامة | بهذا الترتيب:<br>الماركة | الموديل | شاشة تجاري | شاشة أصلي | بطارية تجاري | بطارية أصلي | منفذ تجاري | منفذ أصلي<br>إذا الموديل موجود، أسعاره تتحدث.</p>
   <textarea id="b-text" placeholder="Samsung | Galaxy A54 | 85000 | 120000 | 25000 | 35000 | 15000 | 20000&#10;Apple | iPhone 13 | 110000 | 190000 | 45000 | 70000 | 30000 | 45000"></textarea>
-  <div class="foot"><button class="btn btn-p" id="b-save">إضافة</button><button class="btn btn-g" id="b-cancel">إلغاء</button></div>
+  <div class="foot"><button class="btn btn-p" id="bk-save">إضافة</button><button class="btn btn-g" id="bk-cancel">إلغاء</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
 
@@ -537,14 +538,14 @@ $("sh-save").onclick = async () => {
 let offers = [], oEdit = null, ocover = null, obusy = false;
 async function loadOffers() {
   try { const s = await getDocs(collection(db, "offers")); offers = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.ends || 0) - (a.ends || 0)); renderOffers(); }
-  catch (e) { $("olist").innerHTML = `<div class="empty">خطأ: ${esc(e.code || e.message)}</div>`; }
+  catch (e) { $("oflist").innerHTML = `<div class="empty">خطأ: ${esc(e.code || e.message)}</div>`; }
 }
 const omoney = (n, c) => n == null ? "" : c === "USD" ? "$" + Number(n).toLocaleString("en-US") : Number(n).toLocaleString("en-US") + " د.ع";
 const oState = o => o.active === false ? ["موقوف", "#94a3b8"] : (o.ends || 0) <= Date.now() ? ["منتهي", "#e53935"] : ["فعّال", "#1fa855"];
 function renderOffers() {
   const q = $("o-q").value.trim().toLowerCase();
   const list = offers.filter(o => !q || String(o.title).toLowerCase().includes(q));
-  $("olist").innerHTML = list.length ? list.map(o => { const [s, c] = oState(o); return `<div class="item"><div class="th">${o.cover ? `<img src="${o.cover}" alt="">` : "🔥"}</div>
+  $("oflist").innerHTML = list.length ? list.map(o => { const [s, c] = oState(o); return `<div class="item"><div class="th">${o.cover ? `<img src="${o.cover}" alt="">` : "🔥"}</div>
     <div class="info"><b>${esc(o.title)}</b><small><span style="color:${c};font-weight:800">● ${s}</span> · ${omoney(o.newPrice, o.currency)}${o.oldPrice ? ` <s>${omoney(o.oldPrice, o.currency)}</s>` : ""} · ينتهي ${o.ends ? new Date(o.ends).toLocaleString("ar-IQ", { dateStyle: "medium", timeStyle: "short" }) : "—"}</small></div>
     <div class="acts"><button class="btn btn-g btn-s" data-oe="${o.id}">تعديل</button><button class="btn btn-r btn-s" data-od="${o.id}">حذف</button></div></div>`; }).join("")
     : `<div class="empty">${offers.length ? "ماكو نتائج." : "ماكو عروض بعد. اضغط «＋ عرض جديد»."}</div>`;
@@ -590,7 +591,7 @@ $("o-save").onclick = async () => {
   } catch (e) { toast("ما انحفظ: " + (e.code || e.message)); }
   $("o-save").disabled = false;
 };
-$("olist").onclick = async e => {
+$("oflist").onclick = async e => {
   const ed = e.target.closest("[data-oe]"); if (ed) { openOffer(offers.find(o => o.id === ed.dataset.oe)); return; }
   const dl = e.target.closest("[data-od]"); if (!dl) return; const o = offers.find(x => x.id === dl.dataset.od);
   if (!confirm(`تريد تحذف عرض «${o.title}» نهائياً؟`)) return;
@@ -722,21 +723,21 @@ $("plist").onclick = async e => {
   try { await deleteDoc(doc(db, "repairPrices", p.id)); toast("انحذف"); loadPrices(); } catch (err) { toast("ما انحذف: " + (err.code || err.message)); }
 };
 $("b-pbulk").onclick = () => { $("b-text").value = ""; $("bmodal").classList.add("on"); };
-$("b-cancel").onclick = () => $("bmodal").classList.remove("on");
-$("b-save").onclick = async () => {
+$("bk-cancel").onclick = () => $("bmodal").classList.remove("on");
+$("bk-save").onclick = async () => {
   const lines = $("b-text").value.split("\n").map(l => l.trim()).filter(Boolean), bad = [];
   const docs = [];
   lines.forEach((l, i) => { const c = l.split(/[|\t]/).map(x => x.trim());
     if (c.length < 2 || !c[0] || !c[1]) { bad.push(i + 1); return; }
     const d = { brand: c[0].slice(0, 40), model: c[1].slice(0, 80) }; PF.forEach((f, k) => d[f] = num(c[k + 2])); docs.push(d); });
   if (!docs.length) { toast("ما لگيت أسطر صحيحة"); return; }
-  $("b-save").disabled = true;
+  $("bk-save").disabled = true;
   try {
     for (let i = 0; i < docs.length; i += 400) { const bt = writeBatch(db);
       docs.slice(i, i + 400).forEach(d => bt.set(doc(db, "repairPrices", pid(d.brand, d.model)), { ...d, updated: serverTimestamp() })); await bt.commit(); }
     $("bmodal").classList.remove("on"); toast(`انضاف ${docs.length} موديل ✓${bad.length ? " — أسطر ما انقرت: " + bad.join("،") : ""}`); loadPrices();
   } catch (e) { toast("ما انحفظ: " + (e.code || e.message)); }
-  $("b-save").disabled = false;
+  $("bk-save").disabled = false;
 };
 
 /* ---------- المشرفين ---------- */
