@@ -187,5 +187,6 @@ $("m-del").onclick = async () => {
   try { await F.deleteDoc(ref()); mine = null; form(); } catch (x) { $("m-err").textContent = "ما انحذف: " + (x.code || x.message); }
 };
 </script>
+<script src="/colors.js"></script>
 </body>
 </html>
