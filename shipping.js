@@ -48,7 +48,6 @@
   .dsearch input:focus{border-color:var(--blue)}
   .dsearch svg{position:absolute;top:50%;right:13px;transform:translateY(-50%);width:19px;height:19px;color:var(--muted)}
   .dnote{max-width:1000px;margin:16px auto 0;text-align:center;color:var(--muted);font-size:.85rem;line-height:1.8}
-  .topbar.go{cursor:pointer}
   html[data-theme="dark"] .drow{background:#111c2c;border-color:#22354d}
   html[data-theme="dark"] .drow b{color:#e4ecf6}
   html[data-theme="dark"] .drow .pin{background:#16304d;color:#8fe3f5}
@@ -85,6 +84,6 @@
   S.ready.then(draw);
 
   // شريط «توصيل لجميع المحافظات» يودّي للجدول
-  const top = document.querySelector(".topbar");
-  if (top) S.ready.then(r => { if (!r) return; top.classList.add("go"); top.title = "شوف أجور التوصيل"; top.onclick = () => sec.scrollIntoView({ behavior: "smooth" }); });
+  const top = document.querySelector(".topbar .tb-d");
+  if (top) S.ready.then(r => { if (!r) return; top.href = "#" + sec.id; top.title = "شوف أجور التوصيل"; });
 })();

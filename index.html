@@ -34,7 +34,18 @@ img{max-width:100%;display:block}
 .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
 
 /* header */
-.topbar{background:linear-gradient(90deg,var(--cyan),var(--blue));color:#fff;text-align:center;font-weight:700;font-size:.9rem;padding:7px 16px}
+.topbar{background:linear-gradient(90deg,#0f4f94,#0a2f5c);color:#fff;font-weight:700;font-size:.92rem}
+.topbar .wrap{max-width:1280px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.topbar a{display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
+.topbar svg{flex:none;width:21px;height:21px}
+.tb-d svg{color:#8fe3f5}
+.tb-d[href]:hover{color:#8fe3f5}
+.tb-w{position:relative;height:32px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.26)}
+.tb-w::after{content:"";position:absolute;inset:-7px 0}
+.tb-w svg{width:17px;height:17px}
+.tb-w:hover{background:rgba(255,255,255,.22)}
+.topbar a:focus-visible{outline:3px solid #8fe3f5;outline-offset:2px}
+@media (max-width:480px){.topbar{font-size:.86rem}.tb-w{padding:0 12px}.tb-w span{display:none}}
 header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:12px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--navy);font-size:1.05rem}
@@ -173,7 +184,10 @@ html[data-theme="dark"]{--bg:#0a1320;--card:#111c2c;--text:#e4ecf6;--muted:#9db0
 </head>
 <body>
 
-<div class="topbar">🚚 توصيل لجميع محافظات العراق — اطلب عبر واتساب</div>
+<div class="topbar"><div class="wrap">
+  <a class="tb-d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 5.500h13v11h-13zM14.500 9.500h4.200l3.800 3.800v3.200h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>توصيل لكل محافظات العراق</a>
+  <a class="tb-w js-wa" href="#"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg><b><span>اطلب على </span>واتساب</b></a>
+</div></div>
 <header>
   <div class="wrap nav">
     <a href="#top" class="brand"><img src="/logo-256.webp" alt="شعار شركة الماس"><div>شركة الماس<small>لتجارة إكسسوارات الهاتف</small></div></a>
