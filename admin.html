@@ -178,7 +178,7 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
   </div></div>
 
   <div class="view" id="v-app">
-    <div class="tabsx"><button data-t="orders" class="on">الطلبات<span class="n" id="n-new" hidden></span></button><button data-t="offers">العروض</button><button data-t="repairs">الصيانة</button><button data-t="used">المستعمل</button><button data-t="credit">الرصيد</button><button data-t="ship">التوصيل</button><button data-t="prices">الأسعار</button><button data-t="products">المنتجات</button><button data-t="admins">المشرفين</button></div>
+    <div class="tabsx"><button data-t="orders" class="on">الطلبات<span class="n" id="n-new" hidden></span></button><button data-t="offers">العروض</button><button data-t="repairs">الصيانة</button><button data-t="used">المستعمل</button><button data-t="credit">الرصيد</button><button data-t="ship">التوصيل</button><button data-t="prices">الأسعار</button><button data-t="products">المنتجات</button><button data-t="reviews">الآراء<span class="n" id="n-rv" hidden></span></button><button data-t="admins">المشرفين</button></div>
 
     <div class="pane on" id="p-orders">
       <div class="ofilter" id="ofilter"></div>
@@ -220,6 +220,12 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
       <div class="rtools"><input id="pr-q" placeholder="ابحث بالماركة أو الموديل"><button class="btn btn-p" id="b-padd">＋ موديل</button><button class="btn btn-g" id="b-pbulk">إضافة مجموعة</button></div>
       <p class="note">هاي الأسعار تبين بصفحة «أسعار التصليح» للزبائن. الخانة الفارغة تبين «—». <a href="/prices.html" target="_blank" style="color:var(--blue);font-weight:700">افتح الصفحة ←</a></p>
       <div id="plist"><div class="empty">جاري التحميل...</div></div>
+    </div>
+
+    <div class="pane" id="p-reviews">
+      <p class="note">الزبائن يكتبون آراءهم بنفسهم من الموقع. كل رأي يوصلك هنا أول، وما يطلع للزبائن إلا من تضغط «انشر». وإذا ماكو ولا رأي منشور، القسم ما يطلع بالموقع.</p>
+      <div style="margin-bottom:12px"><button class="btn btn-g" id="rv-link">نسخ رابط كتابة الرأي</button></div>
+      <div class="list" id="rvlist"><div class="empty">جاري التحميل...</div></div>
     </div>
 
     <div class="pane" id="p-admins">
@@ -386,7 +392,7 @@ onAuthStateChanged(auth, async u => {
   }
   $("who").innerHTML = `${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="">` : ""}<button class="out" id="b-out">خروج</button>`;
   $("b-out").onclick = () => signOut(auth);
-  show("v-app"); load(); watchOrders(); loadAdmins(); loadRepairs(); loadPrices(); loadUsed(); loadOffers(); loadShip(); loadCredit();
+  show("v-app"); load(); watchOrders(); loadAdmins(); loadRepairs(); loadPrices(); loadUsed(); loadOffers(); loadShip(); loadCredit(); watchReviews();
 });
 
 /* ---------- المظهر ---------- */
@@ -411,7 +417,7 @@ function watchOrders() {
     const before = new Set(orders.map(o => o.id));
     orders = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.created?.seconds || Date.now() / 1000) - (a.created?.seconds || Date.now() / 1000));
     if (!firstSnap && orders.some(o => !before.has(o.id) && o.status === "new")) { toast("🔔 وصل طلب جديد!"); try { navigator.vibrate?.(200); } catch {} }
-    firstSnap = false; renderOrders();
+    firstSnap = false; renderOrders(); renderReviews();
   }, e => { $("olist").innerHTML = `<div class="empty">خطأ: ${esc(e.code || e.message)}</div>`; });
 }
 function renderOrders() {
@@ -484,7 +490,7 @@ $("r-save").onclick = async () => {
   const no = rEdit || rnorm($("r-no").value), device = $("r-device").value.trim();
   if (!no) { toast("اكتب رقم الوصل (أرقام أو حروف إنگليزية)"); return; }
   if (!device) { toast("اكتب نوع الجهاز"); return; }
-  const pr = parseInt($("r-price").value.replace(/[^\d]/g, ""), 10), status = $("r-status").value;
+  const pr = num($("r-price").value), status = $("r-status").value;
   const old = reps.find(r => r.no === no);
   if (!rEdit && old) { toast("هذا رقم الوصل موجود، اختار رقم ثاني أو عدّل القديم"); return; }
   const now = Date.now();
@@ -495,7 +501,7 @@ $("r-save").onclick = async () => {
   try {
     const bt = writeBatch(db);
     bt.set(doc(db, "repairs", no), pub, { merge: true });
-    bt.set(doc(db, "repairsPrivate", no), { name: $("r-name").value.trim().slice(0, 80), phone: $("r-phone").value.replace(/[^\d+]/g, "").slice(0, 20), updated: serverTimestamp() }, { merge: true });
+    bt.set(doc(db, "repairsPrivate", no), { name: $("r-name").value.trim().slice(0, 80), phone: $("r-phone").value.replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[^\d+]/g, "").slice(0, 20), updated: serverTimestamp() }, { merge: true });
     await bt.commit();
     $("rmodal").classList.remove("on"); toast(`انحفظ وصل ${no} ✓`); loadRepairs();
   } catch (e) { toast("ما انحفظ: " + (e.code || e.message)); }
@@ -801,6 +807,40 @@ $("bk-save").onclick = async () => {
   $("bk-save").disabled = false;
 };
 
+/* ---------- آراء الزبائن ---------- */
+// الزبون يكتب، والمحل ينشر أو يخفي أو يحذف بس. كلام الزبون ما ينعدل من هنا.
+const RST = { pending: ["جديد", "st-new"], ok: ["منشور", "st-done"], hidden: ["مخفي", "st-delivered"] };
+let rvs = null, unsubR = null;
+function watchReviews() {
+  if (unsubR) unsubR();
+  unsubR = onSnapshot(collection(db, "reviews"), snap => {
+    const before = rvs && new Set(rvs.filter(r => r.status === "pending").map(r => r.id));
+    rvs = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.status === "pending") - (a.status === "pending") || (b.created?.seconds || Date.now() / 1000) - (a.created?.seconds || Date.now() / 1000));
+    if (before && rvs.some(r => r.status === "pending" && !before.has(r.id))) toast("💬 وصل رأي جديد");
+    renderReviews();
+  }, e => { $("rvlist").innerHTML = `<div class="empty">خطأ: ${esc(e.code || e.message)}</div>`; });
+}
+function renderReviews() {
+  if (!rvs) return;
+  const n = rvs.filter(r => r.status === "pending").length; $("n-rv").hidden = !n; $("n-rv").textContent = n;
+  $("rvlist").innerHTML = rvs.length ? rvs.map(r => { const s = RST[r.status] || RST.pending, os = orders.filter(o => o.uid === r.id && o.status !== "cancel");
+    return `<div class="ord ${r.status === "pending" ? "new" : ""}">
+      <div class="ord-top"><b>${esc(r.name)}</b><span class="st ${s[1]}">${s[0]}</span></div>
+      <div style="color:#d97f00;font-size:1.15rem;letter-spacing:2px;margin-top:4px" role="img" aria-label="${+r.stars || 0} من 5 نجوم">${"★".repeat(Math.min(5, +r.stars || 0))}${"☆".repeat(5 - Math.min(5, +r.stars || 0))}</div>
+      <div style="white-space:pre-line;overflow-wrap:anywhere;margin:4px 0 8px">${esc(r.text)}</div>
+      <div class="meta">${r.created ? new Date(r.created.seconds * 1000).toLocaleString("ar-IQ") : ""}<br>${os.length ? `🛒 عنده طلب بالموقع: ${esc(os[0].no || "")} باسم ${esc(os[0].name)}${os.length > 1 ? ` (المجموع ${os.length} طلبات)` : ""}` : "ما عنده طلب من الموقع بهذا الحساب"}</div>
+      <div class="links">${r.status === "ok" ? `<button class="btn btn-g btn-s" data-rs="hidden" data-id="${r.id}">إخفاء</button>` : `<button class="btn btn-p btn-s" data-rs="ok" data-id="${r.id}">انشر</button>`}${r.status === "pending" ? `<button class="btn btn-g btn-s" data-rs="hidden" data-id="${r.id}">لا تنشره</button>` : ""}<button class="btn btn-r btn-s" data-rs="del" data-id="${r.id}">حذف</button></div></div>`; }).join("")
+    : `<div class="empty">ماكو آراء بعد. دز رابط كتابة الرأي لزبائنك.</div>`;
+}
+$("rvlist").onclick = async e => {
+  const b = e.target.closest("[data-rs]"); if (!b) return; const id = b.dataset.id, to = b.dataset.rs;
+  if (to === "del" && !confirm("تريد تحذف هذا الرأي نهائياً؟")) return;
+  b.disabled = true;
+  try { if (to === "del") await deleteDoc(doc(db, "reviews", id)); else await updateDoc(doc(db, "reviews", id), { status: to }); toast(to === "ok" ? "انتشر الرأي بالموقع ✓" : to === "del" ? "انحذف الرأي" : "الرأي مخفي هسه"); }
+  catch (err) { b.disabled = false; toast("ما صار: " + (err.code || err.message)); }
+};
+$("rv-link").onclick = async () => { const u = location.origin + "/review.html"; try { await navigator.clipboard.writeText(u); toast("انتسخ الرابط ✓"); } catch { prompt("انسخ الرابط:", u); } };
+
 /* ---------- المشرفين ---------- */
 let isOwner = false;
 async function loadAdmins() {
@@ -923,7 +963,7 @@ async function makeThumb(dataUrl) {
 $("b-save").onclick = async () => {
   const name = $("f-name").value.trim();
   if (!name) { toast("اكتب اسم المنتج"); return; }
-  const pr = parseInt($("f-price").value.replace(/[^\d]/g, ""), 10);
+  const pr = num($("f-price").value);
   if (busy) { toast("انتظر لحد ما تخلص الصور"); return; }
   $("b-save").disabled = true; $("b-save").textContent = "جاري الحفظ...";
   let thumb = null;
