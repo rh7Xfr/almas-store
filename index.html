@@ -62,8 +62,12 @@ header .wrap{max-width:1280px}.brand{flex:none}.brand div{white-space:nowrap}
 .hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.25;font-weight:800;margin-bottom:14px}
 .hero h1 span{color:#8fe3f5}
 .hero p{font-size:1.1rem;opacity:.9;max-width:520px;margin-bottom:28px}
-.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .cta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .hero .btn-ghost{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.35)}
+.btn-ig{width:50px;height:50px;padding:0;flex:none;background:#d62976;color:#fff;box-shadow:0 8px 20px -8px rgba(214,41,118,.7)}
+.btn-ig svg{width:25px;height:25px}
+.btn-ig:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:480px){.hero .cta .btn-wa{flex:1 1 100%}}
 .hero-logo{justify-self:center;width:min(360px,80vw);height:auto;aspect-ratio:1/1;object-fit:contain;filter:drop-shadow(0 25px 40px rgba(0,0,0,.35));animation:float 6s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-10px)}}
 .chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
@@ -195,6 +199,7 @@ html[data-theme="dark"]{--bg:#0a1320;--card:#111c2c;--text:#e4ecf6;--muted:#9db0
       <div class="cta">
         <a class="btn btn-wa js-wa" href="#"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg>راسلنا على واتساب</a>
         <a class="btn btn-ghost" href="#order">اطلب خدمة</a>
+        <a class="btn btn-ig js-ig" href="#" target="_blank" rel="noopener" aria-label="حسابنا على انستغرام" title="حسابنا على انستغرام"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg></a>
       </div>
       <div class="chips"><span>✓ أسعار مناسبة</span><span>✓ ضمان على الصيانة</span><span>✓ رد سريع</span><span>✓ توصيل لكل المحافظات</span></div>
     </div>
@@ -322,7 +327,7 @@ html[data-theme="dark"]{--bg:#0a1320;--card:#111c2c;--text:#e4ecf6;--muted:#9db0
 
 <footer>
   <img src="/logo-256.webp" alt="">
-  <div style="margin-bottom:8px"><a href="/review.html" style="display:inline-block;padding:10px;color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:4px">تعاملت ويانا؟ اكتب رأيك</a></div>
+  <div style="margin-bottom:8px"><a href="/review.html" style="display:inline-block;padding:10px;color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:4px">تعاملت ويانا؟ اكتب رأيك</a> <a href="/warranty.html" style="display:inline-block;padding:10px;color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:4px">الضمان والإرجاع</a></div>
   <div>© <span id="yr"></span> شركة الماس لتجارة إكسسوارات الهاتف — Almas Mobile Accessories</div>
 </footer>
 
@@ -356,6 +361,7 @@ function fill(id, val, href){
   document.getElementById(id+"-t").textContent = val;
   if(href) box.href = href;
 }
+document.querySelectorAll(".js-ig").forEach(a => { if (STORE.instagram) a.href = "https://instagram.com/" + STORE.instagram; else a.remove(); });
 fill("c-insta", STORE.instagram && "@"+STORE.instagram, STORE.instagram && "https://instagram.com/"+STORE.instagram);
 fill("c-addr", STORE.address);
 fill("c-hours", STORE.hours);
