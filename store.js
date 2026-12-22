@@ -125,6 +125,12 @@ async function firebase() {
   const [{ initializeApp }, A, F] = await Promise.all([import(SDK + "firebase-app.js"), import(SDK + "firebase-auth.js"), import(SDK + "firebase-firestore.js")]);
   const app = initializeApp(FIREBASE_CONFIG);
   fb = { A, F, auth: A.getAuth(app), db: F.getFirestore(app) };
+  // أول دخول: نسوي حساب للزبون (الاسم والإيميل) حتى يبين بـ«حسابات الزبائن» باللوحة
+  let seen = null;
+  A.onAuthStateChanged(fb.auth, async u => {
+    if (!u || seen === u.uid) return; seen = u.uid;
+    try { const r = F.doc(fb.db, "users", u.uid); if (!(await F.getDoc(r)).exists()) await F.setDoc(r, { name: (u.displayName || "").slice(0, 80), email: u.email || "", created: F.serverTimestamp(), updated: F.serverTimestamp() }, { merge: true }); } catch {}
+  });
   return fb;
 }
 export { firebase, esc, fmt, GOVS, G_ICON };
