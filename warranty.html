@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var t;try{t=localStorage.getItem("almas-theme")}catch(e){}document.documentElement.setAttribute("data-theme",t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))})()</script>
+<title>الضمان والإرجاع — شركة الماس</title>
+<meta name="description" content="الضمان والإرجاع — شركة الماس لتجارة إكسسوارات الهاتف.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a2f5c;--blue:#1565c0;--cyan:#1fb5d4;--ice:#e8f4fb;--bg:#f5f9fd;--card:#fff;--text:#13243a;--muted:#5b6b80;--line:#d9e6f2;--r:16px}
+html[data-theme="dark"]{--bg:#0a1320;--card:#111c2c;--text:#e4ecf6;--muted:#9db0c6;--line:#22354d;--ice:#14304d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+html[data-theme="dark"] header{background:rgba(10,19,32,.92)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--navy)}
+html[data-theme="dark"] .brand,html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] .o b,html[data-theme="dark"] label{color:#e4ecf6}
+.brand img{width:42px;height:42px}
+main.wrap{padding:24px 16px 60px}
+h1{color:var(--navy);font-size:1.4rem;margin-bottom:4px}
+.muted{color:var(--muted)}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-top:12px}
+.sec h2{color:var(--navy);font-size:1.1rem;line-height:1.5}
+.sec p{margin-top:8px;line-height:1.9;white-space:pre-line;overflow-wrap:anywhere}
+.sec p:empty{display:none}
+html[data-theme="dark"] .sec h2{color:#e4ecf6}
+.ask{margin-top:20px;text-align:center;color:var(--muted)}
+.ask a{display:inline-block;padding:10px 4px;color:var(--blue);font-weight:800}
+html[data-theme="dark"] .ask a{color:#8fe3f5}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a href="/" class="brand"><img src="/logo-256.webp" alt="شعار شركة الماس">شركة الماس</a>
+</div></header>
+<main class="wrap">
+  <h1>الضمان والإرجاع</h1>
+  <div id="secs">
+    <section class="sec"><h2>مدة الضمان</h2><p></p></section>
+    <section class="sec"><h2>شنو يشمل الضمان</h2><p></p></section>
+    <section class="sec"><h2>شنو ما يشمل الضمان</h2><p></p></section>
+    <section class="sec"><h2>ضمان التصليح</h2><p></p></section>
+    <section class="sec"><h2>التبديل والإرجاع</h2><p></p></section>
+    <section class="sec"><h2>شلون تقدم طلب ضمان أو إرجاع</h2><p></p></section>
+  </div>
+  <p class="ask">عندك سؤال؟ <a href="https://wa.me/9647722390495?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D8%B4%D8%B1%D9%83%D8%A9%20%D8%A7%D9%84%D9%85%D8%A7%D8%B3%D8%8C%20%D8%B9%D9%86%D8%AF%D9%8A%20%D8%B3%D8%A4%D8%A7%D9%84%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%B6%D9%85%D8%A7%D9%86%20%D9%88%D8%A7%D9%84%D8%A5%D8%B1%D8%AC%D8%A7%D8%B9" target="_blank" rel="noopener">راسلنا على واتساب</a></p>
+</main>
+<script>
+// النص ينكتب من لوحة التحكم (تبويب «الضمان») وينحفظ بـ settings/warranty
+fetch("https://firestore.googleapis.com/v1/projects/almas-store-60fb6/databases/(default)/documents/settings/warranty?key=AIzaSyCDIVfLST2dBZhFbFih2i2G_95eYQhgadE")
+  .then(r => r.ok ? r.json() : null).then(j => {
+    const v = j && j.fields && j.fields.sections && j.fields.sections.arrayValue && j.fields.sections.arrayValue.values; if (!v) return;
+    const box = document.getElementById("secs"); box.textContent = "";
+    v.forEach(x => {
+      const f = (x.mapValue && x.mapValue.fields) || {}, t = (f.title && f.title.stringValue) || ""; if (!t) return;
+      const s = document.createElement("section"), h = document.createElement("h2"), p = document.createElement("p");
+      s.className = "sec"; h.textContent = t; p.textContent = (f.text && f.text.stringValue) || ""; s.append(h, p); box.appendChild(s);
+    });
+  }).catch(() => {});
+</script>
+<script type="module" src="/store.js"></script>
+</body>
+</html>
