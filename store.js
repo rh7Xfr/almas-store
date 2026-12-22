@@ -217,7 +217,7 @@ if (hasCart) {
     $("#x-back").onclick = () => { step = "cart"; view(); };
     $("#x-send").onclick = async () => {
       const v = id => $(id, dr).value.trim();
-      const phone = v("#x-phone").replace(/[^\d+]/g, "");
+      const phone = v("#x-phone").replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[^\d+]/g, "");
       const err = m => $("#x-serr").textContent = m;
       if (!v("#x-name")) return err("اكتب اسمك");
       if (phone.length < 10 || phone.length > 15) return err("اكتب رقم هاتف صحيح");
