@@ -23,7 +23,7 @@ html[data-theme="dark"] header{background:rgba(10,19,32,.92)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--navy)}
 html[data-theme="dark"] .brand,html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] .o b,html[data-theme="dark"] label{color:#e4ecf6}
 .brand img{width:42px;height:42px}
-main{padding:24px 0 60px}
+main.wrap{padding:24px 16px 60px}
 h1{color:var(--navy);font-size:1.4rem;margin-bottom:4px}
 h2{color:var(--navy);font-size:1.15rem;margin:22px 0 10px}
 .muted{color:var(--muted)}
@@ -51,6 +51,7 @@ input,select{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--
 .st-new{background:#fff3cd;color:#8a6100}.st-prep{background:#dbeafe;color:#1d4ed8}.st-ship{background:#e0e7ff;color:#4338ca}.st-done{background:#dcfce7;color:#15803d}.st-cancel{background:#fee2e2;color:#b91c1c}
 .cancel{border:0;background:none;color:#d93838;font:inherit;font-weight:700;cursor:pointer;font-size:.85rem}
 .empty{text-align:center;color:var(--muted);padding:24px}
+.rvl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}.rvl .go{color:var(--blue);white-space:nowrap}html[data-theme="dark"] .rvl .go{color:#8fe3f5}
 .view{display:none}.view.on{display:block}
 @media(max-width:480px){.row{grid-template-columns:1fr}}
 </style>
@@ -74,6 +75,7 @@ input,select{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--
     <div class="me"><img id="me-pic" alt="" hidden><div><h1 id="me-name"></h1><div class="muted" id="me-mail"></div></div><button class="out" id="b-out">خروج</button></div>
     <h2>طلباتي</h2>
     <div id="orders"></div>
+    <a class="card rvl" href="/review.html"><span><b>شلون كانت تجربتك ويانا؟</b><br><small class="muted">رأيك يطلع بالموقع ويا اسمك الأول بس.</small></span><b class="go">اكتب رأيك ←</b></a>
     <h2>معلوماتي للتوصيل</h2>
     <div class="card">
       <div class="row"><div><label>الاسم</label><input id="p-name"></div><div><label>رقم الهاتف</label><input id="p-phone" type="tel" dir="ltr" style="text-align:right"></div></div>
@@ -118,7 +120,7 @@ $("orders").onclick = async e => {
 };
 $("b-save").onclick = async () => {
   const u = auth.currentUser; if (!u) return;
-  try { await F.setDoc(F.doc(db, "users", u.uid), { name: $("p-name").value.trim().slice(0, 80), phone: $("p-phone").value.replace(/[^\d+]/g, "").slice(0, 20), gov: $("p-gov").value, addr: $("p-addr").value.trim().slice(0, 300), email: u.email || "", updated: F.serverTimestamp() }, { merge: true });
+  try { await F.setDoc(F.doc(db, "users", u.uid), { name: $("p-name").value.trim().slice(0, 80), phone: $("p-phone").value.replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[^\d+]/g, "").slice(0, 20), gov: $("p-gov").value, addr: $("p-addr").value.trim().slice(0, 300), email: u.email || "", updated: F.serverTimestamp() }, { merge: true });
     $("saved").textContent = "انحفظ ✓"; setTimeout(() => $("saved").textContent = "", 2000); } catch (e) { $("saved").textContent = "ما انحفظ"; }
 };
 </script>
