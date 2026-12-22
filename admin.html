@@ -111,6 +111,13 @@ textarea{min-height:70px;resize:vertical}
 .shrow{display:grid;grid-template-columns:1.1fr 1fr 1.1fr auto;gap:8px;align-items:center;background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px}
 .shrow b{font-size:.95rem}.shrow input{padding:8px 10px;font-size:16px}.shrow label{display:flex;align-items:center;gap:4px;font-size:.78rem;color:var(--muted);white-space:nowrap}
 .tabsx .n[hidden]{display:none}
+.crbox{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.crbox h3{display:flex;align-items:center;justify-content:space-between;font-size:1.05rem;margin-bottom:8px}
+.crrow{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:end;margin-bottom:8px}
+.crrow label{font-size:.78rem;color:var(--muted);margin:0}.crrow .cav{display:flex;align-items:center;gap:5px;height:44px;white-space:nowrap}
+.crrow input{font-size:16px}.crrow .cav input{width:20px;height:20px;padding:0}
+.crrow.off .ca,.crrow.off .cp{opacity:.5}.crrow .cdel{width:44px;height:44px;padding:0;font-size:1.2rem}
+@media (max-width:420px){.crrow{gap:6px}.crrow input{padding:10px 8px}.crrow .cdel{width:38px}}
 .shrow.off{opacity:.5}.shrow label input{width:18px;height:18px;padding:0;margin:0}
 .shhead{display:grid;grid-template-columns:1.1fr 1fr 1.1fr auto;gap:8px;font-size:.75rem;color:var(--muted);font-weight:700;padding:0 10px 4px}
 .shsave{position:sticky;bottom:0;padding:10px 0;background:linear-gradient(transparent,var(--bg) 35%)}.shsave .btn{width:100%}
@@ -171,7 +178,7 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
   </div></div>
 
   <div class="view" id="v-app">
-    <div class="tabsx"><button data-t="orders" class="on">الطلبات<span class="n" id="n-new" hidden></span></button><button data-t="offers">العروض</button><button data-t="repairs">الصيانة</button><button data-t="used">المستعمل</button><button data-t="ship">التوصيل</button><button data-t="prices">الأسعار</button><button data-t="products">المنتجات</button><button data-t="admins">المشرفين</button></div>
+    <div class="tabsx"><button data-t="orders" class="on">الطلبات<span class="n" id="n-new" hidden></span></button><button data-t="offers">العروض</button><button data-t="repairs">الصيانة</button><button data-t="used">المستعمل</button><button data-t="credit">الرصيد</button><button data-t="ship">التوصيل</button><button data-t="prices">الأسعار</button><button data-t="products">المنتجات</button><button data-t="admins">المشرفين</button></div>
 
     <div class="pane on" id="p-orders">
       <div class="ofilter" id="ofilter"></div>
@@ -188,6 +195,12 @@ html[data-theme="dark"]{--bg:#0a1320;--text:#e4ecf6;--muted:#9db0c6;--line:#2235
       <div class="rtools"><input id="o-q" placeholder="ابحث باسم العرض"><button class="btn btn-p" id="b-oadd">＋ عرض جديد</button></div>
       <p class="note">العروض الفعّالة تبين بقسم «عروض الأسبوع» وبالشريط الأحمر فوگ الموقع، وتختفي وحدها لما يخلص وقتها.</p>
       <div class="list" id="oflist"><div class="empty">جاري التحميل...</div></div>
+    </div>
+
+    <div class="pane" id="p-credit">
+      <p class="note" id="cr-note">الفئات والأسعار اللي تبين بقسم «رصيد وبطاقات» بالموقع. شيل الصح من «متوفر» إذا خلصت الفئة، وتختفي من الموقع بدون ما تنمسح من هنا.</p>
+      <div id="crlist"><div class="empty">جاري التحميل...</div></div>
+      <div class="shsave"><button class="btn btn-p" id="cr-save">حفظ الرصيد والبطاقات</button></div>
     </div>
 
     <div class="pane" id="p-ship">
@@ -373,7 +386,7 @@ onAuthStateChanged(auth, async u => {
   }
   $("who").innerHTML = `${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="">` : ""}<button class="out" id="b-out">خروج</button>`;
   $("b-out").onclick = () => signOut(auth);
-  show("v-app"); load(); watchOrders(); loadAdmins(); loadRepairs(); loadPrices(); loadUsed(); loadOffers(); loadShip();
+  show("v-app"); load(); watchOrders(); loadAdmins(); loadRepairs(); loadPrices(); loadUsed(); loadOffers(); loadShip(); loadCredit();
 });
 
 /* ---------- المظهر ---------- */
@@ -496,6 +509,54 @@ $("rlist").onclick = async e => {
   const dl = e.target.closest("[data-rd]"); if (!dl || !confirm(`تريد تحذف وصل ${dl.dataset.rd} نهائياً؟`)) return;
   try { const bt = writeBatch(db); bt.delete(doc(db, "repairs", dl.dataset.rd)); bt.delete(doc(db, "repairsPrivate", dl.dataset.rd)); await bt.commit(); toast("انحذف الوصل"); loadRepairs(); }
   catch (err) { toast("ما انحذف: " + (err.code || err.message)); } };
+
+/* ---------- الرصيد والبطاقات ---------- */
+const CR_COS = [["asiacell", "آسياسيل"], ["zain", "زين"], ["korek", "كورك"]];
+const CR_DEF = [5000, 10000, 15000, 25000, 50000, 100000];
+let crCards = {};
+async function loadCredit() {
+  try {
+    const s = await getDoc(doc(db, "settings", "credit")), saved = s.exists() ? (s.data().cards || {}) : null;
+    CR_COS.forEach(([id]) => crCards[id] = saved ? (saved[id] || []).map(c => ({ ...c })) : CR_DEF.map(amount => ({ amount, price: null, on: true })));
+    if (!saved) $("cr-note").insertAdjacentHTML("beforeend", `<br><b id="cr-warn" style="color:#d97706">⚠ هاي الفئات مقترحة ولسه ما تبين بالموقع. اكتب أسعارك واضغط «حفظ».</b>`);
+    renderCredit();
+  } catch (e) { $("crlist").innerHTML = `<div class="empty">خطأ: ${esc(e.code || e.message)}</div>`; }
+}
+const crFmt = v => v == null || v === "" ? "" : Number(v).toLocaleString("en-US");
+function renderCredit() {
+  $("crlist").innerHTML = CR_COS.map(([id, name]) => `<div class="crbox" data-co="${id}"><h3>${name}<button class="btn btn-g btn-s" data-cadd="${id}">＋ فئة</button></h3>${crCards[id].map((c, i) => `<div class="crrow ${c.on === false ? "off" : ""}" data-i="${i}">
+      <label>الفئة<input class="ca" inputmode="numeric" value="${crFmt(c.amount)}" placeholder="10,000"></label>
+      <label>السعر (د.ع)<input class="cp" inputmode="numeric" value="${crFmt(c.price)}" placeholder="اكتب السعر"></label>
+      <label class="cav"><input type="checkbox" class="co" ${c.on === false ? "" : "checked"}>متوفر</label>
+      <button class="btn btn-r cdel" data-cdel aria-label="حذف الفئة">×</button></div>`).join("") || `<div class="empty">ماكو فئات. اضغط «＋ فئة».</div>`}</div>`).join("");
+}
+const syncCredit = () => document.querySelectorAll("#crlist .crbox").forEach(b => crCards[b.dataset.co] = [...b.querySelectorAll(".crrow")].map(r => ({ amount: num(r.querySelector(".ca").value), price: num(r.querySelector(".cp").value), on: r.querySelector(".co").checked })));
+$("crlist").onclick = e => {
+  const ad = e.target.closest("[data-cadd]"), dl = e.target.closest("[data-cdel]"); if (!ad && !dl) return;
+  syncCredit();
+  if (ad) crCards[ad.dataset.cadd].push({ amount: null, price: null, on: true });
+  else crCards[dl.closest(".crbox").dataset.co].splice(Number(dl.closest(".crrow").dataset.i), 1);
+  renderCredit();
+  if (ad) [...document.querySelectorAll(`.crbox[data-co="${ad.dataset.cadd}"] .ca`)].pop().focus();
+};
+$("crlist").onchange = e => {
+  if (e.target.classList.contains("co")) e.target.closest(".crrow").classList.toggle("off", !e.target.checked);
+  else e.target.value = crFmt(num(e.target.value));
+};
+$("cr-save").onclick = async () => {
+  syncCredit(); const cards = {};
+  for (const [id, name] of CR_COS) {
+    const l = crCards[id].filter(c => c.amount != null || c.price != null);
+    if (l.some(c => !c.amount)) { toast(`${name}: أكو سطر بيه سعر بدون فئة`); return; }
+    const low = l.find(c => c.amount < 250 || (c.price != null && c.price < 250)); if (low) { toast(`${name}: اكتب الرقم كامل، مثلاً 10,000 مو 10`); return; }
+    if (new Set(l.map(c => c.amount)).size !== l.length) { toast(`${name}: أكو فئة مكررة`); return; }
+    cards[id] = l.sort((a, b) => a.amount - b.amount);
+  }
+  $("cr-save").disabled = true;
+  try { await setDoc(doc(db, "settings", "credit"), { cards, updated: serverTimestamp() }); crCards = cards; renderCredit(); $("cr-warn")?.remove(); toast("انحفظ الرصيد ✓ ويبين بالموقع هسه"); }
+  catch (e) { toast("ما انحفظ: " + (e.code || e.message)); }
+  $("cr-save").disabled = false;
+};
 
 /* ---------- أجور التوصيل ---------- */
 const SH_GOVS = ["ميسان", "بغداد", "البصرة", "ذي قار", "واسط", "بابل", "كربلاء", "النجف", "القادسية", "المثنى", "ديالى", "صلاح الدين", "كركوك", "نينوى", "الأنبار", "أربيل", "السليمانية", "دهوك", "حلبجة"];
