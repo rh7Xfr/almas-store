@@ -1504,11 +1504,11 @@ async function loadUsers() {
 function customers() {
   const m = new Map(), byPh = new Map(), add = (id, x) => { const c = { id, acc: true, orders: [], reps: [], ...x }; m.set(id, c); return c; };
   const link = (p, c) => { const k = phDigits(p); if (k.length >= 10 && !byPh.has(k)) byPh.set(k, c); };
-  users.forEach(u => link(u.phone, add(u.id, { name: u.name, phone: u.phone, email: u.email, gov: u.gov, addr: u.addr, since: u.created?.seconds || 0 })));
+  users.forEach(u => link(u.phone, add(u.id, { name: u.name, phone: u.phone, email: u.email, gov: u.gov, addr: u.addr, since: u.created?.seconds || 0, upd: u.updated?.seconds || 0 })));
   orders.forEach(o => { if (!o.uid) return; const c = m.get(o.uid) || add(o.uid, { since: 0 }); c.orders.push(o); ["name", "phone", "email", "gov", "addr"].forEach(k => { if (!c[k]) c[k] = o[k]; }); link(o.phone, c); });
   reps.forEach(r => { const k = phDigits(r.phone); if (k.length < 10) return; let c = byPh.get(k); if (!c) { c = add("tel-" + k, { acc: false, name: r.name, phone: r.phone, since: 0 }); byPh.set(k, c); } if (!c.name) c.name = r.name; c.reps.push(r); });
   return [...m.values()].map(c => { const ok = c.orders.filter(o => o.status !== "cancel"), t = [...c.orders.map(o => o.created?.seconds || 0), ...c.reps.map(r => r.updated?.seconds || 0)];
-    return { ...c, name: c.name || (c.email || "").split("@")[0] || "زبون بدون اسم", spent: c.orders.filter(o => o.status === "done").reduce((a, o) => a + (o.total || 0), 0), saved: ok.reduce((a, o) => a + (o.discount || 0), 0), live: ok.filter(o => o.status !== "done").length, off: c.orders.length - ok.length, last: Math.max(0, c.since, ...t), first: Math.min(...[c.since, ...t].filter(Boolean)) }; });
+    return { ...c, name: c.name || (c.email || "").split("@")[0] || "زبون بدون اسم", spent: c.orders.filter(o => o.status === "done").reduce((a, o) => a + (o.total || 0), 0), saved: ok.reduce((a, o) => a + (o.discount || 0), 0), live: ok.filter(o => o.status !== "done").length, off: c.orders.length - ok.length, last: Math.max(0, c.since, c.upd || 0, ...t), first: Math.min(...[c.since, ...t].filter(Boolean)) }; });
 }
 const cuByPhone = p => { const k = phDigits(p), u = users.find(x => phDigits(x.phone) === k) || null; if (u) return u.id; const o = orders.find(x => x.uid && phDigits(x.phone) === k); return o ? o.uid : "tel-" + k; };
 function renderCust() {
