@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var t;try{t=localStorage.getItem("almas-theme")}catch(e){}document.documentElement.setAttribute("data-theme",t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))})()</script>
+<title>فاتورتك — شركة الماس</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="فاتورة من شركة الماس لتجارة إكسسوارات الهاتف.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a2f5c;--blue:#1565c0;--cyan:#1fb5d4;--ice:#e8f4fb;--bg:#f5f9fd;--card:#fff;--text:#13243a;--muted:#5b6b80;--line:#d9e6f2;--r:16px}
+html[data-theme="dark"]{--bg:#0a1320;--card:#111c2c;--text:#e4ecf6;--muted:#9db0c6;--line:#22354d;--ice:#14304d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+html[data-theme="dark"] header{background:rgba(10,19,32,.92)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--navy)}
+html[data-theme="dark"] .brand,html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] .o b,html[data-theme="dark"] label{color:#e4ecf6}
+.brand img{width:42px;height:42px}
+main.wrap{padding:24px 16px 60px}
+h1{color:var(--navy);font-size:1.45rem;line-height:1.4}
+html[data-theme="dark"] h1{color:#e4ecf6}
+.bill{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 18px 40px -26px rgba(10,47,92,.5)}
+.top{display:flex;align-items:center;gap:14px;padding:18px 20px;background:#0a2648;color:#fff;border-bottom:5px solid #1fb5d4}
+.top img{width:58px;height:58px}
+.top b{display:block;font-size:1.2rem;font-weight:800;line-height:1.4}
+.top small{color:#c6d8ec}
+.top .n{margin-inline-start:auto;text-align:end}
+.in{padding:18px 20px 20px}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px}
+.meta small{display:block;color:var(--muted);font-size:.9rem}
+.meta b{overflow-wrap:anywhere}
+.st{display:inline-block;padding:2px 14px;border-radius:999px;font-weight:700;font-size:.92rem;background:#e3f6ea;color:#14663a}
+.st.w{background:#fdf0d3;color:#6f4b00}.st.x{background:#fde4e4;color:#a02525}
+html[data-theme="dark"] .st{background:#123524;color:#8fe0b0}html[data-theme="dark"] .st.w{background:#3a2c0c;color:#ffd98a}html[data-theme="dark"] .st.x{background:#401a1c;color:#ffb0b0}
+table{width:100%;border-collapse:collapse;margin-top:18px}
+th{padding:9px 6px;text-align:start;color:var(--muted);font-size:.9rem;font-weight:700;border-bottom:1.5px solid var(--line)}
+td{padding:11px 6px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th:nth-child(2),td:nth-child(2){text-align:center;white-space:nowrap}
+th:last-child,td:last-child{text-align:end;white-space:nowrap;font-weight:700}
+td small{display:block;color:var(--muted);font-size:.88rem}
+.sum{margin-top:12px}
+.sum div{display:flex;justify-content:space-between;gap:16px;padding:5px 6px}
+.sum .d b{color:#146c3c}html[data-theme="dark"] .sum .d b{color:#8fe0b0}
+.sum .t{margin-top:8px;padding:13px 16px;border-radius:14px;background:#0a2648;color:#fff;font-size:1.1rem;font-weight:800;align-items:center}
+.sum .t b{font-size:1.35rem}
+.note{margin-top:14px;color:var(--muted);white-space:pre-line;overflow-wrap:anywhere}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.acts a,.acts button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);font:inherit;font-weight:800;cursor:pointer}
+.acts .p{background:var(--blue);border-color:var(--blue);color:#fff}
+.acts button:disabled{opacity:.6}
+.acts a:focus-visible,.acts button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.shop{margin-top:18px;text-align:center;color:var(--muted);font-size:.95rem}
+.none{text-align:center;padding:40px 16px}
+.none p{color:var(--muted);margin:8px 0 18px}
+.none a{color:var(--blue);font-weight:800}
+html[data-theme="dark"] .none a{color:#8fe3f5}
+@media(max-width:420px){.top{padding:16px}.in{padding:16px}.top small{font-size:.85rem}}
+@media print{header,.acts,.cl,.ai-btn{display:none!important}.bill{box-shadow:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a href="/" class="brand"><img src="/logo-256.webp" alt="شعار شركة الماس">شركة الماس</a>
+</div></header>
+<main class="wrap" id="m"><div class="none"><p>جاري تحميل الفاتورة...</p></div></main>
+<script type="module">
+// ?i=رمز الفاتورة. الفاتورة تنعمل ويا الطلب بدون رقم، ومن يوافق المحل تاخذ رقمها على نفس الرابط.
+import { invCalc, invRows, invState, invRef, invSpec, billDay, phShow, billFiles, down } from "/bill.js";
+const m = document.getElementById("m"), q = new URLSearchParams(location.search), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = n => Number(n || 0).toLocaleString("en-US") + " د.ع", DB = "https://firestore.googleapis.com/v1/projects/almas-store-60fb6/databases/(default)/documents/invoices/", KEY = "?key=AIzaSyCDIVfLST2dBZhFbFih2i2G_95eYQhgadE";
+const val = v => v == null ? null : "integerValue" in v ? +v.integerValue : "stringValue" in v ? v.stringValue : "booleanValue" in v ? v.booleanValue : "doubleValue" in v ? v.doubleValue : v.arrayValue ? (v.arrayValue.values || []).map(val) : v.mapValue ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, val(x)])) : null;
+const none = (t, p, a = `<a href="/">ارجع للموقع</a>`) => { m.innerHTML = `<div class="none"><h1>${t}</h1><p>${p}</p>${a}</div>`; };
+
+function draw(d) {
+  const wait = d.src === "order" && !d.n && !d.void, c = invCalc(d), ref = invRef(d), st = invState(d), un = d.items.some(i => i.p == null); if (d.n) document.title = `فاتورة رقم ${d.n} — شركة الماس`;
+  m.innerHTML = `<div class="bill"><div class="top"><img src="/logo-256.webp" alt=""><div><b>شركة الماس</b><small>لتجارة إكسسوارات الهاتف</small></div><div class="n"><b>فاتورة</b>${d.n ? `<small>رقم ${d.n}</small>` : ""}</div></div>
+    <div class="in"><div class="meta"><div><small>الزبون</small><b>${esc(d.to || "زبوننا الكريم")}</b>${d.phone ? `<small dir="ltr" style="text-align:right">${esc(phShow(d.phone))}</small>` : ""}</div><div><small>التاريخ</small><b>${billDay(d.date)}</b></div>
+      <div><small>${ref ? ref[0] : "النوع"}</small><b ${ref ? 'dir="ltr" style="display:block;text-align:right"' : ""}>${esc(ref ? ref[1] : d.kind)}</b></div><div><small>الدفع</small><span class="st ${d.void ? "x" : d.paid ? "" : "w"}">${st}</span></div></div>
+      <table><thead><tr><th>المادة</th><th>العدد</th><th>المجموع</th></tr></thead><tbody>${d.items.map(i => `<tr><td>${esc(i.n)}${i.q > 1 && i.p != null ? `<small>${fmt(i.p)} للوحدة</small>` : ""}</td><td>${i.q}</td><td>${i.p == null ? "يتحدد" : fmt(i.p * i.q)}</td></tr>`).join("")}</tbody></table>
+      <div class="sum">${invRows(d).length > 1 ? invRows(d).map(([l, v]) => `<div class="${v < 0 ? "d" : ""}"><span>${l}</span><b>${v < 0 ? "− " : ""}${fmt(Math.abs(v))}</b></div>`).join("") : ""}<div class="t"><span>المبلغ الكلي</span><b>${fmt(c.total)}${un ? " +" : ""}</b></div></div>
+      ${d.note ? `<p class="note">${esc(d.note)}</p>` : ""}${wait ? `<p class="note">طلبك وصلنا وينتظر تأكيد المحل. من نأكده تطلع الفاتورة برقمها هنا.</p>` : ""}</div></div>
+    <div class="acts"><button class="p" id="pdf">نزّلها PDF</button><button id="img">احفظها صورة</button><a href="https://wa.me/9647722390495?text=${encodeURIComponent(`مرحبا شركة الماس، عندي سؤال عن ${d.n ? "الفاتورة رقم " + d.n : "طلبي " + d.ref}`)}" target="_blank" rel="noopener">اسأل على واتساب</a>${d.src === "repair" && d.ref ? `<a href="/warranty.html?no=${encodeURIComponent(d.ref)}">افحص ضمانك</a>` : d.src === "order" && d.ref && !d.paid && !d.void ? `<a href="/track.html?no=${encodeURIComponent(d.ref)}">تتبع طلبك</a>` : `<a href="/review.html">اكتب رأيك بينا</a>`}</div>
+    <p class="shop">ميسان، قضاء قلعة صالح، مقابل محلات أبو عصام<br>شكراً لتعاملك ويانا</p>`;
+  const get = async (b, k) => { const t = b.textContent; b.disabled = true; b.textContent = "جاري التجهيز..."; try { (await billFiles(invSpec(d), k, `فاتورة ${d.n || d.ref}`)).forEach(f => down(f, f.name)); b.textContent = t; } catch { b.textContent = "ما نزلت، جرب مرة ثانية"; } b.disabled = false; };
+  document.getElementById("pdf").onclick = e => get(e.currentTarget, "pdf"); document.getElementById("img").onclick = e => get(e.currentTarget, "img");
+}
+async function byToken(i) {
+  try { const r = await fetch(DB + encodeURIComponent(i) + KEY); if (r.status === 404 || r.status === 400) return none("ماكو هيچ فاتورة", "تأكد إن الرابط منسوخ كامل، أو راسلنا على واتساب.", `<a href="https://wa.me/9647722390495">راسلنا على واتساب</a>`); if (!r.ok) throw 0;
+    const f = val({ mapValue: { fields: (await r.json()).fields } }); draw({ ...f, items: f.items || [] }); }
+  catch { none("ما انفتحت الفاتورة", "تأكد من الإنترنت وحدّث الصفحة."); }
+}
+q.get("i") ? byToken(q.get("i")) : none("ماكو فاتورة بهذا الرابط", "افتح الرابط اللي وصلك على الواتساب.");
+</script>
+<script type="module" src="/store.js"></script>
+<script src="/colors.js"></script>
+</body>
+</html>

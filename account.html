@@ -52,6 +52,8 @@ input,select{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--
 .cancel{border:0;background:none;color:#d93838;font:inherit;font-weight:700;cursor:pointer;font-size:.85rem}
 .empty{text-align:center;color:var(--muted);padding:24px}
 .pts{display:flex;align-items:center;gap:16px;margin-top:16px}.pts b{font-size:1.7rem;line-height:1.2;color:var(--blue)}.pts p{line-height:1.7}html[data-theme="dark"] .pts b{color:#8fe3f5}
+.bl{display:inline-block;margin-top:8px;color:var(--blue);font-weight:700;font-size:.95rem}html[data-theme="dark"] .bl{color:#8fe3f5}
+.bls a{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.bls a:first-child{border-top:0}.bls span{flex:1}.bls small{display:block}
 .rvl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}.rvl .go{color:var(--blue);white-space:nowrap}html[data-theme="dark"] .rvl .go{color:#8fe3f5}
 .view{display:none}.view.on{display:block}
 @media(max-width:480px){.row{grid-template-columns:1fr}}
@@ -77,6 +79,7 @@ input,select{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--
     <div id="pts"></div>
     <h2>طلباتي</h2>
     <div id="orders"></div>
+    <div id="bills"></div>
     <a class="card rvl" href="/review.html"><span><b>شلون كانت تجربتك ويانا؟</b><br><small class="muted">رأيك يطلع بالموقع ويا اسمك الأول بس.</small></span><b class="go">اكتب رأيك ←</b></a>
     <h2>معلوماتي للتوصيل</h2>
     <div class="card">
@@ -114,6 +117,9 @@ A.onAuthStateChanged(auth, async u => {
   show("v-me");
   try { const s = await F.getDoc(F.doc(db, "users", u.uid)); const p = s.exists() ? s.data() : {};
     $("p-name").value = p.name || u.displayName || ""; $("p-phone").value = p.phone || ""; $("p-gov").value = p.gov || "ميسان"; $("p-addr").value = p.addr || ""; points(p.phone); } catch {}
+  // فواتير التصليح والشراء من المحل (فواتير الطلبات تطلع يم كل طلب)
+  F.getDocs(F.query(F.collection(db, "invoices"), F.where("uid", "==", u.uid))).then(s => { const l = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(d => d.src !== "order" && !d.void).sort((a, b) => b.n - a.n);
+    $("bills").innerHTML = l.length ? `<h2>فواتيري من المحل</h2><div class="card bls">${l.map(d => `<a href="/invoice.html?i=${encodeURIComponent(d.id)}"><span><b>${esc(d.kind)}</b><small class="muted">رقم ${d.n}، ${esc(d.date)}</small></span><b>${fmt(d.total)}</b></a>`).join("")}</div>` : ""; }).catch(() => {});
   $("orders").innerHTML = `<p class="empty">جاري التحميل...</p>`;
   unsub = F.onSnapshot(F.query(F.collection(db, "orders"), F.where("uid", "==", u.uid)), snap => {
     const list = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.created?.seconds || 0) - (a.created?.seconds || 0));
@@ -121,7 +127,7 @@ A.onAuthStateChanged(auth, async u => {
       return `<div class="o"><div class="o-top"><b>طلب <span dir="ltr">${esc(o.no || "")}</span></b><span class="st ${s[1]}">${s[0]}</span></div>
         <div class="muted" style="font-size:.8rem">${o.created ? new Date(o.created.seconds * 1000).toLocaleString("ar-IQ") : ""}</div>
         <ul>${(o.items || []).map(i => `<li>${esc(i.name)} × ${i.qty}${i.price ? " — " + fmt(i.price * i.qty) : ""}</li>`).join("")}</ul>
-        <div class="o-top"><span class="tot">${o.total ? fmt(o.total) + (o.priceUnknown ? " +" : "") : "السعر يتحدد"}${o.discount || o.pointsDisc ? ` <small style="font-weight:600;color:#1fa855">(خصم ${fmt((o.discount || 0) + (o.pointsDisc || 0))})</small>` : ""}${o.pts ? ` <small class="muted" style="font-weight:600">+${o.pts} نقطة</small>` : ""}</span>${o.status === "new" ? `<button class="cancel" data-c="${o.id}" data-no="${esc(o.no || "")}">إلغاء الطلب</button>` : o.no && o.status !== "cancel" ? `<a href="/track.html?no=${encodeURIComponent(o.no)}" style="color:var(--blue);font-weight:700;font-size:.9rem">تتبع الطلب ←</a>` : ""}</div></div>`; }).join("")
+        <div class="o-top"><span class="tot">${o.total ? fmt(o.total) + (o.priceUnknown ? " +" : "") : "السعر يتحدد"}${o.discount || o.pointsDisc ? ` <small style="font-weight:600;color:#1fa855">(خصم ${fmt((o.discount || 0) + (o.pointsDisc || 0))})</small>` : ""}${o.pts ? ` <small class="muted" style="font-weight:600">+${o.pts} نقطة</small>` : ""}</span>${o.status === "new" ? `<button class="cancel" data-c="${o.id}" data-no="${esc(o.no || "")}">إلغاء الطلب</button>` : o.no && o.status !== "cancel" ? `<a href="/track.html?no=${encodeURIComponent(o.no)}" style="color:var(--blue);font-weight:700;font-size:.9rem">تتبع الطلب ←</a>` : ""}</div>${o.inv && o.status !== "cancel" ? `<a class="bl" href="/invoice.html?i=${encodeURIComponent(o.inv)}">فاتورة الطلب ←</a>` : ""}</div>`; }).join("")
       : `<p class="empty">ماكو طلبات بعد. <a href="/#products" style="color:var(--blue);font-weight:700">تسوّق هسه</a></p>`;
   }, e => { $("orders").innerHTML = `<p class="empty">ما گدرنا نحمّل الطلبات (${esc(e.code)})</p>`; });
 });

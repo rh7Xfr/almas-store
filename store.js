@@ -317,7 +317,12 @@ if (hasCart) {
         subtotal: total(), ...(discount() ? { coupon: cpn.code, discount: discount() } : {}), ...(pdisc() ? { points: ppts(), pointsDisc: pdisc() } : {}), delivery: ship() ? ship().price : null, deliveryDays: ship() ? ship().days || "" : "",
         total: grand(), priceUnknown: unknown(), status: "new", created: F.serverTimestamp() };
       try {
-        const ref = await F.addDoc(F.collection(db, "orders"), order);
+        // الطلب وفاتورته ينحفظون سوا. إذا الفاتورة ما انحفظت لأي سبب، الطلب ينحفظ وحده وما يضيع
+        const ref = F.doc(F.collection(db, "orders")); let inv = "";
+        try {
+          const { orderInv, invTok, invDay } = await import("/bill.js"), id = invTok(), bt = F.writeBatch(db), now = F.serverTimestamp();
+          bt.set(ref, { ...order, inv: id }); bt.set(F.doc(db, "invoices", id), { ...orderInv(order), oid: ref.id, total: order.total, date: invDay(), n: null, void: false, sent: null, created: now, updated: now }); await bt.commit(); inv = id;
+        } catch (e) { if (e.code === "unavailable") throw e; await F.setDoc(ref, order); }
         // نسخة التتبع العامة: الحالة والوقت بس، بدون اسم أو رقم أو عنوان
         F.setDoc(F.doc(db, "orderTrack", no), { oid: ref.id, status: "new", at: { new: F.serverTimestamp() } }).catch(() => {});
         F.setDoc(F.doc(db, "users", u.uid), { name: order.name, phone: order.phone, gov: order.gov, addr: order.addr, email: order.email, updated: F.serverTimestamp() }, { merge: true }).catch(() => {});
@@ -325,7 +330,7 @@ if (hasCart) {
         cart = []; save(); lbal = null; luse = false; cpn = null; cpMsg = ""; store.set("almas-coupon", ""); step = "done";
         $("h3", dr).textContent = "تم الطلب";
         body.innerHTML = `<div class="x-done"><div class="ok">✓</div><h4>وصلنا طلبك!</h4><p>رقم الطلب</p><div class="no">${esc(no)}</div>
-          <p>راح نتصل بيك على ${esc(order.phone)} حتى نأكد الطلب ونرتب التوصيل.</p>${earn > 0 ? `<p style="margin-top:8px;font-weight:700">من يوصل طلبك تنضاف إلك ${earn.toLocaleString("en-US")} نقطة.</p>` : ""}<a class="x-link" href="/track.html?no=${encodeURIComponent(no)}">تتبع طلبك ←</a><a class="x-link" href="/account.html">كل طلباتي ←</a></div>`;
+          <p>راح نتصل بيك على ${esc(order.phone)} حتى نأكد الطلب ونرتب التوصيل.</p>${earn > 0 ? `<p style="margin-top:8px;font-weight:700">من يوصل طلبك تنضاف إلك ${earn.toLocaleString("en-US")} نقطة.</p>` : ""}${inv ? `<a class="x-link" href="/invoice.html?i=${inv}">شوف فاتورتك ←</a>` : ""}<a class="x-link" href="/track.html?no=${encodeURIComponent(no)}">تتبع طلبك ←</a><a class="x-link" href="/account.html">كل طلباتي ←</a></div>`;
         foot.innerHTML = "";
       } catch (e) { btn.disabled = false; btn.textContent = "تأكيد الطلب"; err("ما انرسل الطلب: " + (e.code || e.message)); }
     };
