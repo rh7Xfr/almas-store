@@ -4,11 +4,7 @@
    العرض يختفي وحده لما يخلص وقته أو يتوقف من اللوحة.
    ===================================================== */
 (function () {
-  const PHONE = "9647722390495";
-  const P = "almas-store-60fb6", K = "AIzaSyCDIVfLST2dBZhFbFih2i2G_95eYQhgadE";
-  const BASE = `https://firestore.googleapis.com/v1/projects/${P}/databases/(default)/documents/offers`;
-  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const val = v => v == null ? null : ("stringValue" in v ? v.stringValue : "integerValue" in v ? Number(v.integerValue) : "doubleValue" in v ? v.doubleValue : "booleanValue" in v ? v.booleanValue : "timestampValue" in v ? Date.parse(v.timestampValue) : null);
+  const A = window.ALMAS, { esc } = A;
 
   const css = `
   .promo{display:none;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:8px 16px;background:linear-gradient(90deg,#ff3b5c,#ff7a3d);color:#fff;font-weight:700;font-size:.9rem;text-align:center}
@@ -77,7 +73,7 @@
         <h3>${esc(o.title)}</h3>${o.desc ? `<p class="o-desc">${esc(o.desc)}</p>` : ""}
         <div class="o-prices">${o.newPrice != null ? `<span class="o-new">${money(o.newPrice, o.currency)}</span>` : ""}${o.oldPrice ? `<span class="o-old">${money(o.oldPrice, o.currency)}</span>` : ""}</div>
         <div class="o-time" data-end="${o.ends}">⏱ ينتهي بعد <b>${left(o.ends - Date.now())}</b></div>
-        <a class="o-wa" href="https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${WA}اطلبه على واتساب</a>
+        <a class="o-wa" href="${esc(A.wa(msg))}" target="_blank" rel="noopener">${WA}اطلبه على واتساب</a>
       </div></article>`;
   };
 
@@ -108,12 +104,7 @@
     if (expired) draw();
   }, 1000);
 
-  const MASK = ["title", "desc", "oldPrice", "newPrice", "currency", "ends", "active", "cover"].map(f => "mask.fieldPaths=" + f).join("&");
-  fetch(`${BASE}?pageSize=100&${MASK}&key=${K}`).then(r => r.ok ? r.json() : Promise.reject()).then(j => {
-    offers = (j.documents || []).map(x => { const f = x.fields || {}, o = { id: x.name.split("/").pop() }; for (const k in f) o[k] = val(f[k]); return o; })
-      .filter(o => o.title && o.active !== false && o.ends > Date.now()).sort((a, b) => a.ends - b.ends);
-    draw();
-  }).catch(() => {});
+  A.offers().then(l => { offers = l; draw(); }).catch(() => {});
 
   // للتجربة محلياً
   window.ALMAS_OFFERS = list => { offers = list.filter(o => o.active !== false).sort((a, b) => a.ends - b.ends); draw(); };

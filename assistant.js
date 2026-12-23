@@ -5,15 +5,9 @@
    إذا ما عرف الجواب يحوّل الزبون على واتساب.
    ===================================================== */
 (function () {
-  const PHONE = "9647722390495", PRETTY = "0772 239 0495", INSTA = "ef34i";
+  const A = window.ALMAS, { esc } = A, PRETTY = A.phoneShow, INSTA = window.ALMAS_CFG.instagram;
   const ADDRESS = "ميسان، قضاء قلعة صالح، مقابل محلات أبو عصام";
-  const P = "almas-store-60fb6", K = "AIzaSyCDIVfLST2dBZhFbFih2i2G_95eYQhgadE";
-  const DB = `https://firestore.googleapis.com/v1/projects/${P}/databases/(default)/documents`;
-  const wa = m => `https://wa.me/${PHONE}?text=${encodeURIComponent(m || "مرحبا شركة الماس، عندي استفسار")}`;
-  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const val = v => v == null ? null : ("stringValue" in v ? v.stringValue : "integerValue" in v ? Number(v.integerValue) : "doubleValue" in v ? v.doubleValue : "booleanValue" in v ? v.booleanValue : "timestampValue" in v ? Date.parse(v.timestampValue) : null);
-  const docs = j => (j.documents || []).map(x => { const f = x.fields || {}, o = { id: x.name.split("/").pop() }; for (const k in f) o[k] = val(f[k]); return o; });
-  const get = async (path, fields) => { const r = await fetch(`${DB}/${path}?pageSize=300&${(fields || []).map(f => "mask.fieldPaths=" + f).join("&")}&key=${K}`); if (!r.ok) throw r.status; return r.json(); };
+  const DB = A.API.slice(0, -1), K = A.KEY.slice(4), val = A.val, wa = m => A.wa(m || "مرحبا شركة الماس، عندي استفسار");
   const num = n => Number(n).toLocaleString("en-US");
 
   // تطبيع النص العربي حتى يفهم الكتابات المختلفة
@@ -124,9 +118,8 @@
   }
 
   /* ---------------- الردود ---------------- */
-  const openNow = () => (new Date().getUTCHours() + 3) % 24 >= 9; // بتوقيت بغداد
   let cache = {};
-  const load = async (name, path, fields) => cache[name] || (cache[name] = docs(await get(path, fields)));
+  const load = async (name, path, fields) => cache[name] || (cache[name] = await A.list(path, fields));
 
   const STEPS = { received: "استلمناه 📥", checking: "قيد الفحص 🔍", repairing: "قيد التصليح 🛠️", ready: "جاهز للاستلام ✅", delivered: "تم التسليم 🤝" };
   async function track(no) {
@@ -210,7 +203,8 @@
     if (has(t, ["سعر", "بكم", "شكد", "اسعار", "كم سعر"])) { const r = await repairPrice(raw); if (r) return r; }
 
     // الرصيد والبطاقات («زين» وحدها تنحسب شركة بس إذا وياها كلمة تخص الرصيد)
-    const crCo = has(t, ["اسيا"]) ? "asiacell" : has(t, ["كورك"]) ? "korek" : /(^|\s)زين(\s|\d|[؟?]|$)/.test(t) && (has(t, ["رصيد", "كارت", "كرت", "بطاق", "تعبي", "فيات"]) || /زين\s*\d/.test(t) || /^(شكد|سعر|اسعار|بكم|عندكم|اكو|اريد|\s|؟|\?)+زين[\s؟?]*$/.test(t)) ? "zain" : null;
+    if (has(t, ["كورك"])) return `📶 رصيد كورك ما متوفر عدنا، بس عدنا آسياسيل وزين.\n<a href="/#credit" onclick="document.querySelector('.ai .x').click()">شوف الفئات والأسعار ←</a>`;
+    const crCo = has(t, ["اسيا"]) ? "asiacell" : /(^|\s)زين(\s|\d|[؟?]|$)/.test(t) && (has(t, ["رصيد", "كارت", "كرت", "بطاق", "تعبي", "فيات"]) || /زين\s*\d/.test(t) || /^(شكد|سعر|اسعار|بكم|عندكم|اكو|اريد|\s|؟|\?)+زين[\s؟?]*$/.test(t)) ? "zain" : null;
     if (crCo || (has(t, ["رصيد", "كارت", "كرت", "بطاقه", "بطاقات", "تعبيه", "تعبئه"]) && !has(t, ["ميموري", "ذاكره", "رام", "ماستر", "فيزا"]))) {
       const C = window.ALMAS_CREDIT; if (C) await C.ready;
       const link = `<a href="/#credit" onclick="document.querySelector('.ai .x').click()">شوف كل الفئات والأسعار ←</a>`;
@@ -222,13 +216,13 @@
         if (list.length) return `📶 فئات <b>${co.name}</b> المتوفرة:${list.map(c => `<div class="row"><span>${num(c.amount)}</span><span><b>${c.price != null ? num(c.price) + " د.ع" : "اسأل"}</b></span></div>`).join("")}\n${link}`;
         return `📶 عدنا رصيد <b>${co.name}</b>. راسلنا ونگلك الفئات المتوفرة وأسعارها:${contacts(`مرحبا شركة الماس، أريد أسأل عن رصيد ${co.name}`)}`;
       }
-      return `📶 عدنا رصيد وبطاقات آسياسيل وزين وكورك.\nاكتبلي الشركة والفئة، مثلاً: «كارت زين 10»\n${link}`;
+      return `📶 عدنا رصيد وبطاقات آسياسيل وزين.\nاكتبلي الشركة والفئة، مثلاً: «كارت زين 10»\n${link}`;
     }
 
     // العروض
     if (has(t, ["عرض", "عروض", "خصم", "تخفيض", "تنزيل", "اوفر"])) {
       const now = Date.now();
-      const list = (await load("offers", "offers", ["title", "newPrice", "oldPrice", "currency", "ends", "active"])).filter(o => o.active !== false && o.ends > now).sort((a, b) => a.ends - b.ends);
+      const list = (await A.offers()).filter(o => o.ends > now);
       if (!list.length) return `هسه ماكو عرض فعّال بالموقع 🙏 تابعنا على الإنستا حتى توصلك العروض أول بأول، أو اسألنا:${contacts("مرحبا شركة الماس، أكو عروض هسه؟")}`;
       const mn = (n, c) => n == null ? "" : c === "USD" ? "$" + num(n) : num(n) + " د.ع";
       return `🔥 العروض الحالية:${list.map(o => `<div class="row"><span>${esc(o.title)}</span><span><b>${mn(o.newPrice, o.currency)}</b></span></div>`).join("")}\n<a href="/#offers" onclick="document.querySelector('.ai .x').click()">شوف العروض بالصور ←</a>`;
@@ -236,7 +230,7 @@
 
     // المستعمل
     if (has(t, ["مستعمل", "مستخدم", "مستعمله", "نضيف", "ايفون", "سامسونج", "تلفون", "موبايل", "جهاز"]) && !has(t, ["شاحن", "كفر", "سماع", "كيبل", "لاصق", "لزك", "باوربانك", "حامل"])) {
-      const list = (await load("used", "usedDevices", ["model", "storage", "price", "currency", "status", "battery"])).filter(d => d.model && d.status !== "sold");
+      const list = await A.usedList();
       if (!list.length) return askUs("حالياً ماكو أجهزة مستعملة معروضة بالموقع 🙏", raw);
       // موديل معين وما موجود بالقائمة، أو جهاز جديد (الموقع يعرض المستعمل بس)
       const nums = (mkey(raw).match(/\d+/g) || []), all = `<a href="/#used">شوف الأجهزة المستعملة الموجودة ←</a>`;
@@ -248,7 +242,7 @@
 
     // الدوام
     if (!has(t, ["ساعه ذكي", "ساعات", "ووتش", "ساعه ابل", "سوار"]) && has(t, ["دوام", "متواجد", "مسدود", "مفتوح", "تفتح", "تسدون", "تسد", "تغلق", "ساعه", "الساعة", "وكت", "وقت", "باچر", "باكر", "الجمعه"]))
-      return `🕘 دوامنا <b>يومياً</b> من الساعة 9 الصبح لحد 12 بالليل.\n${openNow() ? "هسه إحنا <b>متواجدين</b> ✅" : "هسه إحنا <b>غير متواجدين</b>، ونكون متواجدين من الساعة 9 الصبح 🌙"}`;
+      return `🕘 دوامنا <b>يومياً</b> من الساعة 9 الصبح لحد 12 بالليل.\n${A.isOpen() ? "هسه إحنا <b>متواجدين</b> ✅" : A.closedText() !== "المحل مسدود هسه" ? `<b>${esc(A.closedText())}</b>` : "هسه إحنا <b>غير متواجدين</b>، ونكون متواجدين من الساعة 9 الصبح 🌙"}`;
 
     // العنوان
     if (has(t, ["وين", "عنوان", "موقع", "مكان", "محلكم", "المحل", "لوكيشن", "خريطه", "الخرائط", "اوصل"]))

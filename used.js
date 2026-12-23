@@ -10,8 +10,7 @@ const USED_DEVICES = [
 ];
 
 (function () {
-  const PHONE = "9647722390495";
-  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const A = window.ALMAS, esc = A.esc;
   const COND = { "ممتاز": "ex", "جيد جداً": "vg", "جيد جدا": "vg", "جيد": "ok" };
   let list = USED_DEVICES.filter(d => !d.sold);
 
@@ -45,6 +44,8 @@ const USED_DEVICES = [
   .dc-price b{font-size:1.5rem;font-weight:800;color:var(--blue);direction:ltr;display:inline-block}
   .dc-wa{display:inline-flex;align-items:center;gap:8px;background:#1fa855;color:#fff;font-weight:800;padding:11px 16px;border-radius:14px;box-shadow:0 8px 20px -8px rgba(31,168,85,.6);white-space:nowrap}
   .dc-wa svg{width:20px;height:20px}
+  .dc-more{display:flex;gap:7px}.dc-more .cbtn{flex:1;margin:0}
+  .device-card:target{outline:3px solid var(--cyan);outline-offset:3px}
   .dc-img.has{cursor:zoom-in}
   .dc-cnt{position:absolute;bottom:10px;left:10px;background:rgba(7,31,61,.7);color:#fff;font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:999px}
   .uv{position:fixed;inset:0;z-index:96;background:rgba(5,15,30,.92);display:none;flex-direction:column;justify-content:center}
@@ -80,11 +81,11 @@ const USED_DEVICES = [
     if (d.status) { d.reserved = d.status === "reserved"; }
     const img = d.cover || (d.img ? "/" + d.img : null);
     const msg = `مرحبا شركة الماس 👋\nأريد أحجز الجهاز المستعمل:\n${d.model}${d.storage ? " — " + d.storage : ""}\nالحالة: ${d.condition || "-"}${d.battery ? " — البطارية: " + d.battery + "%" : ""}\nالسعر: ${fmtPrice(d)}`;
-    const link = `https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}`;
+    const link = A.wa(msg);
     const b = Math.max(0, Math.min(100, Number(d.battery) || 0)), bc = b >= 85 ? "" : b >= 75 ? "mid" : "low";
-    return `<article class="device-card">
+    return `<article class="device-card"${d.id ? ` id="u-${esc(d.id)}"` : ""}>
       <div class="dc-img ${d.id && d.picCount ? "has" : ""}" data-u="${i}">${img ? `<img src="${esc(img)}" alt="${esc(d.model)}" loading="lazy" decoding="async">` : `<div class="dc-ph">${I.phone}</div>`}${d.picCount > 1 ? `<span class="dc-cnt">${d.picCount} صور</span>` : ""}
-        <span class="dc-tag">مستعمل</span>${d.reserved ? `<div class="dc-res"><span>محجوز</span></div>` : ""}</div>
+        <span class="dc-tag">مستعمل</span>${d.reserved ? `<div class="dc-res"><span>محجوز</span></div>` : ""}${d.id ? A.heart("u:" + d.id) : ""}</div>
       <div class="dc-body">
         <h3>${esc(d.model)}</h3>
         <ul class="dc-specs">
@@ -95,6 +96,7 @@ const USED_DEVICES = [
         </ul>
         <div class="dc-foot"><div class="dc-price"><small>السعر</small><b>${esc(fmtPrice(d))}</b></div>
           <a class="dc-wa ${d.reserved ? "off" : ""}" href="${d.reserved ? "#" : link}" target="_blank" rel="noopener">${I.wa}${d.reserved ? "محجوز" : "احجزه على واتساب"}</a></div>
+        ${d.id ? `<div class="dc-more">${A.cmpBtn("u:" + d.id)}<button type="button" class="cbtn" data-acc="${esc(d.model)}">إكسسواراته</button></div>` : ""}
       </div></article>`;
   };
 
@@ -107,9 +109,6 @@ const USED_DEVICES = [
   draw();
 
   // عرض صور الجهاز كاملة
-  const P = "almas-store-60fb6", K = "AIzaSyCDIVfLST2dBZhFbFih2i2G_95eYQhgadE";
-  const BASE = `https://firestore.googleapis.com/v1/projects/${P}/databases/(default)/documents/usedDevices`;
-  const val = v => v == null ? null : ("stringValue" in v ? v.stringValue : "integerValue" in v ? Number(v.integerValue) : "doubleValue" in v ? v.doubleValue : "booleanValue" in v ? v.booleanValue : "timestampValue" in v ? Date.parse(v.timestampValue) : "arrayValue" in v ? (v.arrayValue.values || []).map(val) : null);
   const uv = document.createElement("div"); uv.className = "uv";
   uv.innerHTML = `<button class="uv-x" aria-label="إغلاق">×</button><div class="uv-t"></div><div class="uv-n"></div>`;
   document.body.appendChild(uv);
@@ -119,17 +118,13 @@ const USED_DEVICES = [
     const d = list[Number(box.dataset.u)]; if (!d || !d.id) return;
     uv.querySelector(".uv-t").innerHTML = `<img src="${esc(d.cover)}" alt="">`; uv.querySelector(".uv-n").textContent = d.model;
     uv.classList.add("on"); document.body.style.overflow = "hidden";
-    try { const j = await (await fetch(`${BASE}/${encodeURIComponent(d.id)}?mask.fieldPaths=pics&key=${K}`)).json();
-      const pics = val((j.fields || {}).pics) || [];
+    try { const pics = ((await A.doc("usedDevices/" + d.id, ["pics"])) || {}).pics || [];
       if (pics.length) { uv.querySelector(".uv-t").innerHTML = pics.map(p => `<img src="${esc(p)}" alt="">`).join(""); uv.querySelector(".uv-n").textContent = `${d.model} — اسحب حتى تشوف ${pics.length} صور`; } } catch {}
   });
 
-  const MASK = ["model", "storage", "condition", "battery", "price", "currency", "warranty", "status", "cover", "picCount", "created"].map(f => "mask.fieldPaths=" + f).join("&");
-  fetch(`${BASE}?pageSize=200&${MASK}&key=${K}`).then(r => r.ok ? r.json() : Promise.reject()).then(j => {
-    const rows = (j.documents || []).map(x => { const f = x.fields || {}, o = { id: x.name.split("/").pop() }; for (const k in f) o[k] = val(f[k]); return o; })
-      .filter(d => d.model && d.status !== "sold").sort((a, b) => (b.created || 0) - (a.created || 0));
-    if (rows.length) { list = rows; draw(); }
-  }).catch(() => {});
+  // زر «إكسسواراته»: يختار الجهاز بخانة «شنو جهازك؟» ويودي الزبون للمنتجات
+  grid.addEventListener("click", e => { const b = e.target.closest("[data-acc]"); if (!b) return; const m = A.modelMap([]), k = A.modelKey(b.dataset.acc), br = Object.keys(m).find(x => m[x].some(y => A.modelKey(y) === k)) || ""; A.setDevice({ brand: br, model: b.dataset.acc }); const s = document.getElementById("products"); if (s) s.scrollIntoView(); });
+  A.usedList().then(rows => { if (rows.length) { list = rows; draw(); const h = location.hash; if (h.startsWith("#u-")) { const c = document.getElementById(h.slice(1)); if (c) c.scrollIntoView({ block: "center" }); } } }).catch(() => {});
   const after = document.getElementById("products") || document.getElementById("services");
   after.parentNode.insertBefore(sec, after.nextSibling);
 

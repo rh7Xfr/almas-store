@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var t;try{t=localStorage.getItem("almas-theme")}catch(e){}document.documentElement.setAttribute("data-theme",t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))})()</script>
+<title>سياسة الخصوصية — شركة الماس</title>
+<meta name="description" content="شنو المعلومات اللي ناخذها منك بشركة الماس، ليش، وين تنحفظ، وشلون تطلب حذفها.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/page.css">
+<script src="/config.js"></script>
+<script src="/common.js"></script>
+<style>
+.pp{max-width:66ch}.pp h2{font-size:1.12rem;margin:26px 0 6px;color:var(--navy)}.pp p,.pp li{line-height:1.95}.pp ul{padding-inline-start:20px}.pp li+li{margin-top:4px}
+.pp .gap{padding:10px 14px;border:1.5px dashed var(--line);border-radius:12px;color:var(--muted);margin-top:8px}
+.pp .w{display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin-top:14px;padding:0 26px;border-radius:14px;background:#1a8f48;color:#fff;font-weight:800}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a href="/" class="brand"><img src="/logo-256.webp" alt="شعار شركة الماس">شركة الماس</a>
+</div></header>
+
+<main class="wrap"><div class="pp">
+  <h1>سياسة الخصوصية</h1>
+  <p class="muted">شنو ناخذ منك، ليش، وين ينحفظ، وشلون تطلب حذفه.</p>
+  <h2>شنو المعلومات اللي ناخذها</h2>
+  <ul>
+    <li><b>بالطلبات:</b> اسمك، رقم هاتفك، محافظتك وعنوانك، والملاحظات اللي تكتبها.</li>
+    <li><b>بالتصليح:</b> اسمك ورقمك، نوع الجهاز والعطل، وصور الجهاز وحالته وقت الاستلام إذا صوّرناه.</li>
+    <li><b>بالحساب:</b> إذا سجلت دخول بـGoogle، يوصلنا اسمك وإيميلك. كلمة السر ما توصلنا.</li>
+    <li><b>بالرأي:</b> اسمك الأول ورأيك وعدد النجوم، وهذني يطلعن للكل بعد الموافقة.</li>
+  </ul>
+  <h2>ليش نحتاجها</h2>
+  <p>حتى نجهز طلبك ونوصله، ونتصل بيك من يخلص تصليح جهازك، ونطلع فاتورتك وضمانك، ونحسب نقاطك. رقمك وعنوانك ينطيان لشركة التوصيل حتى يوصل الطلب.</p>
+  <h2>وين تنحفظ ومنو يشوفها</h2>
+  <p>تنحفظ بقاعدة بيانات Firebase من Google. يشوفها صاحب المحل والمشرفين اللي هو مضيفهم. صفحة متابعة التصليح تعرض الجهاز وحالته وسعره بس، بدون اسمك ورقمك. وصور الجهاز ما تنفتح إلا برقم الوصل ويا آخر 4 أرقام من هاتفك.</p>
+  <h2>اللي ينحفظ بجهازك إنت</h2>
+  <p>السلة، المفضلة، المنتجات اللي شفتها، وجهازك اللي اخترته، كلها محفوظة بمتصفحك بس وما توصلنا. إذا مسحت بيانات المتصفح تنمسح.</p>
+  <h2>إحصائيات الموقع</h2>
+  <p>نعد شكد مرة انطلب المنتج، والكلمات اللي انبحثت وما طلعلها نتيجة، وسرعة الصفحات. هاي أرقام بس، بدون اسم أو رقم هاتف أو كوكيز.</p>
+  <h2>شكد نحتفظ بيها</h2>
+  <p id="keep"></p>
+  <h2>شلون تطلب حذف معلوماتك</h2>
+  <p>راسلنا على واتساب من نفس الرقم اللي طلبت بيه، واكتب اسمك وتريد شنو ينحذف.</p>
+  <p id="rep"></p>
+  <a class="w" id="w" target="_blank" rel="noopener" href="/#contact">اطلب حذف معلوماتي</a>
+</div></main>
+<script>
+(function () {
+  const C = window.ALMAS_CFG, put = (id, v, gap) => { const e = document.getElementById(id); e.textContent = v || gap; e.className = v ? "" : "gap"; };
+  // المدتين يكتبهن المالك بـ config.js (privacyKeep و privacyReply)، وما نخمنها
+  put("keep", C.privacyKeep, "المدة تنكتب هنا من المحل قريباً. إذا تريد تعرفها هسه، اسألنا على واتساب."); if (C.privacyReply) put("rep", C.privacyReply); else document.getElementById("rep").remove();
+  document.getElementById("w").href = window.ALMAS.wa("مرحبا شركة الماس، أريد أطلب حذف معلوماتي.\nالاسم: \nالرقم: ");
+})();
+</script>
+<script type="module" src="/store.js"></script>
+<script src="/hours.js"></script>
+<script src="/colors.js"></script>
+</body>
+</html>

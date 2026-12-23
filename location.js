@@ -5,7 +5,7 @@
    ===================================================== */
 (function () {
   const box = document.querySelector("#contact .cgrid"); if (!box) return;
-  const URL_L = "https://firestore.googleapis.com/v1/projects/almas-store-60fb6/databases/(default)/documents/settings/location?key=AIzaSyCDIVfLST2dBZhFbFih2i2G_95eYQhgadE";
+  const A = window.ALMAS, URL_L = `${A.API}settings/location?${A.KEY}`;
   const NAME = "شركة الماس";
   const num = f => f ? Number(f.doubleValue ?? f.integerValue) : NaN;
 

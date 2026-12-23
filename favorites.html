@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var t;try{t=localStorage.getItem("almas-theme")}catch(e){}document.documentElement.setAttribute("data-theme",t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))})()</script>
+<title>المفضلة — شركة الماس</title>
+<meta name="description" content="المنتجات اللي عجبتك من شركة الماس، تبقى محفوظة بجهازك وتدزها بالواتساب بضغطة.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/page.css">
+<script src="/config.js"></script>
+<script src="/common.js"></script>
+<style>
+.fv{list-style:none;margin-top:16px}
+.fv li{display:flex;align-items:center;gap:13px;padding:11px 0;border-bottom:1px solid var(--line)}
+.fv .pic{flex:none;width:72px;height:72px;border-radius:13px;overflow:hidden;display:grid;place-items:center;background:var(--ice);border:1px solid var(--line);color:var(--blue)}
+.fv .pic img{width:100%;height:100%;object-fit:cover}.fv .pic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6}
+.fv .t{flex:1;min-width:0}.fv .t a{font-weight:700;overflow-wrap:anywhere}.fv .t b{display:block;color:var(--blue)}html[data-theme="dark"] .fv .t b{color:#6cc4ff}
+.fv .hbtn{position:relative;top:0;left:0;flex:none;box-shadow:none;border:1.5px solid var(--line)}
+.go{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:20px;border-radius:14px;background:#1a8f48;color:#fff;font-weight:800;font-size:1.05rem}
+.none{text-align:center;padding:46px 0}.none p{color:var(--muted);margin:6px 0 18px}.none a{color:var(--blue);font-weight:800}html[data-theme="dark"] .none a{color:#8fe3f5}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a href="/" class="brand"><img src="/logo-256.webp" alt="شعار شركة الماس">شركة الماس</a>
+</div></header>
+<main class="wrap">
+  <h1>المفضلة</h1>
+  <p class="muted">محفوظة بهذا الجهاز بس، وما تحتاج حساب.</p>
+  <div id="l"><div class="none"><p>جاري التحميل...</p></div></div>
+</main>
+<script src="/shop.js"></script>
+<script>
+(function () {
+  const A = window.ALMAS, esc = A.esc, box = document.getElementById("l"); let all = null;
+  const find = id => all.find(x => x.id === id);
+  function draw() {
+    if (!all) return; const l = A.favs().map(find).filter(Boolean);
+    if (!l.length) { box.innerHTML = `<div class="none"><h2>بعدك ما ضايف شي</h2><p>اضغط علامة القلب على أي منتج حتى تلگاه هنا.</p><a href="/#products">شوف المنتجات ←</a></div>`; return; }
+    const msg = `مرحبا شركة الماس 👋\nهاي قائمة المنتجات اللي أريدها:\n${l.map((p, i) => `${i + 1}. ${p.name}${p.price ? `: ${A.fmt(p.price)}` : ""}`).join("\n")}\nممكن تأكدولي التوفر؟`;
+    box.innerHTML = `<ul class="fv">${l.map(p => `<li><a class="pic" href="${p.url}">${A.cover(p) ? `<img src="${esc(A.src(A.cover(p)))}" alt="">` : A.icons.phone}</a><div class="t"><a href="${p.url}">${esc(p.name)}</a><b>${A.isOut(p) ? "نافذ حالياً" : p.price ? A.fmt(p.price) : "اسأل عن السعر"}</b></div>${A.heart(p.id)}</li>`).join("")}</ul><a class="go" href="${esc(A.wa(msg))}" target="_blank" rel="noopener">دز القائمة بالواتساب</a>`; A.paintFav();
+  }
+  Promise.all([A.products(), A.usedList().catch(() => [])]).then(([p, u]) => {
+    const used = u.map(d => ({ id: "u:" + d.id, name: `${d.model}${d.storage ? " " + d.storage : ""} (مستعمل)`, price: d.currency === "IQD" ? d.price : null, cover: d.cover, url: "/#u-" + d.id }));
+    all = [...p.map(x => ({ ...x, url: "/?p=" + encodeURIComponent(x.id) })), ...used]; A.prune(all); draw();
+  }).catch(() => { box.innerHTML = `<div class="none"><h2>ما تحملت المنتجات</h2><p>تأكد من الإنترنت وحدّث الصفحة.</p></div>`; });
+  window.addEventListener("almas:fav", draw);
+})();
+</script>
+<script type="module" src="/store.js"></script>
+<script src="/hours.js"></script>
+<script src="/colors.js"></script>
+</body>
+</html>

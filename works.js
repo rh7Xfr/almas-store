@@ -4,10 +4,9 @@
    works/{id}: صور صغيرة للقائمة.   worksFull/{id}: الصور الكبيرة، تتحمل من يفتح الزبون الشغل بس.
    ===================================================== */
 (function () {
-  const PHONE = "9647722390495", ROOT = "projects/almas-store-60fb6/databases/(default)/documents";
-  const API = "https://firestore.googleapis.com/v1/" + ROOT, KEY = "key=AIzaSyCDIVfLST2dBZhFbFih2i2G_95eYQhgadE";
+  const A = window.ALMAS, { esc } = A;
+  const ROOT = A.ROOT, API = A.API.slice(0, -1), KEY = A.KEY;
   const after = document.getElementById("repair"); if (!after) return;
-  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const str = f => (f && f.stringValue) || "", pic = f => /^data:image\/(webp|jpeg|png);base64,[\w+/=]+$/.test(str(f)) ? str(f) : "";
   const FIRST = 6;
   let sec, grid, more, kind = "", list = [], busy = 0;
@@ -114,7 +113,7 @@
   function view(o) {
     const d = document.createElement("dialog"); d.className = "wk-d"; d.setAttribute("aria-labelledby", "wk-dt");
     d.innerHTML = `<div class="wk-dh"><h3 id="wk-dt">${esc(o.title)}</h3><button type="button" class="wk-x" aria-label="إغلاق">×</button></div>${cmp(o)}
-      <div class="wk-dt"><small>${esc(o.kind)}</small>${o.note ? `<p>${esc(o.note)}</p>` : ""}<a class="wk-w" target="_blank" rel="noopener" href="https://wa.me/${PHONE}?text=${encodeURIComponent(`مرحبا شركة الماس 👋\nشفت شغلكم «${o.title}» بالموقع وأريد مثله.`)}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg>أريد مثل هذا الشغل</a></div>`;
+      <div class="wk-dt"><small>${esc(o.kind)}</small>${o.note ? `<p>${esc(o.note)}</p>` : ""}<a class="wk-w" target="_blank" rel="noopener" href="${esc(A.wa(`مرحبا شركة الماس 👋\nشفت شغلكم «${o.title}» بالموقع وأريد مثله.`))}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg>أريد مثل هذا الشغل</a></div>`;
     document.body.appendChild(d); const c = d.querySelector(".wk-c"), ai = c.querySelector(".a"), bi = c.querySelector(".b");
     const fit = () => { if (!ai.naturalWidth) return; const r = ai.naturalWidth / ai.naturalHeight; c.style.aspectRatio = r; c.style.width = `min(100%, calc((100dvh - 250px) * ${r.toFixed(3)}))`; };
     ai.complete ? fit() : ai.onload = fit; wire(c);

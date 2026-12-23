@@ -11,18 +11,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/page.css">
+<script src="/config.js"></script>
+<script src="/common.js"></script>
 <style>
-:root{--navy:#0a2f5c;--blue:#1565c0;--cyan:#1fb5d4;--ice:#e8f4fb;--bg:#f5f9fd;--card:#fff;--text:#13243a;--muted:#5b6b80;--line:#d9e6f2;--ok:#1fa855}
-html[data-theme="dark"]{--bg:#0a1320;--card:#111c2c;--text:#e4ecf6;--muted:#9db0c6;--line:#22354d;--ice:#14304d}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
-a{color:inherit;text-decoration:none}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-html[data-theme="dark"] header{background:rgba(10,19,32,.92)}
-.nav{display:flex;align-items:center;justify-content:space-between;height:64px;gap:10px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--navy)}
-.brand img{width:42px;height:42px}
 html[data-theme="dark"] .brand,html[data-theme="dark"] h1,html[data-theme="dark"] .dev b,html[data-theme="dark"] .st b{color:#e4ecf6}
 .hero{background:linear-gradient(160deg,var(--navy),#0e4a8a 60%,#1784b8);color:#fff;padding:34px 0 70px;text-align:center}
 .hero .ic{width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.14);display:grid;place-items:center;margin:0 auto 12px}
@@ -67,6 +60,9 @@ html[data-theme="dark"] .ready{background:#0f2a1b;border-color:#1f6b3d;color:#9f
 .foot{text-align:center;color:var(--muted);font-size:.85rem;margin:22px 0 40px}
 .foot a{color:var(--blue);font-weight:700}
 @media(max-width:420px){.grid{grid-template-columns:1fr}}
+.ipx{display:block;margin-top:18px;padding:16px;border:1.5px solid var(--line);border-radius:16px}.ipx>p{color:var(--muted);font-size:.93rem;margin:2px 0 10px}
+.ipx>div:not(#ipo){display:flex;gap:8px}.ipx input{flex:1;min-width:0;height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:inherit;font:inherit;font-size:1.2rem;font-weight:700;text-align:center;letter-spacing:.3em;direction:ltr}
+.ipn{margin-top:14px;overflow-wrap:anywhere}.ipg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-top:12px}.ipg img{width:100%;border-radius:12px;border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -90,15 +86,13 @@ html[data-theme="dark"] .ready{background:#0f2a1b;border-color:#1f6b3d;color:#9f
 </main>
 
 <script>
-const P = "almas-store-60fb6", K = "AIzaSyCDIVfLST2dBZhFbFih2i2G_95eYQhgadE";
+const A = window.ALMAS, { esc, val } = A;
 const STEPS = [["received","استلمناه"],["checking","قيد الفحص"],["repairing","قيد التصليح"],["ready","جاهز للاستلام"],["delivered","تم التسليم"]];
 const COLORS = { received:["#e0e7ff","#4338ca"], checking:["#fff3cd","#8a6100"], repairing:["#dbeafe","#1d4ed8"], ready:["#dcfce7","#15803d"], delivered:["#e5e7eb","#374151"] };
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
 const norm = s => String(s || "").trim().toUpperCase().replace(/\s+/g, "").replace(/[^A-Z0-9\u0660-\u0669-]/g, "").replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660);
-const val = v => v == null ? null : ("stringValue" in v ? v.stringValue : "integerValue" in v ? Number(v.integerValue) : "doubleValue" in v ? v.doubleValue : "booleanValue" in v ? v.booleanValue : "timestampValue" in v ? Date.parse(v.timestampValue) : "nullValue" in v ? null : "arrayValue" in v ? (v.arrayValue.values || []).map(val) : "mapValue" in v ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, val(x)])) : null);
 const when = t => t ? new Date(t).toLocaleString("ar-IQ", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }) : "";
-$("wa").href = "https://wa.me/9647722390495?text=" + encodeURIComponent("مرحبا شركة الماس، أريد أسأل عن تصليح جهازي");
+$("wa").href = A.wa("مرحبا شركة الماس، أريد أسأل عن تصليح جهازي");
 $("wa").target = "_blank";
 
 async function look(raw) {
@@ -108,7 +102,7 @@ async function look(raw) {
   $("res").innerHTML = `<p class="msg">جاري البحث...</p>`;
   try { history.replaceState(null, "", "?no=" + encodeURIComponent(no)); } catch {}
   try {
-    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${P}/databases/(default)/documents/repairs/${encodeURIComponent(no)}?key=${K}`);
+    const r = await fetch(`${A.API}repairs/${encodeURIComponent(no)}?${A.KEY}`);
     if (r.status === 404) { $("res").innerHTML = `<p class="msg err">ما لگينا وصل بهذا الرقم.<br><span style="font-weight:400;color:var(--muted)">تأكد من الرقم، أو راسلنا على واتساب.</span></p>`; return; }
     if (!r.ok) throw 0;
     const f = (await r.json()).fields || {}, d = {}; for (const k in f) d[k] = val(f[k]);
@@ -134,7 +128,19 @@ function show(no, d) {
     <div class="tl">${STEPS.map(([k, t], i) => `<div class="st ${i < idx || (i === idx && k === "delivered") ? "done" : i === idx ? "now" : ""}">
       <div class="dot">${i < idx || (i === idx && k === "delivered") ? "✓" : i + 1}</div><div><b>${t}</b><small>${hist[k] ? when(hist[k]) : i === idx ? "الحالة الحالية" : ""}</small></div></div>`).join("")}</div>
     ${d.status === "delivered" ? `<p class="hint" style="margin-top:12px"><a href="/warranty.html?no=${encodeURIComponent(no)}" style="color:var(--blue);font-weight:800;font-size:.95rem">افحص ضمان هذا التصليح ←</a></p>` : ""}
+    ${d.intake ? `<form class="ipx" id="ipx"><b>صور جهازك عند الاستلام</b><p>حتى تشوفها، اكتب آخر 4 أرقام من هاتفك اللي انطيته للمحل.</p><div><input id="ip4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" aria-label="آخر 4 أرقام من هاتفك"><button class="go">شوف</button></div><div id="ipo" role="status"></div></form>` : ""}
     ${d.updated ? `<p class="hint" style="margin-top:10px">آخر تحديث: ${when(d.updated)}</p>` : ""}`;
+  if (d.intake) $("ipx").onsubmit = e => { e.preventDefault(); photos(no, A.latin($("ip4").value).replace(/\D/g, "")); };
+}
+// الصور محفوظة باسم «رقم الوصل-آخر 4 أرقام»، فبدون الرقمين سوا ما تنفتح
+let tries = 0;
+async function photos(no, l4) {
+  const o = $("ipo"), bad = t => { o.innerHTML = `<p class="msg err">${t}</p>`; }; if (l4.length !== 4) return bad("اكتب 4 أرقام"); if (tries >= 6) return bad("جربت هواي. راسلنا على واتساب ونساعدك.");
+  o.innerHTML = `<p class="msg">جاري التحميل...</p>`;
+  try {
+    const m = await A.doc(`intake/${no}-${l4}`); if (!m) { tries++; return bad("الأرقام مو مضبوطة. تأكد من آخر 4 أرقام."); }
+    const l = await Promise.all(Array.from({ length: Math.min(6, m.n || 0) }, (_, i) => A.doc(`intake/${no}-${l4}/pics/${i}`))); o.innerHTML = `${m.note ? `<p class="ipn"><b>ملاحظة الاستلام:</b> ${esc(m.note)}</p>` : ""}<div class="ipg">${l.filter(Boolean).map((p, i) => `<img src="${esc(p.img)}" alt="صورة ${i + 1} عند الاستلام">`).join("")}</div>`;
+  } catch { bad("صار خطأ بالاتصال، جرب مرة ثانية."); }
 }
 
 $("f").onsubmit = e => { e.preventDefault(); look($("no").value); };
@@ -142,6 +148,7 @@ const q = new URLSearchParams(location.search).get("no");
 if (q) look(q); else $("no").focus();
 </script>
 <script type="module" src="/store.js"></script>
+<script src="/hours.js"></script>
 <script src="/colors.js"></script>
 </body>
 </html>

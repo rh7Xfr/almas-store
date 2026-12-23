@@ -15,6 +15,7 @@ let PRODUCTS = [
 const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", audio: "سماعات وإيربودز", screen: "لواسق شاشة", phones: "هواتف", other: "إكسسوارات" };
 
 (function () {
+  const A = window.ALMAS, { esc, fmt, norm, num, src, cover } = A;
   const css = `
   #products{background:var(--bg)}
   .ptools{max-width:880px;margin:0 auto 18px;display:flex;flex-direction:column;gap:12px}
@@ -25,10 +26,6 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   .psbox input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(21,96,189,.12)}
   .psbox .pclr{position:absolute;top:50%;left:8px;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:0;background:var(--line);color:var(--navy);font-size:1rem;cursor:pointer;display:none}
   .psbox.has .pclr{display:block}
-  .pftog{position:relative;display:none;align-items:center;gap:6px;border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:14px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
-  .pftog svg{width:18px;height:18px}
-  .pftog .n{position:absolute;top:-6px;left:-6px;min-width:20px;height:20px;border-radius:999px;background:var(--blue);color:#fff;font-size:.72rem;display:grid;place-items:center;padding:0 5px}
-  .pftog .n[hidden]{display:none}
   .pfx{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:8px;align-items:end}
   .pfx label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:700;color:var(--muted)}
   .pfx select,.pfx input{width:100%;height:46px;border:1.5px solid var(--line);background:#fff;color:inherit;border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;outline:0}
@@ -94,8 +91,7 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   .pv-b h3{font-size:1.2rem;color:var(--navy);line-height:1.5}
   .pv-b p{color:var(--muted);margin:6px 0 10px;white-space:pre-line}
   .pv-b .pprice{font-size:1.25rem;margin:4px 0 12px}
-  .pv-load{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:.85rem}
-  html[data-theme="dark"] .pfilter button,html[data-theme="dark"] .psbox input,html[data-theme="dark"] .pfx select,html[data-theme="dark"] .pfx input,html[data-theme="dark"] .pftog{background:#0d1726;color:#e4ecf6;border-color:#22354d}
+  html[data-theme="dark"] .pfilter button,html[data-theme="dark"] .psbox input,html[data-theme="dark"] .pfx select,html[data-theme="dark"] .pfx input{background:#0d1726;color:#e4ecf6;border-color:#22354d}
   html[data-theme="dark"] .psbox .pclr{background:#22354d;color:#e4ecf6}
   html[data-theme="dark"] .preset{color:#6cc4ff}
   @media (max-width:680px){
@@ -134,12 +130,8 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
     other: '<path d="M12 2l3 6 6 1-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6-1z"/>'
   };
   const icon = c => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[c] || ICONS.other}</svg>`;
-  const fmt = n => n.toLocaleString("en-US") + " د.ع";
-  const src = s => s ? (s.startsWith("data:") || s.startsWith("http") ? s : "/" + s) : "";
-  const cover = p => p.thumb || p.img || "";
   const ph = p => `<div class="pph"><i>${icon(p.cat)}</i><b>${CATS[p.cat] || "إكسسوارات"}</b></div>`;
   const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>';
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   const sec = document.createElement("section");
   sec.id = "products";
@@ -147,8 +139,8 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
     <div class="head"><h2>منتجاتنا</h2><p>اختار المنتج واطلبه مباشرة على واتساب، والتوصيل لكل المحافظات</p><div class="line"></div></div>
     <div class="ptools">
       <div class="psearch"><div class="psbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input type="search" placeholder="دوّر بالاسم… مثلاً شاحن، charger، USAMS" aria-label="ابحث عن منتج" enterkeyhint="search"><button class="pclr" type="button" aria-label="مسح البحث">×</button></div>
-        <button class="pftog" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>فلترة<span class="n" hidden></span></button></div>
+        <input type="search" placeholder="دوّر بالاسم… مثلاً شاحن، charger، USAMS" aria-label="ابحث عن منتج" enterkeyhint="search"><button class="pclr" type="button" aria-label="مسح البحث">×</button></div></div>
+      <div class="dv"></div>
       <div class="pfx">
         <label class="pb">الماركة<select class="fbrand"><option value="">كل الماركات</option></select></label>
         <label>السعر من<input class="fmin" inputmode="numeric" placeholder="0"></label>
@@ -156,7 +148,7 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
         <button class="preset" type="button">مسح الفلاتر</button>
       </div>
     </div>
-    <div class="pfilter"></div><div class="pinfo"></div><div class="pgrid"></div></div>`;
+    <div class="pfilter"></div><div class="pinfo"></div><div class="pgrid"></div><div class="precent" style="margin-top:34px"></div></div>`;
   const after = document.getElementById("services");
   after.parentNode.insertBefore(sec, after.nextSibling);
 
@@ -164,15 +156,12 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   if (nav) { const a = document.createElement("a"); a.href = "#products"; a.textContent = "المنتجات"; nav.insertBefore(a, nav.children[1]); }
 
   const fbox = sec.querySelector(".pfilter"), grid = sec.querySelector(".pgrid"), info = sec.querySelector(".pinfo");
-  const qIn = sec.querySelector(".psbox input"), qBox = sec.querySelector(".psbox"), fx = sec.querySelector(".pfx"), tog = sec.querySelector(".pftog");
+  const qIn = sec.querySelector(".psbox input"), qBox = sec.querySelector(".psbox");
   const bSel = sec.querySelector(".fbrand"), minIn = sec.querySelector(".fmin"), maxIn = sec.querySelector(".fmax");
+  const dvBox = sec.querySelector(".dv"), rcBox = sec.querySelector(".precent");
   let cur = "all";
 
   /* ---- بحث عربي/إنكليزي ---- */
-  const norm = s => String(s || "").toLowerCase()
-    .replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/گ/g, "ك").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
-    .replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x6F0)
-    .replace(/[-_.,،/\\()+]+/g, " ").replace(/\s+/g, " ").trim();
   // كل مجموعة كلمات بنفس المعنى (عربي + إنكليزي + كتابات شائعة)
   const SYN = [
     ["شاحن", "شواحن", "charger", "charging", "adapter", "راس شاحن", "ادابتر"], ["كيبل", "كابل", "واير", "واير", "cable", "wire"],
@@ -201,7 +190,6 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   };
   const hay = p => { if (!p._h) p._h = " " + norm([p.name, p.desc, p.tag, brandOf(p), CATS[p.cat], p.cat].join(" ")) + " "; return p._h; };
   const hit = (h, tok) => (SYNMAP[tok] || [tok]).some(w => h.includes(w));
-  const num = v => { const n = parseInt(norm(v).replace(/[^\d]/g, ""), 10); return isNaN(n) ? null : n; };
   const cleanNum = el => { const n = num(el.value); el.value = n == null ? "" : n.toLocaleString("en-US"); };
 
   function fillBrands() {
@@ -211,31 +199,36 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
     bSel.closest("label").style.display = set.length ? "" : "none";
   }
 
+  let missT, loaded = false;
+  const outMsg = p => `مرحبا شركة الماس 👋\nشوكت يتوفر: ${p.name}؟`;
+  const CART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L21 7H6"/></svg>';
+  // أزرار الطلب: نفسها بالكارت وبنافذة المنتج. المنتج النافذ ما ينضاف للسلة
+  const acts = (p, key, ico) => `<div class="pacts">${A.isOut(p) ? `<button class="padd" disabled style="background:var(--muted);cursor:default">نافذ حالياً</button>` : `<button class="padd" data-${key}="${esc(p.id)}">${ico}أضف للسلة</button>`}
+          <a class="pwa" data-wa="${esc(p.id)}" href="${A.wa(A.isOut(p) ? outMsg(p) : A.orderMsg(p))}" target="_blank" rel="noopener" aria-label="${A.isOut(p) ? "اسأل شوكت يتوفر" : "اطلب عبر واتساب"}"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg></a></div>${p.cat === "phones" ? A.cmpBtn(p.id) : ""}`;
   function render() {
     const used = ["all", ...Object.keys(CATS).filter(k => k !== "all" && PRODUCTS.some(p => p.cat === k))];
     fbox.innerHTML = used.length > 2 ? used.map(k => `<button data-c="${k}" class="${k === cur ? "on" : ""}">${CATS[k]}</button>`).join("") : "";
     const q = norm(qIn.value), toks = q ? q.split(" ") : [], br = bSel.value, mn = num(minIn.value), mx = num(maxIn.value);
     qBox.classList.toggle("has", !!qIn.value);
-    const nAct = (br ? 1 : 0) + (mn != null ? 1 : 0) + (mx != null ? 1 : 0), badge = tog.querySelector(".n");
-    badge.hidden = !nAct; badge.textContent = nAct;
+    const nAct = (br ? 1 : 0) + (mn != null ? 1 : 0) + (mx != null ? 1 : 0);
+    const dev = A.device(); dvBox.style.display = PRODUCTS.some(p => (p.models || []).length) || dev ? "" : "none";
     const list = PRODUCTS.filter(p => (cur === "all" || p.cat === cur)
+      && (!dev || (p.cat !== "phones" && A.fits(p, dev.model)))
       && (!br || brandOf(p) === br)
       && (mn == null || (p.price != null && p.price >= mn)) && (mx == null || (p.price != null && p.price <= mx))
       && toks.every(t => hit(hay(p), t) || hit(hay(p), q)));
-    const filtering = toks.length || nAct;
+    const filtering = toks.length || nAct || dev;
+    clearTimeout(missT); if (toks.length && !nAct && !dev && cur === "all" && !list.length && loaded) missT = setTimeout(() => A.missed(qIn.value), 1500);
     info.textContent = filtering ? (list.length ? `لگينا ${list.length} منتج` : "") : "";
     grid.innerHTML = list.length ? list.map(p => {
-      const msg = `مرحبا شركة الماس 👋\nأريد أطلب: ${p.name}${p.price ? "\nالسعر: " + fmt(p.price) : ""}\nعنوان التوصيل: `;
-      const link = typeof waLink === "function" ? waLink(msg) : "#";
       return `<div class="pcard" data-open="${esc(p.id)}">
-        <div class="pimg">${cover(p) ? `<img src="${esc(src(cover(p)))}" alt="${esc(p.name)}" loading="lazy" decoding="async">` : ph(p)}${p.tag ? `<span class="ptag">${esc(p.tag)}</span>` : ""}${p.imgCount > 1 ? `<span class="pcount">${CAM}${p.imgCount}</span>` : ""}</div>
+        <div class="pimg">${cover(p) ? `<img src="${esc(src(cover(p)))}" alt="${esc(p.name)}" loading="lazy" decoding="async">` : ph(p)}${p.tag ? `<span class="ptag">${esc(p.tag)}</span>` : ""}${p.imgCount > 1 && !A.isOut(p) ? `<span class="pcount">${CAM}${p.imgCount}</span>` : ""}${A.heart(p.id)}${A.isOut(p) ? `<span class="pout">نافذ حالياً</span>` : ""}</div>
         <div class="pbody"><h3>${esc(p.name)}</h3>${p.desc ? `<p>${esc(p.desc)}</p>` : ""}
           <div class="pprice ${p.price ? "" : "ask"}">${p.price ? fmt(p.price) : "اسأل عن السعر"}</div>
-          <div class="pacts"><button class="padd" data-add="${esc(p.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L21 7H6"/></svg>أضف للسلة</button>
-          <a class="pwa" href="${link}" target="_blank" rel="noopener" aria-label="اطلب عبر واتساب"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg></a></div></div></div>`;
+          ${acts(p, "add", CART)}</div></div>`;
     }).join("") : `<div class="pempty">${filtering ? `ما لگينا منتج يطابق بحثك 🤔<br>جرب كلمة ثانية أو <a href="#" class="preset2" style="color:var(--blue);font-weight:800">امسح الفلاتر</a>` : "قريباً"}</div>`;
   }
-  const resetAll = () => { qIn.value = ""; bSel.value = ""; minIn.value = ""; maxIn.value = ""; cur = "all"; render(); };
+  const resetAll = () => { if (A.device()) A.setDevice(null); qIn.value = ""; bSel.value = ""; minIn.value = ""; maxIn.value = ""; cur = "all"; render(); };
   fbox.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { cur = b.dataset.c; render(); } });
   let qt; qIn.addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(render, 120); });
   qIn.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); qIn.blur(); } });
@@ -244,10 +237,8 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   [minIn, maxIn].forEach(el => { el.addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(render, 250); }); el.addEventListener("blur", () => cleanNum(el)); });
   sec.querySelector(".preset").onclick = resetAll;
   grid.addEventListener("click", e => { if (e.target.closest(".preset2")) { e.preventDefault(); resetAll(); } }, true);
-  tog.onclick = () => { const on = fx.classList.toggle("on"); tog.setAttribute("aria-expanded", on); };
   grid.addEventListener("click", e => {
-    if (e.target.closest(".pwa")) return;
-    const b = e.target.closest("[data-add]");
+    const b = e.target.closest("[data-add]"); if (e.target.closest(".pacts") && !b) return;
     if (!b) { const c = e.target.closest("[data-open]"); if (c) openView(c.dataset.open); return; }
     const p = PRODUCTS.find(x => x.id === b.dataset.add); if (!p) return;
     window.dispatchEvent(new CustomEvent("almas:add", { detail: p }));
@@ -255,13 +246,13 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
     setTimeout(() => { b.classList.remove("ok"); b.lastChild.textContent = "أضف للسلة"; }, 1400);
   });
   window.ALMAS_PRODUCTS = () => PRODUCTS;
+  document.addEventListener("click", e => { const w = e.target.closest("[data-wa]"); if (w) A.count("wa", w.dataset.wa); });
+  window.addEventListener("almas:add", e => A.count("cart", e.detail && e.detail.id));
+  const drawRecent = () => { rcBox.innerHTML = A.strip("شفتها مؤخراً", A.recent().map(id => PRODUCTS.find(p => p.id === id)).filter(Boolean).slice(0, 8)); };
+  rcBox.addEventListener("click", e => { const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); openView(a.dataset.open); } });
+  window.addEventListener("almas:device", () => { A.devicePicker(dvBox, PRODUCTS); if (A.device() && cur === "phones") cur = "all"; render(); });
+  A.devicePicker(dvBox, PRODUCTS);
   fillBrands(); render();
-
-  // تحميل المنتجات من لوحة المالك (Firestore) — بدون الصور الكبيرة حتى تبقى الصفحة خفيفة
-  const P = "almas-store-60fb6", K = "AIzaSyCDIVfLST2dBZhFbFih2i2G_95eYQhgadE";
-  const BASE = `https://firestore.googleapis.com/v1/projects/${P}/databases/(default)/documents/products`;
-  const val = v => v == null ? null : ("stringValue" in v ? v.stringValue : "integerValue" in v ? Number(v.integerValue) : "doubleValue" in v ? v.doubleValue : "booleanValue" in v ? v.booleanValue : "timestampValue" in v ? Date.parse(v.timestampValue) : "arrayValue" in v ? (v.arrayValue.values || []).map(val) : null);
-  const MASK = ["name", "desc", "price", "cat", "tag", "brand", "hidden", "thumb", "img", "imgCount", "created"].map(f => "mask.fieldPaths=" + f).join("&");
 
   // نافذة المنتج: معرض صور كامل
   const ov = document.createElement("div"); ov.className = "pv-ov";
@@ -270,15 +261,17 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   const track = ov.querySelector(".pv-track"), dots = ov.querySelector(".pv-dots"), thumbs = ov.querySelector(".pv-thumbs"), vb = ov.querySelector(".pv-b"), hint = ov.querySelector(".pv-hint");
   const cache = {};
   let cur3 = null, dragged = false;
-  const closeView = () => { ov.classList.remove("on"); document.body.style.overflow = ""; cur3 = null; };
+  const link = id => { try { const u = new URL(location.href); id ? u.searchParams.set("p", id) : u.searchParams.delete("p"); history.replaceState(null, "", u); } catch {} };
+  const closeView = () => { ov.classList.remove("on"); document.body.style.overflow = ""; cur3 = null; link(""); track.innerHTML = ""; drawRecent(); };
   ov.addEventListener("click", e => { if (dragged) { dragged = false; return; } if (e.target === ov || e.target.closest(".pv-x")) closeView(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && ov.classList.contains("on")) closeView(); });
   function gallery(p, imgs) {
-    const list = imgs.length ? imgs : (cover(p) ? [cover(p)] : []);
-    track.innerHTML = list.length ? list.map((s, i) => `<div><img src="${esc(src(s))}" alt="${esc(p.name)} ${i + 1}" ${i ? 'loading="lazy"' : ""} draggable="false"></div>`).join("") : `<div style="position:relative">${ph(p)}</div>`;
-    dots.innerHTML = list.length > 1 ? list.map((_, i) => `<span class="${i ? "" : "on"}"></span>`).join("") : "";
-    thumbs.innerHTML = list.length > 1 ? list.map((s, i) => `<button data-i="${i}" class="${i ? "" : "on"}"><img src="${esc(src(s))}" alt=""></button>`).join("") : "";
-    thumbs.style.display = list.length > 1 ? "flex" : "none";
+    const list = imgs.length ? imgs : (cover(p) ? [cover(p)] : []), vid = A.video(p.video), n = list.length + (vid ? 1 : 0);
+    track.innerHTML = list.length ? list.map((s, i) => `<div><img src="${esc(src(s))}" alt="${esc(p.name)} ${i + 1}" ${i ? 'loading="lazy"' : ""} draggable="false"></div>`).join("") : vid ? "" : `<div style="position:relative">${ph(p)}</div>`;
+    if (vid) track.insertAdjacentHTML("beforeend", `<div>${A.videoSlide(vid, p)}</div>`);
+    dots.innerHTML = n > 1 ? Array.from({ length: n }, (_, i) => `<span class="${i ? "" : "on"}"></span>`).join("") : "";
+    thumbs.innerHTML = n > 1 ? list.map((s, i) => `<button data-i="${i}" class="${i ? "" : "on"}"><img src="${esc(src(s))}" alt=""></button>`).join("") + (vid ? `<button data-i="${list.length}" class="vt" aria-label="الفيديو">${A.icons.play}</button>` : "") : "";
+    thumbs.style.display = n > 1 ? "flex" : "none";
     track.scrollLeft = 0; checkHint();
     track.querySelectorAll("img").forEach(im => im.addEventListener("load", checkHint, { once: true }));
   }
@@ -308,28 +301,34 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   function openView(id) {
     const p = PRODUCTS.find(x => x.id === id); if (!p) return;
     cur3 = id;
-    const msg = `مرحبا شركة الماس 👋\nأريد أطلب: ${p.name}${p.price ? "\nالسعر: " + fmt(p.price) : ""}\nعنوان التوصيل: `;
     vb.innerHTML = `<h3>${esc(p.name)}</h3>${p.desc ? `<p>${esc(p.desc)}</p>` : ""}
       <div class="pprice ${p.price ? "" : "ask"}">${p.price ? fmt(p.price) : "اسأل عن السعر"}</div>
-      <div class="pacts"><button class="padd" data-vadd="${esc(p.id)}">أضف للسلة</button>
-      <a class="pwa" href="${typeof waLink === "function" ? waLink(msg) : "#"}" target="_blank" rel="noopener" aria-label="اطلب عبر واتساب"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg></a></div>`;
+      ${A.specHTML(p)}${(p.models || []).length ? `<div class="pfit">يناسب: <b>${p.models.map(esc).join("، ")}</b></div>` : ""}
+      ${acts(p, "vadd", "")}${A.owner ? `<button type="button" class="cbtn" data-poster="${esc(p.id)}">صمّم صورة للنشر</button>` : ""}
+      ${p.cat === "phones" ? A.strip("إكسسوارات لهذا الجهاز", A.accFor(p.name, PRODUCTS)) : ""}
+      ${A.strip("شفتها مؤخراً", A.recent().filter(x => x !== id).map(x => PRODUCTS.find(y => y.id === x)).filter(Boolean).slice(0, 8))}`;
+    let hb = ov.querySelector(".hbtn"); if (hb) hb.remove(); ov.querySelector(".pv-gal").insertAdjacentHTML("beforeend", A.heart(id)); A.paintFav();
+    if (loaded) A.see(id); link(id); ov.querySelector(".pv").scrollTop = 0;
     gallery(p, cache[id] || []);
     ov.classList.add("on"); document.body.style.overflow = "hidden"; checkHint();
     if (!cache[id] && p.imgCount > 0 && !id.startsWith("demo-")) {
-      fetch(`${BASE}/${encodeURIComponent(id)}?mask.fieldPaths=imgs&key=${K}`).then(r => r.ok ? r.json() : Promise.reject())
-        .then(j => { const imgs = val((j.fields || {}).imgs) || []; cache[id] = imgs; if (cur3 === id && imgs.length) gallery(p, imgs); }).catch(() => {});
+      A.doc("products/" + id, ["imgs"])
+        .then(d => { const imgs = (d && d.imgs) || []; cache[id] = imgs; if (cur3 === id && imgs.length) gallery(p, imgs); }).catch(() => {});
     }
   }
-  vb.addEventListener("click", e => { const b = e.target.closest("[data-vadd]"); if (!b) return;
+  vb.addEventListener("click", e => { const o = e.target.closest("[data-open]"); if (o) { e.preventDefault(); openView(o.dataset.open); return; }
+    const po = e.target.closest("[data-poster]"); if (po) { const p = PRODUCTS.find(x => x.id === po.dataset.poster); import("/poster.js").then(m => m.sharePoster({ name: p.name, price: p.price, image: src((cache[p.id] || [])[0] || cover(p)) })).catch(() => {}); return; }
+    const b = e.target.closest("[data-vadd]"); if (!b) return;
     const p = PRODUCTS.find(x => x.id === b.dataset.vadd); if (!p) return;
     window.dispatchEvent(new CustomEvent("almas:add", { detail: p }));
     b.classList.add("ok"); b.textContent = "انضاف للسلة ✓"; setTimeout(() => { b.classList.remove("ok"); b.textContent = "أضف للسلة"; }, 1400); });
 
-  fetch(`${BASE}?pageSize=300&${MASK}&key=${K}`)
-    .then(r => r.ok ? r.json() : Promise.reject(r.status))
-    .then(j => {
-      const list = (j.documents || []).map(d => { const f = d.fields || {}, o = { id: d.name.split("/").pop() }; for (const k in f) o[k] = val(f[k]); return o; })
-        .filter(p => p.name && !p.hidden).sort((a, b) => (b.created || 0) - (a.created || 0));
-      if (list.length) { PRODUCTS = list; cur = "all"; fillBrands(); render(); window.dispatchEvent(new Event("almas:products")); }
-    }).catch(() => {});
+  // المنتجات من لوحة المالك، بدون الصور الكبيرة حتى تبقى الصفحة خفيفة. الصور تتحمل من ينفتح المنتج
+  const start = () => { const u = new URLSearchParams(location.search), id = u.get("p"), s = u.get("q"); if (id && PRODUCTS.some(p => p.id === id)) openView(id);
+    if (s && !qIn.value) { qIn.value = s.slice(0, 60); render(); sec.scrollIntoView(); } };
+  window.ALMAS_OPEN = openView;
+  A.products().then(list => {
+    loaded = true; if (list.length) { PRODUCTS = list; cur = "all"; A.prune(list); fillBrands(); A.devicePicker(dvBox, PRODUCTS); render(); drawRecent(); window.dispatchEvent(new Event("almas:products")); }
+    start();
+  }).catch(() => {});
 })();

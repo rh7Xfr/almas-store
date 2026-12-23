@@ -4,10 +4,9 @@
    ماكو أي رأي مكتوب بالكود. إذا ماكو آراء (أو صار خلل بالتحميل) القسم ما ينعرض أبداً.
    ===================================================== */
 (function () {
-  const KEY = "AIzaSyCDIVfLST2dBZhFbFih2i2G_95eYQhgadE";
-  const URL_Q = "https://firestore.googleapis.com/v1/projects/almas-store-60fb6/databases/(default)/documents:runQuery?key=" + KEY;
+  const A = window.ALMAS, { esc } = A;
+  const URL_Q = `${A.API.slice(0, -1)}:runQuery?${A.KEY}`;
   const before = document.getElementById("order"); if (!before) return;
-  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const str = f => f && f.stringValue || "";
   const FIRST = 6;
 

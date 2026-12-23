@@ -19,6 +19,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="/config.js"></script>
+<script src="/common.js"></script>
 <style>
 :root{
   --navy:#0a2f5c; --blue:#1565c0; --cyan:#1fb5d4; --ice:#e8f4fb;
@@ -53,7 +55,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.9);backdrop
 .brand small{display:block;font-weight:600;font-size:.72rem;color:var(--muted);line-height:1.2}
 .links{display:flex;gap:16px;font-weight:600;color:var(--muted);font-size:.9rem;white-space:nowrap}
 header .wrap{max-width:1280px}.brand{flex:none}.brand div{white-space:nowrap}
-@media (max-width:350px){.brand{flex:initial}header .brand small,.topbar .tb-w span{display:none}}
+@media (max-width:374px){.brand{flex:initial}header .brand small,.topbar .tb-w span{display:none}}
 .links a:hover{color:var(--blue)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font:inherit;font-weight:700;border-radius:999px;padding:12px 22px;transition:transform .15s,box-shadow .15s}
 .btn:active{transform:scale(.97)}
@@ -144,6 +146,7 @@ textarea{min-height:90px;resize:vertical}
 .cbox strong{font-size:1.05rem;direction:ltr;unicode-bidi:plaintext}
 a.cbox:hover{background:rgba(255,255,255,.14)}
 
+.pvc{margin-top:12px;font-size:.85rem;color:var(--muted);text-align:center}.pvc a{color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:3px}html[data-theme="dark"] .pvc a{color:#8fe3f5}
 footer{background:#071f3d;color:rgba(255,255,255,.7);text-align:center;padding:26px 16px;font-size:.9rem}
 footer img{width:54px;margin:0 auto 10px}
 
@@ -166,7 +169,7 @@ footer img{width:54px;margin:0 auto 10px}
 }
 @media (max-width:640px){
   .topbar .wrap{min-height:38px}.topbar{font-size:.78rem}.tb-w{height:28px;padding:0 11px}.tb-w span{display:inline}.topbar svg{width:18px;height:18px}.tb-w svg{width:15px;height:15px}
-  .nav{min-height:56px}.brand{font-size:.95rem;gap:8px}.brand img{width:40px;height:40px}.brand small{font-size:.66rem}
+  .nav{min-height:56px;gap:0 6px}.brand{font-size:.95rem;gap:8px}.brand img{width:38px;height:38px}.brand small{font-size:.62rem}
   .hero .wrap{grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:0 12px;padding-top:24px;padding-bottom:28px}
   .hero .wrap>div{display:contents}.hero .wrap>div>*{grid-column:1;min-width:0}
   .hero .hero-logo{grid-column:2;grid-row:1/4;width:100%;max-width:200px;align-self:center}
@@ -258,7 +261,7 @@ html[data-theme="dark"]{--bg:#0a1320;--card:#111c2c;--text:#e4ecf6;--muted:#9db0
       <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></div>
         <h3>هواتف مستعملة</h3><p>بيع وشراء الأجهزة المستعملة بحالة ممتازة ومفحوصة.</p><a class="more js-order" data-type="used" href="#order">بيع أو اشتري ←</a></div>
       <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 4v16"/></svg></div>
-        <h3>رصيد وبطاقات</h3><p>تعبئة رصيد لكل الشبكات: آسياسيل، زين، كورك.</p><a class="more" href="#credit">اطلب رصيد ←</a></div>
+        <h3>رصيد وبطاقات</h3><p>تعبئة رصيد وبطاقات آسياسيل وزين.</p><a class="more" href="#credit">اطلب رصيد ←</a></div>
       <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg></div>
         <h3>صيانة شاملة</h3><p>كافة أنواع الصيانة للهاتف: هاردوير وسوفتوير، بأيدي فنيين مختصين.</p><a class="more js-order" data-type="repair" href="#order">احجز صيانة ←</a></div>
     </div>
@@ -312,7 +315,7 @@ html[data-theme="dark"]{--bg:#0a1320;--card:#111c2c;--text:#e4ecf6;--muted:#9db0
 
         <div class="pane" data-pane="credit">
           <label for="f-net">الشبكة</label>
-          <select id="f-net"><option>آسيا سيل</option><option>زين</option><option>كورك</option></select>
+          <select id="f-net"><option>آسيا سيل</option><option>زين</option></select>
           <label>الفئة</label>
           <div class="amounts" id="amounts">
             <button type="button" class="on">5,000</button><button type="button">10,000</button><button type="button">15,000</button>
@@ -336,6 +339,7 @@ html[data-theme="dark"]{--bg:#0a1320;--card:#111c2c;--text:#e4ecf6;--muted:#9db0
         <textarea id="f-note" placeholder="أي تفاصيل إضافية..."></textarea>
 
         <button class="btn btn-wa" id="send"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg>إرسال الطلب عبر واتساب</button>
+        <p class="pvc">معلوماتك نستخدمها لطلبك بس. <a href="/privacy.html" target="_blank">سياسة الخصوصية</a></p>
       </div>
 
       <div class="side">
@@ -368,7 +372,7 @@ html[data-theme="dark"]{--bg:#0a1320;--card:#111c2c;--text:#e4ecf6;--muted:#9db0
 
 <footer>
   <img src="/logo-256.webp" alt="">
-  <div style="margin-bottom:8px"><a href="/track.html" style="display:inline-block;padding:10px;color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:4px">تتبع طلبك</a> <a href="/review.html" style="display:inline-block;padding:10px;color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:4px">تعاملت ويانا؟ اكتب رأيك</a> <a href="/warranty.html" style="display:inline-block;padding:10px;color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:4px">الضمان والإرجاع</a></div>
+  <div style="margin-bottom:8px"><a href="/track.html" style="display:inline-block;padding:10px;color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:4px">تتبع طلبك</a> <a href="/review.html" style="display:inline-block;padding:10px;color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:4px">تعاملت ويانا؟ اكتب رأيك</a> <a href="/warranty.html" style="display:inline-block;padding:10px;color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:4px">الضمان والإرجاع</a> <a href="/privacy.html" style="display:inline-block;padding:10px;color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:4px">سياسة الخصوصية</a></div>
   <div>© <span id="yr"></span> شركة الماس لتجارة إكسسوارات الهاتف — Almas Mobile Accessories</div>
 </footer>
 
@@ -378,18 +382,8 @@ html[data-theme="dark"]{--bg:#0a1320;--card:#111c2c;--text:#e4ecf6;--muted:#9db0
 </svg>
 
 <script>
-/* ===== بيانات المتجر: عدّلها هنا ===== */
-const STORE = {
-  phone: "07722390495",   // رقم الواتساب والاتصال
-  instagram: "ef34i",     // بدون @
-  address: "ميسان - قضاء قلعة صالح - مقابل محلات أبو عصام",
-  hours: "يومياً من 9 صباحاً حتى 12 منتصف الليل"
-};
-/* ================================== */
-
-const intl = "964" + STORE.phone.replace(/\D/g,"").replace(/^0/,"");
-const waLink = (msg) => "https://wa.me/" + intl + (msg ? "?text=" + encodeURIComponent(msg) : "");
-const pretty = STORE.phone.replace(/^(\d{4})(\d{3})(\d{4})$/,"$1 $2 $3");
+/* معلومات المتجر (الرقم والعنوان والدوام) كلها بملف config.js */
+const STORE = window.ALMAS_CFG, intl = ALMAS.intl, waLink = ALMAS.wa, pretty = ALMAS.phoneShow;
 
 document.querySelectorAll(".js-wa").forEach(a => { a.href = waLink("مرحبا شركة الماس، عندي استفسار"); a.target="_blank"; a.rel="noopener"; });
 document.querySelectorAll(".js-call").forEach(a => a.href = "tel:+" + intl);
@@ -441,9 +435,12 @@ document.getElementById("send").onclick = () => {
   if(tab==="repair"){ L.push("الطلب: صيانة - " + v("f-rp-issue")); if(v("f-rp-model")) L.push("الجهاز: " + v("f-rp-model")); }
   if(v("f-addr")) L.push("التوصيل إلى: " + v("f-addr"));
   if(v("f-note")) L.push("ملاحظات: " + v("f-note"));
-  window.open(waLink(L.join("\n")), "_blank");
+  ALMAS.openWa(waLink(L.join("\n")));
 };
 </script>
+<script src="/hours.js"></script>
+<script src="/models.js"></script>
+<script src="/shop.js"></script>
 <script src="/products.js"></script>
 <script src="/used.js"></script>
 <script src="/offers.js"></script>

@@ -3,9 +3,7 @@ import { FIREBASE_CONFIG, SDK } from "/firebase-config.js";
 
 const GOVS = ["ميسان","بغداد","البصرة","ذي قار","واسط","بابل","كربلاء","النجف","القادسية","المثنى","ديالى","صلاح الدين","كركوك","نينوى","الأنبار","أربيل","السليمانية","دهوك","حلبجة"];
 const $ = (s, r = document) => r.querySelector(s);
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
-const fmt = n => Number(n).toLocaleString("en-US") + " د.ع";
-const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const { esc, fmt, store } = window.ALMAS; // من common.js
 
 /* ---------- زر المظهر (فاتح / داكن) ---------- */
 const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
@@ -102,7 +100,8 @@ html[data-theme="dark"] .x-cpm.bad{color:#ff8a8a}
 html[data-theme="dark"] .x-disc,html[data-theme="dark"] .x-line.x-disc b{color:#6ee7a0}
 html[data-theme="dark"] .x-link,html[data-theme="dark"] .x-done .no{color:#8fe3f5}
 .x-link{display:block;text-align:center;margin-top:10px;color:var(--blue);font-weight:700}
-@media (max-width:420px){.x-tools{gap:6px}.x-hbtn{width:36px;height:36px}}
+.x-pv{margin-top:8px;font-size:.82rem;color:var(--muted);text-align:center}.x-pv a{color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:3px}html[data-theme="dark"] .x-pv a{color:#8fe3f5}
+@media (max-width:420px){.x-tools{gap:5px}.x-hbtn{width:34px;height:34px}}
 `;
 const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
@@ -113,14 +112,15 @@ const G_ICON = '<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V2
 /* ---------- أزرار الهيدر ---------- */
 const nav = $("header .nav") || $("header .wrap");
 const tools = document.createElement("div"); tools.className = "x-tools";
-const hasCart = !!document.getElementById("products");
+const hasCart = !!document.getElementById("products"), FAVS = window.ALMAS && window.ALMAS.favs;
 tools.innerHTML = `<button class="x-hbtn x-theme" aria-label="تبديل المظهر"></button>
+  ${FAVS ? `<a class="x-hbtn" href="/favorites.html" aria-label="المفضلة"><svg class="hh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.500S3.500 15.600 3.500 9.400A4.700 4.700 0 0 1 12 6.700a4.700 4.700 0 0 1 8.500 2.700c0 6.200-8.500 11.100-8.500 11.100z"/></svg><span class="x-badge" id="x-favn" hidden>0</span></a>` : ""}
   <a class="x-hbtn" href="/account.html" aria-label="حسابي">${ICON_USER}</a>
   ${hasCart ? `<button class="x-hbtn" id="x-cartbtn" aria-label="السلة">${ICON_CART}<span class="x-badge" id="x-count" hidden>0</span></button>` : ""}`;
 const waBtn = nav && nav.querySelector(".btn-wa");
 if (waBtn) { waBtn.parentNode.insertBefore(tools, waBtn); tools.appendChild(waBtn); } else if (nav) nav.appendChild(tools);
 tools.querySelector(".x-theme").onclick = () => setTheme(theme() === "dark" ? "light" : "dark", true);
-setTheme(theme(), false);
+setTheme(theme(), false); if (FAVS) window.ALMAS.paintFav();
 
 // رقم الهاتف بصيغة وحدة 07XXXXXXXXX، حتى النقاط تنربط بيه
 const phoneKey = p => { let d = String(p || "").replace(/[\u0660-\u0669]/g, x => x.charCodeAt(0) - 0x660).replace(/\D/g, "").replace(/^00/, ""); if (d.startsWith("964")) d = "0" + d.slice(3).replace(/^0/, ""); if (d.length === 10 && d[0] === "7") d = "0" + d; return /^07\d{9}$/.test(d) ? d : ""; };
@@ -154,13 +154,15 @@ if (hasCart) {
     if (it) it.qty = Math.min(it.qty + 1, 20); else cart.push({ id: p.id, name: p.name, price: p.price ?? null, qty: 1 });
     save();
   });
-  window.addEventListener("almas:products", () => { cart.forEach(i => { const p = prod(i.id); if (p) { i.name = p.name; i.price = p.price ?? null; } }); save(); if (dr.classList.contains("on")) view(); });
+  const fresh = () => { cart.forEach(i => { const p = prod(i.id); if (p) { i.name = p.name; i.price = p.price ?? null; } }); save(); if (dr.classList.contains("on")) view(); };
+  window.addEventListener("almas:products", fresh);
 
   const ov = document.createElement("div"); ov.className = "x-ov";
   const dr = document.createElement("aside"); dr.className = "x-dr"; dr.setAttribute("aria-label", "السلة");
   dr.innerHTML = `<div class="x-dh"><h3>السلة</h3><button class="x-x" aria-label="إغلاق">×</button></div><div class="x-db"></div><div class="x-df"></div>`;
   document.body.append(ov, dr);
   const body = $(".x-db", dr), foot = $(".x-df", dr);
+  setTimeout(fresh); // إذا المنتجات تحملت قبل السلة
   let step = "cart";
   const open = () => { step = "cart"; const sv = store.get("almas-coupon", ""); if (sv && !cpn) applyCoupon(sv, true).then(paintCp); view(); ov.classList.add("on"); dr.classList.add("on"); };
   const close = () => { ov.classList.remove("on"); dr.classList.remove("on"); };
@@ -293,6 +295,7 @@ if (hasCart) {
       </div>`;
     foot.innerHTML = `<div class="x-lpbox"></div><div class="x-sumbox">${sumHTML()}</div>
       <button class="x-go" id="x-send">تأكيد الطلب</button><div class="x-err" id="x-serr"></div>
+      <p class="x-pv">معلوماتك نستخدمها لطلبك بس. <a href="/privacy.html" target="_blank">سياسة الخصوصية</a></p>
       <button class="x-link" style="border:0;background:none;width:100%;cursor:pointer;font:inherit" id="x-back">رجوع للسلة</button>`;
     bindGov("x-gov");
     lpWarn = false; const lp = () => { if (pdisc()) lpWarn = true; return loadPoints($("#x-phone", dr).value, F, db, u).then(paintLp); }; lp(); $("#x-phone", dr).onchange = lp;
@@ -330,7 +333,7 @@ if (hasCart) {
         cart = []; save(); lbal = null; luse = false; cpn = null; cpMsg = ""; store.set("almas-coupon", ""); step = "done";
         $("h3", dr).textContent = "تم الطلب";
         body.innerHTML = `<div class="x-done"><div class="ok">✓</div><h4>وصلنا طلبك!</h4><p>رقم الطلب</p><div class="no">${esc(no)}</div>
-          <p>راح نتصل بيك على ${esc(order.phone)} حتى نأكد الطلب ونرتب التوصيل.</p>${earn > 0 ? `<p style="margin-top:8px;font-weight:700">من يوصل طلبك تنضاف إلك ${earn.toLocaleString("en-US")} نقطة.</p>` : ""}${inv ? `<a class="x-link" href="/invoice.html?i=${inv}">شوف فاتورتك ←</a>` : ""}<a class="x-link" href="/track.html?no=${encodeURIComponent(no)}">تتبع طلبك ←</a><a class="x-link" href="/account.html">كل طلباتي ←</a></div>`;
+          <p>${window.ALMAS && ALMAS.isOpen && !ALMAS.isOpen() ? `${esc(ALMAS.closedText())}، وراح نتصل بيك على ${esc(order.phone)} من نفتح حتى نأكد الطلب.` : `راح نتصل بيك على ${esc(order.phone)} حتى نأكد الطلب ونرتب التوصيل.`}</p>${earn > 0 ? `<p style="margin-top:8px;font-weight:700">من يوصل طلبك تنضاف إلك ${earn.toLocaleString("en-US")} نقطة.</p>` : ""}${inv ? `<a class="x-link" href="/invoice.html?i=${inv}">شوف فاتورتك ←</a>` : ""}<a class="x-link" href="/track.html?no=${encodeURIComponent(no)}">تتبع طلبك ←</a><a class="x-link" href="/account.html">كل طلباتي ←</a></div>`;
         foot.innerHTML = "";
       } catch (e) { btn.disabled = false; btn.textContent = "تأكيد الطلب"; err("ما انرسل الطلب: " + (e.code || e.message)); }
     };

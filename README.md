@@ -1,0 +1,104 @@
+<div dir="rtl">
+
+# موقع شركة الماس لتجارة إكسسوارات الهاتف
+
+موقع عادي (HTML و CSS و JavaScript) بدون أي أداة بناء. كل ملف تشوفه هنا هو نفسه اللي يشتغل بالموقع.
+
+- الموقع: https://almas-store-iq.vercel.app
+- لوحة التحكم: https://almas-store-iq.vercel.app/admin.html
+- قاعدة البيانات وتسجيل الدخول: Firebase، مشروع `almas-store-60fb6`
+- الاستضافة: Vercel، وتتحدث وحدها من أي تغيير بـ GitHub
+
+## وين أغيّر الأشياء؟
+
+| الشي | وين |
+|---|---|
+| رقم الواتساب، العنوان، الدوام، الانستغرام | `config.js` |
+| ملاحظة الضمان بوصل التصليح | `config.js`، السطر `repairNote` |
+| مدة حفظ معلومات الزبون بصفحة الخصوصية | `config.js`، السطر `privacyKeep` |
+| مدة الرد على طلب حذف المعلومات | `config.js`، السطر `privacyReply` |
+| حد «قرب يخلص» بالمخزن | `config.js`، السطر `low` |
+| قائمة موديلات الهواتف | `models.js` |
+| المنتجات والأسعار والعروض والعطل وكل شي ثاني | لوحة التحكم |
+| ألوان الخلفية المتحركة | `colors.js` |
+
+إذا تغير وقت الدوام، غيّره بـ `config.js` (السطور `hours` و `open` و `close`)، وهم بأول `bill.js` لأن الفاتورة مكتوب بيها الدوام بجملة أقصر، وبـ `assistant.js` بجواب الدوام.
+
+## الصفحات
+
+| الصفحة | شنو تسوي |
+|---|---|
+| `index.html` | الرئيسية: المنتجات، المستعمل، الرصيد، الصيانة، الطلب، التواصل |
+| `favorites.html` | المفضلة |
+| `compare.html` | مقارنة هاتفين أو ثلاثة، والهواتف مكتوبة بالرابط `?ids=` |
+| `account.html` | حساب الزبون وطلباته ونقاطه |
+| `track.html` | تتبع الطلب |
+| `repair.html` | متابعة التصليح برقم الوصل، وصور الاستلام بآخر 4 أرقام |
+| `prices.html` | أسعار التصليح |
+| `warranty.html` | الضمان والإرجاع وفحص الضمان |
+| `invoice.html` | فاتورة الزبون برابطها |
+| `review.html` | كتابة رأي |
+| `about.html` | من نحن |
+| `privacy.html` | سياسة الخصوصية |
+| `404.html` | تطلع وحدها لأي رابط غلط |
+| `admin.html` | لوحة التحكم |
+
+المنتج ما عنده صفحة وحدها، ينفتح بنافذة بالرئيسية، ورابطه `/?p=رقم_المنتج`.
+
+## الملفات المشتركة
+
+| الملف | شنو بيه |
+|---|---|
+| `config.js` | إعدادات المحل. يتحمل أول واحد |
+| `common.js` | الدوال المشتركة باسم `ALMAS`: السعر، الواتساب، البحث، قراءة قاعدة البيانات، سعر الدولار، العطل، العدادات، تسجيل الأخطاء، وتحليلات Vercel |
+| `page.css` | شكل الصفحات الداخلية |
+| `store.js` | أزرار الهيدر، السلة، تسجيل الدخول |
+| `shop.js` | المفضلة، آخر ما شفت، المقارنة، «شنو جهازك؟»، الفيديو |
+| `hours.js` | شريط العطلة، «مفتوح الآن»، ورسالة وقت الإغلاق |
+| `products.js` `used.js` `offers.js` `credit.js` `shipping.js` `works.js` `reviews.js` `location.js` `extras.js` | كل ملف قسم من أقسام الرئيسية |
+| `assistant.js` | المساعد الآلي |
+| `bill.js` | رسم الفواتير وعروض الأسعار صورة و PDF |
+| `qr.js` | رمز QR لوصل التصليح وملصقات الأسعار |
+| `print.js` | نافذة الطباعة (A5 و 80mm و A4) |
+| `poster.js` | صورة المنتج للستوري والمربع |
+
+ملفات اللوحة: `admin.html` (الهيكل)، `admin.css` (الشكل)، `admin.js` (الأساس وكل الأقسام القديمة)، `admin-shop.js` (الدولار، الاستيراد، الجملة، المحذوفات، الملصقات، صورة النشر)، `admin-more.js` (الملخص، النسخة الاحتياطية، العطل، المتابعة، وصل التصليح، صور الاستلام)، `admin-log.js` (سجل التعديلات).
+
+## قاعدة البيانات (Firestore)
+
+الحقول اللي عليها ★ اختيارية، وإذا ما موجودة الموقع يشتغل بدونها.
+
+- **products**: `name`، `desc`، `price` (دينار)، `cat` (chargers, cases, audio, screen, phones, other)، `brand`، `tag`، `hidden`، `imgs`، `thumb`، `imgCount`، `created`، `updated`
+  - ★ `cur` ‏(IQD أو USD)، `usd` السعر بالدولار، `stock` الكمية، `out` نافذ، `models` الموديلات المتوافقة، `specs` ‏{mem, ram, screen, cpu, cam, bat}، `video`، `del` وقت الحذف (إذا موجود فالمنتج بالمحذوفات)
+- **usedDevices**: `model`، `storage`، `condition`، `battery`، `price`، `currency`، `warranty`، `status`، `pics`، `cover`، `picCount`، ★ `specs`، ★ `del`
+- **offers**: `title`، `desc`، `oldPrice`، `newPrice`، `currency`، `ends`، `active`، `cover`
+- **coupons**/{الكود}: `type`، `value`، `min`، `end`، `on`
+- **orders** و **orderTrack**/{رقم الطلب}: الطلب، وحالته للزبون بدون اسمه
+- **repairs**/{رقم الوصل} (عامة): `device`، `issue`، `price`، `status`، `history`، ★ `intake` (أكو صور استلام)
+- **repairsPrivate**/{رقم الوصل} (للوحة بس): `name`، `phone`، ★ `intake` ‏{key, n, note}
+- **intake**/{رقم الوصل-آخر 4 أرقام}: `note`، `n`، والصور جوه بـ `pics/0..5`
+- **repairPrices**، **warranties**، **reviews**، **works** و **worksFull**، **quotes**، **invoices**، **counters**، **loyalty** و **loyaltyAdj**، **users**، **admins**
+- **settings**: `shipping`، `credit`، `location`، `warranty`، `loyalty`، `channel`، `about`، `works`، `fx` ‏{rate, step, at}، `holidays` ‏{list: [{from, to, a, b, why}]}
+- **counts**: عدادات بدون أي معلومة شخصية. `wa_المنتج`، `cart_المنتج`، `q_الكلمة`، وكل واحد بيه `n`
+- **log**: سجل التعديلات. `at`، `by`، `who`، `kind`، `name`، `act`، `ch` ‏[{f, a, b}]
+- **errors**: أخطاء الموقع. `msg`، `src`، `page`، `ua`، `at`
+
+قواعد الحماية مكتوبة بـ Firebase Console ← Firestore ← Rules. أي قسم جديد بقاعدة البيانات يحتاج قاعدة هناك، وإلا القراءة والكتابة تنرفض.
+
+## شلون أضيف ميزة جديدة؟
+
+1. قسم جديد بالرئيسية: سوي ملف `.js` وحده، واستخدم دوال `ALMAS` من `common.js` (مثلاً `ALMAS.list("اسم_القسم")` و `ALMAS.wa("رسالة")`)، وضيف سطر `<script>` بآخر `index.html`.
+2. صفحة جديدة: انسخ `privacy.html` وغيّر اللي جوه `<main>`.
+3. قسم جديد باللوحة: ضيف زر بالقائمة بيه `data-t="اسم"` و `<section class="pane" id="p-اسم">` بـ `admin.html`، والكود بـ `admin-more.js`، واسم الصلاحية بـ `PG` جوه `admin.js`.
+4. للكتابة بقاعدة البيانات من اللوحة، خذ `setDoc` و `updateDoc` من `/admin-log.js` حتى التغيير ينكتب بالسجل وحده.
+5. الألوان من المتغيرات (`--navy`، `--blue`، `--cyan`، `--ice`)، وجرّب الوضع الليلي وعرض 360px.
+
+## شلون أرفع على Vercel؟
+
+1. افتح https://github.com/rh7Xfr/almas-store
+2. «Add file» ثم «Upload files»، واسحب الملفات اللي تغيرت.
+3. اضغط «Commit changes». Vercel ينشرها وحده خلال دقيقة تقريباً.
+
+للرجوع لنسخة قديمة: من Vercel ← Deployments، اختار نسخة قبلها واضغط «Promote to Production».
+
+</div>

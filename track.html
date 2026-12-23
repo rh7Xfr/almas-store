@@ -11,18 +11,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/page.css">
+<script src="/config.js"></script>
+<script src="/common.js"></script>
 <style>
-:root{--navy:#0a2f5c;--blue:#1565c0;--cyan:#1fb5d4;--ice:#e8f4fb;--bg:#f5f9fd;--card:#fff;--text:#13243a;--muted:#5b6b80;--line:#d9e6f2;--ok:#1fa855}
-html[data-theme="dark"]{--bg:#0a1320;--card:#111c2c;--text:#e4ecf6;--muted:#9db0c6;--line:#22354d;--ice:#14304d}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
-a{color:inherit;text-decoration:none}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-html[data-theme="dark"] header{background:rgba(10,19,32,.92)}
-.nav{display:flex;align-items:center;justify-content:space-between;height:64px;gap:10px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--navy)}
-.brand img{width:42px;height:42px}
 html[data-theme="dark"] .brand,html[data-theme="dark"] h1,html[data-theme="dark"] .dev b,html[data-theme="dark"] .st b{color:#e4ecf6}
 .hero{background:linear-gradient(160deg,var(--navy),#0e4a8a 60%,#1784b8);color:#fff;padding:34px 0 70px;text-align:center}
 .hero .ic{width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.14);display:grid;place-items:center;margin:0 auto 12px}
@@ -88,14 +81,13 @@ html[data-theme="dark"] .foot a{color:#8fe3f5}
 </main>
 
 <script>
-const P = "almas-store-60fb6", K = "AIzaSyCDIVfLST2dBZhFbFih2i2G_95eYQhgadE";
+const A = window.ALMAS, { esc, val } = A;
 const STEPS = [["new","استلمنا طلبك"],["prep","قيد التجهيز"],["given","انسلم لشركة التوصيل (أوفى)"],["ship","بالطريق إلك"],["done","وصل"]];
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
 // يقبل الرقم بأي شكل: أحرف صغيرة، أرقام عربية، مسافات، وبدون الشخطة
 const norm = s => { const x = String(s || "").replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).toUpperCase().replace(/[^A-Z0-9]/g, ""); if (/^\d{6}./.test(x)) return x.slice(0, 6) + "-" + x.slice(6); const r = x.match(/^([A-Z0-9]{4})(\d{6})$/); return r ? r[2] + "-" + r[1] : x; };
 const when = t => new Date(t).toLocaleString("ar-IQ", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
-const waLink = no => "https://wa.me/9647722390495?text=" + encodeURIComponent("مرحبا شركة الماس، أريد أسأل عن طلبي" + (no ? " رقم " + no : ""));
+const waLink = no => A.wa("مرحبا شركة الماس، أريد أسأل عن طلبي" + (no ? " رقم " + no : ""));
 $("wa").href = waLink(""); $("wa").target = "_blank"; $("wa").rel = "noopener";
 const fail = (t, s) => { $("res").innerHTML = `<p class="msg err">${t}${s ? `<br><span style="font-weight:400;color:var(--muted)">${s}</span>` : ""}</p>`; };
 
@@ -106,7 +98,7 @@ async function look(raw) {
   $("res").innerHTML = `<p class="msg">جاري البحث...</p>`;
   try { history.replaceState(null, "", "?no=" + encodeURIComponent(no)); } catch {}
   try {
-    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${P}/databases/(default)/documents/orderTrack/${encodeURIComponent(no)}?key=${K}`);
+    const r = await fetch(`${A.API}orderTrack/${encodeURIComponent(no)}?${A.KEY}`);
     if (r.status === 404) { fail("ما لگينا طلب بهذا الرقم.", "تأكد من الرقم، أو راسلنا على واتساب."); return; }
     if (!r.ok) throw 0;
     const f = (await r.json()).fields || {}, m = (f.at && f.at.mapValue && f.at.mapValue.fields) || {}, at = {};
@@ -132,6 +124,7 @@ const q = new URLSearchParams(location.search).get("no");
 if (q) look(q); else $("no").focus();
 </script>
 <script type="module" src="/store.js"></script>
+<script src="/hours.js"></script>
 <script src="/colors.js"></script>
 </body>
 </html>

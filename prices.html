@@ -11,18 +11,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/page.css">
+<script src="/config.js"></script>
+<script src="/common.js"></script>
 <style>
-:root{--navy:#0a2f5c;--blue:#1565c0;--cyan:#1fb5d4;--ice:#e8f4fb;--bg:#f5f9fd;--card:#fff;--text:#13243a;--muted:#5b6b80;--line:#d9e6f2;--org:#b8860b;--orgbg:#fff6dd;--ok:#0f7a3b;--okbg:#e3f7eb}
-html[data-theme="dark"]{--bg:#0a1320;--card:#111c2c;--text:#e4ecf6;--muted:#9db0c6;--line:#22354d;--ice:#14304d;--org:#f2c14e;--orgbg:#2e2510;--ok:#7fe0a6;--okbg:#10291b}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
-a{color:inherit;text-decoration:none}
+:root{--org:#b8860b;--orgbg:#fff6dd;--ok:#0f7a3b;--okbg:#e3f7eb}
+html[data-theme="dark"]{--org:#f2c14e;--orgbg:#2e2510;--ok:#7fe0a6;--okbg:#10291b}
 .wrap{max-width:980px;margin:0 auto;padding:0 16px}
-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-html[data-theme="dark"] header{background:rgba(10,19,32,.92)}
-.nav{display:flex;align-items:center;justify-content:space-between;height:64px;gap:10px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--navy)}
-.brand img{width:42px;height:42px}
 html[data-theme="dark"] .brand,html[data-theme="dark"] .bh h2,html[data-theme="dark"] td.m,html[data-theme="dark"] .mc b{color:#e4ecf6}
 .hero{background:linear-gradient(160deg,var(--navy),#0e4a8a 60%,#1784b8);color:#fff;padding:30px 0 64px;text-align:center}
 .hero h1{font-size:1.6rem}
@@ -101,16 +96,14 @@ td .na{color:var(--muted);font-weight:400}
 </main>
 
 <script>
-const P = "almas-store-60fb6", K = "AIzaSyCDIVfLST2dBZhFbFih2i2G_95eYQhgadE";
+const A = window.ALMAS, { esc, val } = A;
 const PARTS = [["screen", "الشاشة"], ["battery", "البطارية"], ["port", "منفذ الشحن"]];
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
-const val = v => v == null ? null : ("stringValue" in v ? v.stringValue : "integerValue" in v ? Number(v.integerValue) : "doubleValue" in v ? v.doubleValue : "booleanValue" in v ? v.booleanValue : null);
 const money = n => n ? Number(n).toLocaleString("en-US") : `<span class="na">—</span>`;
 const key = s => String(s || "").toLowerCase().replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\s\-_.()]+/g, "")
   .replace(/سامسونج|سامسونگ|سامسونك/g, "samsung").replace(/ايفون|آيفون|أيفون/g, "iphone").replace(/شاومي|شاوميي/g, "xiaomi").replace(/ريدمي/g, "redmi").replace(/هواوي/g, "huawei").replace(/اوبو|أوبو/g, "oppo").replace(/ريلمي/g, "realme").replace(/برو/g, "pro").replace(/ماكس/g, "max").replace(/بلس/g, "plus");
 let rows = [], brand = "all";
-$("wa").href = "https://wa.me/9647722390495?text=" + encodeURIComponent("مرحبا شركة الماس، أريد أسأل عن سعر تصليح جهازي:\nالموديل: \nالعطل: ");
+$("wa").href = A.wa("مرحبا شركة الماس، أريد أسأل عن سعر تصليح جهازي:\nالموديل: \nالعطل: ");
 
 function render() {
   const brands = [...new Set(rows.map(r => r.brand))];
@@ -130,7 +123,7 @@ function render() {
 $("q").oninput = render;
 $("chips").onclick = e => { const b = e.target.closest("[data-b]"); if (b) { brand = b.dataset.b; render(); } };
 
-fetch(`https://firestore.googleapis.com/v1/projects/${P}/databases/(default)/documents/repairPrices?pageSize=1000&key=${K}`)
+fetch(`${A.API}repairPrices?pageSize=1000&${A.KEY}`)
   .then(r => r.ok ? r.json() : Promise.reject())
   .then(j => {
     rows = (j.documents || []).map(d => { const f = d.fields || {}, o = {}; for (const k in f) o[k] = val(f[k]); return o; })
@@ -141,6 +134,7 @@ fetch(`https://firestore.googleapis.com/v1/projects/${P}/databases/(default)/doc
   .catch(() => { $("list").innerHTML = `<p class="empty">ما گدرنا نحمّل الأسعار. تأكد من الإنترنت وحدّث الصفحة.</p>`; });
 </script>
 <script type="module" src="/store.js"></script>
+<script src="/hours.js"></script>
 <script src="/colors.js"></script>
 </body>
 </html>

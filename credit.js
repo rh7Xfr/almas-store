@@ -4,12 +4,12 @@
    إذا ماكو فئات محفوظة، القسم يعرض الشركات ويا زر سؤال على واتساب.
    ===================================================== */
 (function () {
-  const PHONE = "9647722390495";
-  const URL = "https://firestore.googleapis.com/v1/projects/almas-store-60fb6/databases/(default)/documents/settings/credit?key=AIzaSyCDIVfLST2dBZhFbFih2i2G_95eYQhgadE";
-  const COS = [{ id: "asiacell", name: "آسياسيل" }, { id: "zain", name: "زين" }, { id: "korek", name: "كورك" }];
+  const A = window.ALMAS;
+  const URL = `${A.API}settings/credit?${A.KEY}`;
+  const COS = [{ id: "asiacell", name: "آسياسيل" }, { id: "zain", name: "زين" }];
   const n = x => Number(x).toLocaleString("en-US");
   const int = f => f ? ("integerValue" in f ? Number(f.integerValue) : "doubleValue" in f ? f.doubleValue : null) : null;
-  const wa = m => `https://wa.me/${PHONE}?text=${encodeURIComponent(m)}`;
+  const wa = A.wa;
   const msg = (co, c) => `مرحبا شركة الماس 👋\nأريد بطاقة رصيد:\nالشركة: ${co.name}\nالفئة: ${n(c.amount)}${c.price != null ? `\nالسعر: ${n(c.price)} د.ع` : "\nشكد سعرها؟"}`;
   const ask = co => `مرحبا شركة الماس 👋\nأريد رصيد ${co.name}، شنو الفئات المتوفرة وشكد أسعارها؟`;
 
@@ -30,14 +30,16 @@
 
   const css = `
   #credit{scroll-margin-top:70px}
-  .cr-tabs{display:none}
-  .cr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
-  .cr-co{--c:#c8102e;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
-  .cr-co.zain{--c:#5b2a86}.cr-co.korek{--c:#0b5fae}
-  .cr-h{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--c);color:#fff}
-  .cr-h svg{width:30px;height:30px;flex:none}
-  .cr-h b{font-size:1.25rem;font-weight:800}
-  .cr-h small{margin-inline-start:auto;font-size:.8rem;opacity:.9}
+  .cr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start;max-width:860px;margin:0 auto}
+  /* لون كل شركة ممزوج ويا كحلي الموقع، حتى اللوحات تمشي ويا باقي الصفحة */
+  .cr-co{--a:#8c1f3f;--b:#c4314b;--d:#c4314b;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+  .cr-co.zain{--a:#43307f;--b:#6d49b0;--d:#6d49b0}
+  .cr-h{position:relative;display:flex;align-items:center;gap:13px;padding:17px 18px;background:linear-gradient(115deg,var(--b),var(--a) 42%,#0a2f5c);color:#fff;overflow:hidden}
+  .cr-h::after{content:"";position:absolute;left:-34px;top:-40px;width:130px;height:130px;background:rgba(255,255,255,.07);clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%)}
+  .cr-h i{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:13px;background:rgba(255,255,255,.16)}
+  .cr-h svg{width:25px;height:25px}
+  .cr-h b{font-size:1.25rem;font-weight:800;line-height:1.4}
+  .cr-h small{margin-inline-start:auto;position:relative;z-index:1;font-size:.82rem;padding:2px 11px;border-radius:999px;background:rgba(255,255,255,.16)}
   .cr-l{list-style:none;padding:4px 16px}
   .cr-l li{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
   .cr-l li:last-child{border-bottom:0}
@@ -47,21 +49,18 @@
   .cr-a span i{font-style:normal;font-weight:800;color:var(--blue)}
   .cr-b{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--wa);color:#fff;font-weight:800;font-size:.92rem}
   .cr-b svg{width:18px;height:18px}
-  .cr-b:focus-visible,.cr-tabs button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+  .cr-b:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
   .cr-e{padding:18px;text-align:center}
   .cr-e p{color:var(--muted);font-size:.92rem;margin-bottom:12px}
   .cr-n{text-align:center;color:var(--muted);font-size:.9rem;margin-top:18px}
   .cr-n a{color:var(--blue);font-weight:800}
   html[data-theme="dark"] .cr-a b{color:#e4ecf6}
   html[data-theme="dark"] .cr-a span i,html[data-theme="dark"] .cr-n a{color:#6cc4ff}
-  @media (max-width:860px){
-    .cr-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:460px;margin:0 auto 14px}
-    .cr-tabs button{min-height:46px;border:1.5px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;font:inherit;font-weight:800;cursor:pointer}
-    .cr-tabs button[aria-selected="true"]{background:var(--c);border-color:var(--c);color:#fff}
-    .cr-tabs .asiacell{--c:#c8102e}.cr-tabs .zain{--c:#5b2a86}.cr-tabs .korek{--c:#0b5fae}
-    .cr-grid{grid-template-columns:1fr;max-width:460px;margin:0 auto}
-    .cr-co:not(.sel){display:none}
-  }`;
+  @media (max-width:640px){
+    .cr-grid{gap:9px}.cr-co{border-radius:16px}.cr-h{padding:12px 11px;gap:9px}.cr-h i{width:34px;height:34px;border-radius:10px}.cr-h svg{width:20px;height:20px}.cr-h b{font-size:1.02rem}.cr-h small{display:none}
+    .cr-l{padding:2px 11px}.cr-l li{gap:6px;padding:9px 0}.cr-a b{font-size:1.02rem}.cr-a span{font-size:.76rem}.cr-l .cr-b{width:42px;padding:0;justify-content:center;font-size:0;gap:0}.cr-l .cr-b svg{width:20px;height:20px}
+    .cr-e{padding:14px 11px}.cr-e p{font-size:.82rem}.cr-e .cr-b{font-size:.82rem;padding:0 11px}
+    }`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   const WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg>';
@@ -69,25 +68,19 @@
   const sec = document.createElement("section");
   sec.id = "credit";
   sec.innerHTML = `<div class="wrap"><div class="head"><h2>رصيد وبطاقات</h2><p>اختار الشركة والفئة، والطلب يوصلنا جاهز على واتساب</p><div class="line"></div></div>
-    <div class="cr-tabs" role="tablist" aria-label="شركة الاتصال">${COS.map((c, i) => `<button type="button" role="tab" class="${c.id}" data-co="${c.id}" aria-selected="${!i}">${c.name}</button>`).join("")}</div>
     <div class="cr-grid"></div>
     <p class="cr-n">تريد تعبئة مباشرة على رقمك؟ <a href="#order" class="cr-dir">اكتب رقمك والفئة هنا ←</a></p></div>`;
-  const grid = sec.querySelector(".cr-grid"), tabs = sec.querySelector(".cr-tabs");
-  let sel = COS[0].id;
+  const grid = sec.querySelector(".cr-grid");
 
   const card = co => {
     const list = S.cards[co.id] || [];
     const body = list.length
       ? `<ul class="cr-l">${list.map(c => `<li><div class="cr-a"><b>${n(c.amount)}</b><span>${c.price != null ? `السعر <i>${n(c.price)} د.ع</i>` : "اسأل عن السعر"}</span></div>
           <a class="cr-b" href="${wa(msg(co, c))}" target="_blank" rel="noopener" aria-label="اطلب بطاقة ${co.name} فئة ${n(c.amount)} على واتساب">${WA}اطلبها</a></li>`).join("")}</ul>`
-      : `<div class="cr-e"><p>${S.saved ? "حالياً ماكو فئات متوفرة، راسلنا ونخبرك أول ما تتوفر." : "راسلنا ونگلك الفئات المتوفرة وأسعارها."}</p><a class="cr-b" href="${wa(ask(co))}" target="_blank" rel="noopener">${WA}اسأل عن رصيد ${co.name}</a></div>`;
-    return `<article class="cr-co ${co.id} ${co.id === sel ? "sel" : ""}"><div class="cr-h">${SIM}<b>${co.name}</b>${list.length ? `<small>${list.length === 1 ? "فئة وحدة" : list.length === 2 ? "فئتين" : list.length < 11 ? list.length + " فئات" : list.length + " فئة"}</small>` : ""}</div>${body}</article>`;
+      : `<div class="cr-e"><p>${S.saved ? "حالياً ماكو فئات متوفرة، راسلنا ونخبرك أول ما تتوفر." : "راسلنا ونگلك الفئات المتوفرة وأسعارها."}</p><a class="cr-b" href="${wa(ask(co))}" target="_blank" rel="noopener">${WA}اسأل عن السعر</a></div>`;
+    return `<article class="cr-co ${co.id}"><div class="cr-h"><i>${SIM}</i><b>${co.name}</b>${list.length ? `<small>${list.length === 1 ? "فئة وحدة" : list.length === 2 ? "فئتين" : list.length < 11 ? list.length + " فئات" : list.length + " فئة"}</small>` : ""}</div>${body}</article>`;
   };
-  const draw = () => {
-    grid.innerHTML = COS.map(card).join("");
-    tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.co === sel));
-  };
-  tabs.onclick = e => { const b = e.target.closest("[data-co]"); if (b) { sel = b.dataset.co; draw(); } };
+  const draw = () => { grid.innerHTML = COS.map(card).join(""); };
   sec.querySelector(".cr-dir").addEventListener("click", () => { const b = document.querySelector('#order [data-tab="credit"]'); if (b) b.click(); });
 
   const after = document.getElementById("used") || document.getElementById("products") || document.getElementById("services");

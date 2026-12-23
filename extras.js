@@ -3,8 +3,8 @@
    الاثنين يتعبون من لوحة التحكم، وما يبينون للزبائن لحد ما ينحفظون هناك.
    ===================================================== */
 (function () {
-  const BASE = "https://firestore.googleapis.com/v1/projects/almas-store-60fb6/databases/(default)/documents/settings/", KEY = "key=AIzaSyCDIVfLST2dBZhFbFih2i2G_95eYQhgadE";
-  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const A = window.ALMAS, { esc } = A;
+  const BASE = A.API + "settings/", KEY = A.KEY;
   const get = (doc, mask) => fetch(BASE + doc + "?" + (mask ? "mask.fieldPaths=" + mask + "&" : "") + KEY).then(r => r.ok ? r.json() : null).then(j => (j && j.fields) || {}).catch(() => ({}));
   const str = f => (f && f.stringValue) || "";
 

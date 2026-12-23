@@ -5,8 +5,8 @@
    ===================================================== */
 (function () {
   const GOVS = ["ميسان", "بغداد", "البصرة", "ذي قار", "واسط", "بابل", "كربلاء", "النجف", "القادسية", "المثنى", "ديالى", "صلاح الدين", "كركوك", "نينوى", "الأنبار", "أربيل", "السليمانية", "دهوك", "حلبجة"];
-  const URL = "https://firestore.googleapis.com/v1/projects/almas-store-60fb6/databases/(default)/documents/settings/shipping?key=AIzaSyCDIVfLST2dBZhFbFih2i2G_95eYQhgadE";
-  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const A = window.ALMAS, { esc } = A;
+  const URL = `${A.API}settings/shipping?${A.KEY}`;
   const money = n => n === 0 ? "مجاني" : Number(n).toLocaleString("en-US") + " د.ع";
 
   // الواجهة العامة للسلة والمساعد
@@ -69,7 +69,7 @@
   const contact = document.getElementById("contact");
   contact.parentNode.insertBefore(sec, contact);
   const grid = sec.querySelector(".dgrid"), q = sec.querySelector("input");
-  const norm = s => String(s).replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, "").replace(/^ال/, "");
+  const norm = s => A.norm(s).replace(/\s+/g, "").replace(/^ال/, "");
 
   function draw() {
     if (!S.rates) { sec.style.display = "none"; return; }

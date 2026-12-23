@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var t;try{t=localStorage.getItem("almas-theme")}catch(e){}document.documentElement.setAttribute("data-theme",t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))})()</script>
+<title>ماكو هيج صفحة — شركة الماس</title>
+<meta name="description" content="الصفحة ما موجودة. دوّر بالموقع أو راسلنا على واتساب.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/page.css">
+<script src="/config.js"></script>
+<script src="/common.js"></script>
+<style>
+main{text-align:center}
+.big{margin:18px auto 4px;width:150px;color:var(--blue)}html[data-theme="dark"] .big{color:#8fe3f5}
+.big svg{width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+form{display:flex;gap:8px;max-width:460px;margin:22px auto 0}
+form input{flex:1;min-width:0;height:50px;padding:0 15px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:inherit;font:inherit;font-size:16px}
+form button{height:50px;padding:0 22px;border:0;border-radius:14px;background:var(--blue);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.ln{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:24px auto 0;max-width:520px}
+.ln a{padding:9px 17px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);font-weight:700}
+.wa{display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin-top:26px;padding:0 28px;border-radius:14px;background:#1a8f48;color:#fff;font-weight:800}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a href="/" class="brand"><img src="/logo-256.webp" alt="شعار شركة الماس">شركة الماس</a>
+</div></header>
+<main class="wrap">
+  <div class="big"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M34 22h52l22 27-48 51L12 49z"/><path d="M12 49h96M46 49l14 51 14-51M34 22l12 27 14-27 14 27 12-27" opacity=".45"/></svg></div>
+  <h1>ماكو هيج صفحة</h1>
+  <p class="muted">يمكن الرابط مكتوب غلط أو الصفحة تغيّر مكانها. دوّر على اللي تريده من هنا.</p>
+  <form action="/" method="get" role="search"><input type="search" name="q" placeholder="دوّر على منتج، مثلاً شاحن" aria-label="ابحث عن منتج" maxlength="60" required><button>بحث</button></form>
+  <nav class="ln" aria-label="أقسام الموقع"><a href="/">الرئيسية</a><a href="/#products">المنتجات</a><a href="/#used">أجهزة مستعملة</a><a href="/prices.html">أسعار التصليح</a><a href="/repair.html">تابع تصليح جهازك</a><a href="/track.html">تتبع طلبك</a><a href="/warranty.html">الضمان</a><a href="/#contact">تواصل معنا</a></nav>
+  <a class="wa" id="wa" href="/#contact" target="_blank" rel="noopener">راسلنا على واتساب</a>
+</main>
+<script>document.getElementById("wa").href = window.ALMAS.wa("مرحبا شركة الماس، فتحت رابط بالموقع وما اشتغل");</script>
+<script type="module" src="/store.js"></script>
+<script src="/hours.js"></script>
+<script src="/colors.js"></script>
+</body>
+</html>

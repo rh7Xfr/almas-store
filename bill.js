@@ -2,7 +2,8 @@
    رسم عروض الأسعار والفواتير صورة أو PDF بشعار المحل — شركة الماس
    تستخدمه اللوحة (admin.html) وصفحة الفاتورة (invoice.html).
    ===================================================== */
-const SHOP = { phone: "0772 239 0495", ig: "@ef34i", addr: "ميسان، قضاء قلعة صالح، مقابل محلات أبو عصام", hours: "يومياً من 9 الصبح لـ12 بالليل" };
+const CFG = window.ALMAS_CFG; // معلومات المحل من config.js
+const SHOP = { phone: window.ALMAS.phoneShow, ig: "@" + CFG.instagram, addr: CFG.address.replace(/ - /g, "، "), hours: "يومياً من 9 الصبح لـ12 بالليل" };
 export const phShow = p => { let d = String(p || "").replace(/\D/g, "").replace(/^00/, ""); if (d.startsWith("964")) d = "0" + d.slice(3); return /^07\d{9}$/.test(d) ? `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}` : String(p || ""); };
 export const billDay = s => s ? new Date(s + "T12:00:00Z").toLocaleDateString("ar-IQ-u-nu-latn", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "";
 
