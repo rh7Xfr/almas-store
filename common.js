@@ -95,6 +95,21 @@
   window.addEventListener("error", e => { if (e.message) A.report(e.message, `${e.filename || ""}:${e.lineno || 0}`); });
   window.addEventListener("unhandledrejection", e => { const r = e.reason; A.report("Promise: " + ((r && (r.message || r.code)) || r || "؟"), (String((r && r.stack) || "").match(/https?:\/\/[^\s)]+/) || [""])[0]); });
 
+  /* ---------- إذا ملف ما وصل من النت (نت ضعيف): نعيد تحميله مرة وحدة، وباقي الأقسام تشتغل بدونه ---------- */
+  const no = () => "", none = () => [];
+  Object.assign(A, { // بدائل فارغة لدوال shop.js و hours.js، وتتبدل وحدها من يوصل الملف
+    icons: {}, favs: none, isFav: () => false, heart: no, setFavs: no, paintFav: no, recent: none, see: no, strip: no, prune: no, cmp: none, cmpBtn: no, cmpUrl: () => "/compare.html", paintCmp: no,
+    SPECS: [], specHTML: no, device: () => null, setDevice: no, modelMap: () => ({}), devicePicker: no, accFor: none, video: () => null, videoSlide: no, openWa: url => window.open(url, "_blank")
+  });
+  window.addEventListener("error", e => {
+    const t = e.target, u = t && t.src; if (!u || t.dataset.again || !u.startsWith(location.origin + "/") || !/^(IMG|SCRIPT)$/.test(t.tagName)) return;
+    t.dataset.again = 1; const v = u + (u.includes("?") ? "&" : "?") + "r=1";
+    setTimeout(() => {
+      if (t.tagName === "IMG") { t.src = v; return; }
+      const s = document.createElement("script"); if (t.type) s.type = t.type; s.dataset.again = 1; s.src = v; s.onload = () => window.dispatchEvent(new Event("almas:device")); document.body.appendChild(s);
+    }, 1500);
+  }, true);
+
   /* ---------- تحليلات Vercel الرسمية: بدون كوكيز، والرابط ينبعث بدون اللي وره علامة الاستفهام ---------- */
   const PRIV = /^\/(admin|invoice)/.test(location.pathname);
   // بس إذا الموقع على Vercel. أي استضافة ثانية عدها تحليلاتها
