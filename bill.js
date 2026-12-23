@@ -20,7 +20,7 @@ export const invSpec = d => { const ref = invRef(d), at = invStamp(d); return { 
   kv: [...(d.n ? [["رقم الفاتورة", String(d.n), true]] : []), ["التاريخ", at.day, true], ...(at.time ? [["الوقت", at.time]] : []), ...(ref ? [[...ref, true]] : []), ["الدفع", invState(d)]] }; };
 
 // الرسم: صفحة A4، والعرض الطويل ينقسم على صفحات
-const LOGO = new Image(); LOGO.src = "/logo.png"; const FN = s => `${s}px "IBM Plex Sans Arabic", Cairo, sans-serif`;
+const LOGO = new Image(); LOGO.src = "/logo-mark.png"; const FN = s => `${s}px "IBM Plex Sans Arabic", Cairo, sans-serif`;
 // q: { title, sub, name, no, to, phone, kv: [[العنوان, القيمة, ltr]], items: [{ n, q, p }], rows: [[العنوان, المبلغ]], total, notes }
 export async function drawBill(q, K = 1.5) {
   await Promise.all(["400", "600", "700"].flatMap(w => ["IBM Plex Sans Arabic", "Cairo"].map(f => document.fonts.load(`${w} 30px "${f}"`, "عرض 123")))).catch(() => {}); try { await LOGO.decode(); } catch {}

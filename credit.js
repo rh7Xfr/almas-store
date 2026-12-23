@@ -9,20 +9,20 @@
   const COS = [{ id: "asiacell", name: "آسياسيل" }, { id: "zain", name: "زين" }];
   const n = x => Number(x).toLocaleString("en-US");
   const int = f => f ? ("integerValue" in f ? Number(f.integerValue) : "doubleValue" in f ? f.doubleValue : null) : null;
-  const wa = A.wa;
-  const msg = (co, c) => `مرحبا شركة الماس 👋\nأريد بطاقة رصيد:\nالشركة: ${co.name}\nالفئة: ${n(c.amount)}${c.price != null ? `\nالسعر: ${n(c.price)} د.ع` : "\nشكد سعرها؟"}`;
+  const wa = A.wa, am = c => c.cur === "USD" ? n(c.amount) + "$" : n(c.amount); // فئة مثل «5$» ما إلها علاقة بالسعر بالدينار
+  const msg = (co, c) => `مرحبا شركة الماس 👋\nأريد بطاقة رصيد:\nالشركة: ${co.name}\nالفئة: ${am(c)}${c.price != null ? `\nالسعر: ${n(c.price)} د.ع` : "\nشكد سعرها؟"}`;
   const ask = co => `مرحبا شركة الماس 👋\nأريد رصيد ${co.name}، شنو الفئات المتوفرة وشكد أسعارها؟`;
 
   // متاح للمساعد الآلي هم
-  const S = window.ALMAS_CREDIT = { COS, saved: false, cards: {}, wa, msg, ask };
+  const S = window.ALMAS_CREDIT = { COS, saved: false, cards: {}, wa, msg, ask, am };
   S.ready = fetch(URL).then(r => r.ok ? r.json() : null).then(j => {
     const m = j?.fields?.cards?.mapValue?.fields;
     if (!m) return;
     S.saved = true;
     COS.forEach(co => {
       S.cards[co.id] = (m[co.id]?.arrayValue?.values || []).map(v => v.mapValue?.fields || {})
-        .map(f => ({ amount: int(f.amount), price: int(f.price), on: f.on ? f.on.booleanValue : true }))
-        .filter(c => c.amount && c.on).sort((a, b) => a.amount - b.amount);
+        .map(f => ({ amount: int(f.amount), price: int(f.price), cur: f.cur ? f.cur.stringValue : "IQD", on: f.on ? f.on.booleanValue : true }))
+        .filter(c => c.amount && c.on).sort((a, b) => a.cur === b.cur ? a.amount - b.amount : a.cur === "USD" ? -1 : 1);
     });
   }).catch(() => {});
 
@@ -49,7 +49,7 @@
   .cr-l li{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
   .cr-l li:last-child{border-bottom:0}
   .cr-a{flex:1;min-width:0;line-height:1.35}
-  .cr-a b{display:block;font-size:1.15rem;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+  .cr-a b{display:block;text-align:end;font-size:1.15rem;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
   .cr-a span{font-size:.85rem;color:var(--muted)}
   .cr-a span i{font-style:normal;font-weight:800;color:var(--blue)}
   .cr-b{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--wa);color:#fff;font-weight:800;font-size:.92rem}
@@ -80,8 +80,8 @@
   const card = co => {
     const list = S.cards[co.id] || [];
     const body = list.length
-      ? `<ul class="cr-l">${list.map(c => `<li><div class="cr-a"><b>${n(c.amount)}</b><span>${c.price != null ? `السعر <i>${n(c.price)} د.ع</i>` : "اسأل عن السعر"}</span></div>
-          <a class="cr-b" href="${wa(msg(co, c))}" target="_blank" rel="noopener" aria-label="اطلب بطاقة ${co.name} فئة ${n(c.amount)} على واتساب">${WA}اطلبها</a></li>`).join("")}</ul>`
+      ? `<ul class="cr-l">${list.map(c => `<li><div class="cr-a"><b dir="ltr">${am(c)}</b><span>${c.price != null ? `السعر <i>${n(c.price)} د.ع</i>` : "اسأل عن السعر"}</span></div>
+          <a class="cr-b" href="${wa(msg(co, c))}" target="_blank" rel="noopener" aria-label="اطلب بطاقة ${co.name} فئة ${am(c)} على واتساب">${WA}اطلبها</a></li>`).join("")}</ul>`
       : `<div class="cr-e"><p>${S.saved ? "حالياً ماكو فئات متوفرة، راسلنا ونخبرك أول ما تتوفر." : "راسلنا ونگلك الفئات المتوفرة وأسعارها."}</p><a class="cr-b" href="${wa(ask(co))}" target="_blank" rel="noopener">${WA}اسأل عن السعر</a></div>`;
     return `<article class="cr-co ${co.id}"><div class="cr-h"><i>${SIM}</i><b>${co.name}</b>${list.length ? `<small>${list.length === 1 ? "فئة وحدة" : list.length === 2 ? "فئتين" : list.length < 11 ? list.length + " فئات" : list.length + " فئة"}</small>` : ""}</div>${body}</article>`;
   };

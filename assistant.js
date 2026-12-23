@@ -87,7 +87,7 @@
   const M = box.querySelector(".ai-m"), Q = box.querySelector(".ai-q"), F = box.querySelector(".ai-f"), I = F.querySelector("input");
 
   const QUICK = ["العروض", "أسعار التصليح", "تتبع طلبي", "تابع جهازي", "أجهزة مستعملة", "رصيد وبطاقات", "أوقات الدوام", "العنوان", "التوصيل", "كيف أطلب؟", "أكلم موظف"];
-  Q.innerHTML = QUICK.map(q => `<button type="button">${q}</button>`).join("");
+  Q.innerHTML = QUICK.map(q => `<button type="button" data-q="${q}">${q}</button>`).join("");
 
   const add = (html, who = "bot") => { const d = document.createElement("div"); d.className = "b " + who; d.innerHTML = html; M.appendChild(d); M.scrollTop = M.scrollHeight; return d; };
   const waBtn = (m, t = "كلمنا على واتساب") => `<a class="wa" href="${wa(m)}" target="_blank" rel="noopener">💬 ${t}</a>`;
@@ -105,14 +105,20 @@
   // الرابط اللي يودي لقسم بنفس الصفحة يسد المحادثة، لأنها تغطي الشاشة بالتلفون
   box.addEventListener("click", e => { if (e.target.closest('a[href^="/#"],a[href^="#"]')) close(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && box.classList.contains("on")) close(); });
-  Q.onclick = e => { const b = e.target.closest("button"); if (b) ask(b.textContent); };
+  Q.onclick = e => { const b = e.target.closest("button"); if (b) ask(b.dataset.q); };
   F.onsubmit = e => { e.preventDefault(); const t = I.value.trim(); if (!t) return; I.value = ""; ask(t); };
 
+  // سؤال بالإنكليزي أو الكوردي: نضيف كلمته بالعربي حتى الردود الجوه تفهمه
+  const WORDS = [["عروض", /\b(offers?|discounts?|sales?|deals?)\b|ئۆفەر|داشکاندن/i], ["تصليح", /\b(repairs?|fix(ed)?|broken?|crack(ed)?)\b|چاککردنەوە|شکا/i], ["شاشه", /\b(screen|display|lcd)\b|شاشە/i], ["بطاري", /\bbatter(y|ies)\b|پاتری|باتری/i], ["منفذ", /\bcharging port\b|شوێنی شەحن/i], ["سعر", /\b(prices?|cost|how much)\b|نرخ|بەچەند/i],
+    ["ضمان", /\b(warranty|guarantee)\b|گەرەنتی/i], ["تتبع", /\b(my order|track(ing)? order|order status|where is my order)\b|داواکارییەکەم/i], ["تابع", /\b(my (device|phone|repair)|track|receipt)\b|ئامێرەکەم|پسوڵە/i], ["دوام", /\b(open(ing)?|hours?|close[ds]?|time)\b|کاتژمێر|کراوە|داخراو|کاتی کار/i], ["عنوان", /\b(address|location|where|map)\b|ناونیشان|لە کوێ|نەخشە/i],
+    ["توصيل", /\b(deliver(y)?|shipping|ship)\b|گەیاندن/i], ["مستعمل", /\b(used|second ?hand)\b|بەکارهاتوو/i], ["رصيد", /\b(credit|top.?up|recharge|cards?)\b|باڵانس|کارت/i], ["رصيد اسيا", /\basia ?cell\b|ئاسیاسێڵ/i], ["رصيد زين", /\bzain\b|زەین/i], ["فاتور", /\binvoices?\b/i], ["نقاط", /\b(points|loyalty)\b|خاڵ/i], ["شاحن", /\bchargers?\b|شەحنکەر/i], ["كفر", /\b(cases?|covers?)\b|کەڤەر/i], ["سماع", /\b(headphones?|earphones?|earbuds?|airpods?)\b|هێدفۆن/i], ["كيبل", /\bcables?\b|کێبڵ/i], ["باوربانك", /\bpower ?banks?\b|پاوەربانک/i], ["لاصق", /\bprotectors?\b/i],
+    ["اطلب", /\b(order|buy)\b|داوا بکەم|بکڕم/i], ["اتصل", /\b(contact|call|human|person|agent|phone number)\b|پەیوەندی|کارمەند/i], ["شكرا", /\b(thanks?|thank you)\b|سوپاس/i], ["هلا", /^\s*(hi|hello|hey)\b|سڵاو|سلاو/i], ["بغداد", /\bbaghdad\b|بەغدا/i], ["البصرة", /\bbasra\b|بەسرە/i], ["أربيل", /\berbil\b|هەولێر/i], ["السليمانية", /\bsula[iy]m/i], ["دهوك", /\bduhok\b|دهۆک/i], ["ميسان", /\bmaysan\b|مەیسان/i]];
+  const foreign = s => { const l = window.ALMAS_I18N && window.ALMAS_I18N.lang; if (!l || l === "ar") return s; const h = WORDS.filter(([, r]) => r.test(s)).map(w => w[0]); return h.length ? s + " " + h.join(" ") : s; };
   async function ask(text) {
     add(esc(text), "me");
     const ty = add(`<i></i><i></i><i></i>`); ty.classList.add("typing");
     let html;
-    try { html = await reply(text); } catch { html = `صار خلل بسيط بالاتصال 😅\nجرب مرة ثانية، أو كلمنا مباشرة:${contacts()}`; }
+    try { html = await reply(foreign(text)); } catch { html = `صار خلل بسيط بالاتصال 😅\nجرب مرة ثانية، أو كلمنا مباشرة:${contacts()}`; }
     await new Promise(r => setTimeout(r, 450));
     ty.remove(); add(html);
   }
@@ -210,10 +216,10 @@
       const link = `<a href="/#credit" onclick="document.querySelector('.ai .x').click()">شوف كل الفئات والأسعار ←</a>`;
       if (C && crCo) {
         const co = C.COS.find(c => c.id === crCo), list = C.cards[crCo] || [];
-        const am = (t.replace(/,/g, "").match(/\d+/) || [])[0], amt = am ? (Number(am) < 1000 ? Number(am) * 1000 : Number(am)) : null, one = list.find(c => c.amount === amt);
+        const am = (t.replace(/,/g, "").match(/\d+/) || [])[0], amt = am ? (Number(am) < 1000 ? Number(am) * 1000 : Number(am)) : null, one = list.find(c => c.cur === "USD" && c.amount === Number(am)) || list.find(c => c.cur !== "USD" && c.amount === amt);
         const go = (m, l) => `<a class="wa" href="${C.wa(m)}" target="_blank" rel="noopener">💬 ${l}</a>`;
-        if (one) return `📶 بطاقة <b>${co.name}</b> فئة <b>${num(one.amount)}</b>${one.price != null ? `\nالسعر: <b>${num(one.price)} د.ع</b>` : ""}\n${go(C.msg(co, one), "اطلبها على واتساب")}`;
-        if (list.length) return `📶 فئات <b>${co.name}</b> المتوفرة:${list.map(c => `<div class="row"><span>${num(c.amount)}</span><span><b>${c.price != null ? num(c.price) + " د.ع" : "اسأل"}</b></span></div>`).join("")}\n${link}`;
+        if (one) return `📶 بطاقة <b>${co.name}</b> فئة <b dir="ltr">${C.am(one)}</b>${one.price != null ? `\nالسعر: <b>${num(one.price)} د.ع</b>` : ""}\n${go(C.msg(co, one), "اطلبها على واتساب")}`;
+        if (list.length) return `📶 فئات <b>${co.name}</b> المتوفرة:${list.map(c => `<div class="row"><span dir="ltr">${C.am(c)}</span><span><b>${c.price != null ? num(c.price) + " د.ع" : "اسأل"}</b></span></div>`).join("")}\n${link}`;
         return `📶 عدنا رصيد <b>${co.name}</b>. راسلنا ونگلك الفئات المتوفرة وأسعارها:${contacts(`مرحبا شركة الماس، أريد أسأل عن رصيد ${co.name}`)}`;
       }
       return `📶 عدنا رصيد وبطاقات آسياسيل وزين.\nاكتبلي الشركة والفئة، مثلاً: «كارت زين 10»\n${link}`;

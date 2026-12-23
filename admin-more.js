@@ -2,9 +2,9 @@
    اللوحة: الملخص والنسخة الاحتياطية، العطل، المتابعة (الزبائن والسجل والأخطاء)،
    ووصل التصليح للطباعة وصور استلام الجهاز.
    ===================================================== */
-import { $, A, C, bus, db, ic, esc, fmt, cnt, empty, oops, toast, ask, go, can, any, when, phShow, phDigits, shrink, RS, SETUP, setPF, setFilter, trash, loadRepairs, onRepairSaved, isOwner, items, used, offers, prices, reps, rvs, orders, invs, fx } from "/admin.js";
+import { $, A, C, bus, db, ic, esc, fmt, cnt, empty, oops, toast, ask, go, can, any, when, phShow, phDigits, shrink, RS, SETUP, setPF, setFilter, trash, loadRepairs, onRepairSaved, renderRepairs, intlOf, toldAt, isOwner, items, used, offers, prices, reps, rvs, orders, invs, fx } from "/admin.js";
 import { collection, doc, getDocs, getDoc, setDoc, deleteDoc, writeBatch, query, orderBy, limit, serverTimestamp, logIt, diff } from "/admin-log.js";
-import { down } from "/bill.js"; import { qrSVG } from "/qr.js"; import { openPrint } from "/print.js"; import { modal, toCSV, productRows, fxDays, runBatches } from "/admin-shop.js";
+import { down } from "/bill.js"; import { qrSVG } from "/qr.js"; import { openPrint } from "/print.js"; import { modal, toCSV, productRows, fxDays, runBatches } from "/admin-shop.js"; import { moneyBackup } from "/admin-money.js";
 
 /* ---------- الملخص ---------- */
 let worksN = null, holidays = null, errs = null;
@@ -30,15 +30,16 @@ function drawHome() {
 $("hm").onclick = e => { const b = e.target.closest("[data-hm]"); if (b) ACT[b.dataset.hm]?.(); };
 bus.addEventListener("data", paintHome); bus.addEventListener("fx", paintHome); bus.addEventListener("go", e => { if (e.detail.t === "home") drawHome(); if (e.detail.t === "watch") openWatch(WT[e.detail.sub] ? e.detail.sub : wt, true); if (e.detail.t === "hours") drawHours(); });
 bus.addEventListener("signed", async () => {
-  $("hm-pa").innerHTML = any("products", "repairs", "prices") ? `<button class="btn btn-g" id="hm-bk">${ic("down")}نسخة احتياطية</button>` : ""; if ($("hm-bk")) $("hm-bk").onclick = () => bakM.on(); drawHome();
+  $("hm-pa").innerHTML = any("products", "repairs", "prices") ? `<button class="btn btn-g" id="hm-bk">${ic("down")}نسخة احتياطية</button>` : ""; if ($("hm-bk")) $("hm-bk").onclick = () => { $("bk-own").hidden = !isOwner; bakM.on(); }; drawHome();
   if (can("works")) try { worksN = (await getDocs(query(collection(db, "works"), limit(1)))).docs.length; } catch {} loadHours(); if (can("err")) loadErrs(); paintHome();
 });
 
 /* ---------- النسخة الاحتياطية ---------- */
-const bakM = modal("bamodal", "نسخة احتياطية", `<p class="note">نزّلها كل فترة وخليها بمكان أمين، لأن بيها أسماء الزبائن وأرقامهم.</p><div class="pl"><div class="pr-row"><div class="t"><b>ملف واحد كامل</b><small>JSON: المنتجات بصورها، المستعمل، أسعار التصليح، وأجهزة التصليح</small></div><button class="btn btn-p btn-s" data-bk="json">${ic("down")}نزّل</button></div><div class="pr-row"><div class="t"><b>المنتجات</b><small>CSV لـExcel، وتگدر تعدله وترجع تستورده</small></div><button class="btn btn-g btn-s" data-bk="products">${ic("down")}نزّل</button></div><div class="pr-row"><div class="t"><b>أسعار التصليح</b><small>CSV لـExcel</small></div><button class="btn btn-g btn-s" data-bk="prices">${ic("down")}نزّل</button></div><div class="pr-row"><div class="t"><b>أجهزة التصليح</b><small>CSV لـExcel</small></div><button class="btn btn-g btn-s" data-bk="repairs">${ic("down")}نزّل</button></div></div>`, "");
-$("bamodal").addEventListener("click", e => {
+const bakM = modal("bamodal", "نسخة احتياطية", `<p class="note">نزّلها كل فترة وخليها بمكان أمين، لأن بيها أسماء الزبائن وأرقامهم.</p><div class="pl"><div class="pr-row"><div class="t"><b>ملف واحد كامل</b><small>JSON: المنتجات بصورها، المستعمل، أسعار التصليح، وأجهزة التصليح<span id="bk-own" hidden>، ومبيعات المحل والديون وأسعار الشراء</span></small></div><button class="btn btn-p btn-s" data-bk="json">${ic("down")}نزّل</button></div><div class="pr-row"><div class="t"><b>المنتجات</b><small>CSV لـExcel، وتگدر تعدله وترجع تستورده</small></div><button class="btn btn-g btn-s" data-bk="products">${ic("down")}نزّل</button></div><div class="pr-row"><div class="t"><b>أسعار التصليح</b><small>CSV لـExcel</small></div><button class="btn btn-g btn-s" data-bk="prices">${ic("down")}نزّل</button></div><div class="pr-row"><div class="t"><b>أجهزة التصليح</b><small>CSV لـExcel</small></div><button class="btn btn-g btn-s" data-bk="repairs">${ic("down")}نزّل</button></div></div>`, "");
+$("bamodal").addEventListener("click", async e => {
   const k = e.target.closest("[data-bk]")?.dataset.bk; if (!k) return; const d = new Date(Date.now() + 108e5).toISOString().slice(0, 10), day = s => s ? new Date(s * 1000 + 108e5).toISOString().slice(0, 16).replace("T", " ") : "", plain = o => JSON.parse(JSON.stringify(o, (key, v) => v && typeof v === "object" && typeof v.seconds === "number" ? new Date(v.seconds * 1000).toISOString() : v));
-  if (k === "json") down(new Blob([JSON.stringify(plain({ store: C.full, date: new Date().toISOString(), products: items, deleted: trash, usedDevices: used, repairPrices: prices, repairs: reps }), null, 1)], { type: "application/json" }), `نسخة الماس ${d}.json`);
+  let own = {}; if (k === "json") try { own = await moneyBackup(); } catch (er) { toast("ما نزلت: " + (er.code || er.message)); return; }
+  if (k === "json") down(new Blob([JSON.stringify(plain({ store: C.full, date: new Date().toISOString(), products: items, deleted: trash, usedDevices: used, repairPrices: prices, repairs: reps, ...own }), null, 1)], { type: "application/json" }), `نسخة الماس ${d}.json`);
   if (k === "products") down(toCSV(productRows(items)), `منتجات الماس ${d}.csv`); if (k === "prices") down(toCSV([["الماركة", "الموديل", "الشاشة تجاري", "الشاشة أصلي", "البطارية تجاري", "البطارية أصلي", "منفذ الشحن تجاري", "منفذ الشحن أصلي"], ...prices.map(p => [p.brand, p.model, p.screenC, p.screenO, p.batteryC, p.batteryO, p.portC, p.portO])]), `أسعار التصليح ${d}.csv`);
   if (k === "repairs") down(toCSV([["رقم الوصل", "الجهاز", "العطل", "الحالة", "السعر", "الزبون", "الهاتف", "تاريخ الاستلام", "آخر تحديث", "حالة الجهاز عند الاستلام"], ...reps.map(r => [r.no, r.device, r.issue, RS[r.status], r.price, r.name, phDigits(r.phone), day(r.created?.seconds), day(r.updated?.seconds), r.intake?.note])]), `أجهزة التصليح ${d}.csv`); toast("نزلت النسخة ✓");
 });
@@ -85,11 +86,26 @@ $("wt").onclick = async e => {
   try { if (q) { await deleteDoc(doc(db, "counts", q.dataset.qx)); stats = stats.filter(s => s.id !== q.dataset.qx); drawStat(); } if (x) { x.disabled = true; const g = groups(errs)[+x.dataset.ex]; await runBatches(g.l.map(y => b => b.delete(doc(db, "errors", y.id)))); toast("انشال الخطأ ✓"); await loadErrs(); } } catch (er) { toast("ما صار: " + (er.code || er.message)); if (x) x.disabled = false; }
 };
 
+/* ---------- «جهازك جاهز»: رسالة واتساب للزبون ---------- */
+// بدون إيموجي، لأن بعض الأجهزة تطلعها رموز مكسورة. ونص مقطوع بنص رمز يتصلح قبل ما ينرسل
+const whole = s => { s = String(s || "").replace(/[\u200e\u200f\u2066-\u2069\ufffd]/g, ""); return s.toWellFormed ? s.toWellFormed().replace(/\ufffd/g, "") : s.replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, ""); };
+const readyMsg = r => whole(`مرحبا${r.name ? " " + r.name.trim() : ""}،\nجهازك جاهز للاستلام من ${C.full}.\n\nالجهاز: ${r.device}\nرقم الوصل: ${r.no}${r.price ? `\nالسعر النهائي: ${Number(r.price).toLocaleString("en-US")} دينار` : ""}\nالدوام: ${C.hours}\n\nتابع جهازك من هذا الرابط:\n${C.site}/repair.html?no=${encodeURIComponent(r.no)}`);
+const rdM = modal("rdmodal", "الجهاز جاهز", `<p class="note" id="rd-p" style="margin:12px 0"></p><div class="wmsg" id="rd-m" dir="rtl"></div><p class="warnb" id="rd-w" hidden></p>`, `<a class="btn btn-w" id="rd-go" target="_blank" rel="noopener" style="flex:1">${ic("chat")}افتح واتساب الزبون</a>`);
+let rdNo = null;
+function openReady(no) {
+  const r = reps.find(x => x.no === no); if (!r) return; rdNo = no; const to = intlOf(r.phone), ok = /^9647\d{9}$/.test(to), msg = readyMsg(r), w = [!r.phone ? "ما مكتوب رقم هاتف الزبون بالوصل. ضيفه من «تعديل» حتى تگدر تبلغه." : !ok ? `رقم الهاتف (${r.phone}) مو رقم عراقي صحيح. صلحه من «تعديل».` : "", !r.price ? "ما كاتب السعر النهائي، فالرسالة تروح بدونه." : ""].filter(Boolean);
+  $("rd-p").textContent = toldAt(r) ? `بلّغته ${when(toldAt(r))}. تگدر تدزها مرة ثانية.` : "هاي الرسالة تنفتح بواتساب الزبون، وإنت تضغط إرسال."; $("rd-m").textContent = msg; $("rd-w").hidden = !w.length; $("rd-w").textContent = w.join(" ");
+  $("rd-go").hidden = !ok; $("rd-go").href = ok ? `https://wa.me/${to}?text=${encodeURIComponent(msg)}` : "#"; rdM.on();
+}
+bus.addEventListener("repair-ready", e => openReady(e.detail));
+document.addEventListener("click", e => { const b = e.target.closest("[data-rdy]"); if (b) openReady(b.dataset.rdy); });
+$("rd-go").addEventListener("click", async () => { const no = rdNo, r = reps.find(x => x.no === no); rdM.off(); try { await setDoc(doc(db, "repairsPrivate", no), { told: serverTimestamp() }, { merge: true }); if (r) r.told = { seconds: Math.floor(Date.now() / 1000) }; renderRepairs(); toast("انحفظ وقت التبليغ ✓"); } catch (er) { toast("ما انحفظ وقت التبليغ: " + (er.code || er.message)); } });
+
 /* ---------- وصل التصليح للطباعة ---------- */
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-rp]"); if (!b) return; const r = reps.find(x => x.no === b.dataset.rp), w = openPrint("وصل تصليح " + b.dataset.rp); if (!w) { toast("المتصفح منع نافذة الطباعة، اسمح بالنوافذ لهذا الموقع"); return; }
   try {
-    const url = `${C.site}/repair.html?no=${encodeURIComponent(r.no)}`, qr = await qrSVG(url), s = r.created?.seconds || r.updated?.seconds || Date.now() / 1000, t = new Date(s * 1000 + 108e5).toISOString(), h = +t.slice(11, 13), L = `<img class="lo" src="${location.origin}/logo.png" alt="">`;
+    const url = `${C.site}/repair.html?no=${encodeURIComponent(r.no)}`, qr = await qrSVG(url), s = r.created?.seconds || r.updated?.seconds || Date.now() / 1000, t = new Date(s * 1000 + 108e5).toISOString(), h = +t.slice(11, 13), L = `<img class="lo" src="${location.origin}/logo-mark.png" alt="">`;
     const kv = (k, v) => v ? `<div class="kv"><span>${k}</span><b>${v}</b></div>` : "", war = `<div class="wr"><span>ملاحظة الضمان</span>${C.repairNote ? `<b>${esc(C.repairNote)}</b>` : `<i></i><i></i>`}</div>`;
     const copy = shop => `<section class="cp"><header>${L}<div><h1>${esc(C.name)}</h1><p>لتجارة إكسسوارات الهاتف</p></div><div class="no"><small>وصل تصليح</small><strong dir="ltr">${esc(r.no)}</strong></div></header>
       <div class="bd"><div class="inf">${kv("التاريخ", `<bdi dir="ltr">${t.slice(0, 10).replace(/-/g, "/")}</bdi>، ${h % 12 || 12}:${t.slice(14, 16)} ${h < 12 ? "ص" : "م"}`)}${shop ? kv("الزبون", esc(r.name || "")) + kv("الهاتف", r.phone ? `<bdi dir="ltr">${esc(phShow(r.phone))}</bdi>` : "") : ""}${kv("الجهاز", esc(r.device))}${kv("العطل", esc(r.issue || ""))}${kv("السعر التقريبي", r.price ? fmt(r.price) : "يتحدد بعد الفحص")}${kv("الحالة عند الاستلام", esc(r.intake?.note || ""))}${war}</div><div class="qr">${qr}<p>${shop ? "افتح حالة الجهاز" : "امسح الرمز وتابع جهازك"}</p></div></div>

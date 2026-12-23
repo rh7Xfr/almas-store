@@ -8,7 +8,7 @@
 - لوحة التحكم: https://almas-store-iq.pages.dev/admin.html
 - قاعدة البيانات وتسجيل الدخول: Firebase، مشروع `almas-store-60fb6`
 - الاستضافة: Cloudflare Pages (مشروع `almas-store-iq`)، وتتحدث وحدها من أي تغيير بـ GitHub
-- الرابط القديم https://almas-store-iq.vercel.app بعده شغال ويتحدث وياه
+- الرابط القديم https://almas-store-iq.vercel.app باقي على آخر نسخة نزلت عليه وما يتحدث بعد، لأن `vercel.json` موگف النشر عليه
 
 ## وين أغيّر الأشياء؟
 
@@ -58,28 +58,35 @@
 | `hours.js` | شريط العطلة، «مفتوح الآن»، ورسالة وقت الإغلاق |
 | `products.js` `used.js` `offers.js` `credit.js` `shipping.js` `works.js` `reviews.js` `location.js` `extras.js` | كل ملف قسم من أقسام الرئيسية |
 | `assistant.js` | المساعد الآلي |
+| `i18n.js` | اللغات: زر اللغة، وتبديل النص العربي بترجمته. لوحة التحكم ما تستخدمه |
+| `ar.json` `en.json` `ku.json` | نصوص الواجهة بنفس المفاتيح. حتى تصلح ترجمة كوردية أو إنكليزية، غيّر النص بـ `ku.json` أو `en.json`. نص `ar.json` لازم يبقى نفس المكتوب بالصفحة حرف بحرف، لأن الموقع يدور عليه |
+| `logo.png` `logo.webp` `logo-mark.png` `logo-256.webp` | اللوجو الكامل، والعلامة وحدها بدون كتابة للأحجام الصغيرة والفواتير |
 | `bill.js` | رسم الفواتير وعروض الأسعار صورة و PDF |
 | `qr.js` | رمز QR لوصل التصليح وملصقات الأسعار |
 | `print.js` | نافذة الطباعة (A5 و 80mm و A4) |
 | `poster.js` | صورة المنتج للستوري والمربع |
 
 ملفات اللوحة: `admin.html` (الهيكل)، `admin.css` (الشكل)، `admin.js` (الأساس وكل الأقسام القديمة)، `admin-shop.js` (الدولار، الاستيراد، الجملة، المحذوفات، الملصقات، صورة النشر)، `admin-more.js` (الملخص، النسخة الاحتياطية، العطل، المتابعة، وصل التصليح، صور الاستلام)، `admin-log.js` (سجل التعديلات).
+`admin-money.js`: مبيعات المحل ودفتر الديون وسعر الشراء والربح، للمالك بس.
 
 ## قاعدة البيانات (Firestore)
 
 الحقول اللي عليها ★ اختيارية، وإذا ما موجودة الموقع يشتغل بدونها.
 
 - **products**: `name`، `desc`، `price` (دينار)، `cat` (chargers, cases, audio, screen, phones, other)، `brand`، `tag`، `hidden`، `imgs`، `thumb`، `imgCount`، `created`، `updated`
-  - ★ `cur` ‏(IQD أو USD)، `usd` السعر بالدولار، `stock` الكمية، `out` نافذ، `models` الموديلات المتوافقة، `specs` ‏{mem, ram, screen, cpu, cam, bat}، `video`، `del` وقت الحذف (إذا موجود فالمنتج بالمحذوفات)
+  - ★ `cur` ‏(IQD أو USD)، `usd` السعر بالدولار، `stock` الكمية، `out` نافذ، `models` الموديلات المتوافقة، `specs` ‏{mem, ram, screen, cpu, cam, bat}، `video`، `tr` ترجمة الاسم والوصف ‏{en: {name, desc}, ku: {name, desc}}، `del` وقت الحذف (إذا موجود فالمنتج بالمحذوفات)
 - **usedDevices**: `model`، `storage`، `condition`، `battery`، `price`، `currency`، `warranty`، `status`، `pics`، `cover`، `picCount`، ★ `specs`، ★ `del`
 - **offers**: `title`، `desc`، `oldPrice`، `newPrice`، `currency`، `ends`، `active`، `cover`
 - **coupons**/{الكود}: `type`، `value`، `min`، `end`، `on`
 - **orders** و **orderTrack**/{رقم الطلب}: الطلب، وحالته للزبون بدون اسمه
 - **repairs**/{رقم الوصل} (عامة): `device`، `issue`، `price`، `status`، `history`، ★ `intake` (أكو صور استلام)
-- **repairsPrivate**/{رقم الوصل} (للوحة بس): `name`، `phone`، ★ `intake` ‏{key, n, note}
+- **repairsPrivate**/{رقم الوصل} (للوحة بس): `name`، `phone`، ★ `intake` ‏{key, n, note}، ★ `told` وقت ما تبلّغ الزبون إنه جهازه جاهز
 - **intake**/{رقم الوصل-آخر 4 أرقام}: `note`، `n`، والصور جوه بـ `pics/0..5`
 - **repairPrices**، **warranties**، **reviews**، **works** و **worksFull**، **quotes**، **invoices**، **counters**، **loyalty** و **loyaltyAdj**، **users**، **admins**
 - **settings**: `shipping`، `credit`، `location`، `warranty`، `loyalty`، `channel`، `about`، `works`، `fx` ‏{rate, step, at}، `holidays` ‏{list: [{from, to, a, b, why}]}
+- **debts** (للمالك بس): `name`، `phone`، `amount`، `paid` مجموع الدفعات، `done`، `pays` ‏[{a المبلغ, day, t}]، `day`، `note`، `sale` رقم البيعة إذا جاي من المبيعات
+- **sales** (للمالك بس): `pid` رقم المنتج أو فارغ، `name`، `price`، `qty`، `total`، `pay` ‏(cash أو debt)، `cost` سعر الشراء وقت البيع، `day`، `t`، `took` شكد نقص من المخزن، `debt`، `who`
+- **costs**/{رقم المنتج} (للمالك بس): `v` سعر الشراء، `cur`. محفوظ هنا ومو بالمنتج حتى ما يوصل لصفحات الزبائن
 - **counts**: عدادات بدون أي معلومة شخصية. `wa_المنتج`، `cart_المنتج`، `q_الكلمة`، وكل واحد بيه `n`
 - **log**: سجل التعديلات. `at`، `by`، `who`، `kind`، `name`، `act`، `ch` ‏[{f, a, b}]
 - **errors**: أخطاء الموقع. `msg`، `src`، `page`، `ua`، `at`

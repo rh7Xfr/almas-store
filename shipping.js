@@ -44,9 +44,9 @@
   .drow.home .pin{background:var(--blue);color:#fff}
   .dtag{display:inline-block;margin-inline-start:6px;font-size:.68rem;font-weight:800;padding:1px 8px;border-radius:999px;background:var(--blue);color:#fff;vertical-align:middle}
   .dsearch{max-width:420px;margin:0 auto 16px;position:relative}
-  .dsearch input{width:100%;border:1.5px solid var(--line);background:var(--card,#fff);color:inherit;border-radius:14px;padding:11px 40px 11px 14px;font:inherit;font-size:16px;outline:0}
+  .dsearch input{width:100%;border:1.5px solid var(--line);background:var(--card,#fff);color:inherit;border-radius:14px;padding-block:11px;padding-inline:40px 14px;font:inherit;font-size:16px;outline:0}
   .dsearch input:focus{border-color:var(--blue)}
-  .dsearch svg{position:absolute;top:50%;right:13px;transform:translateY(-50%);width:19px;height:19px;color:var(--muted)}
+  .dsearch svg{position:absolute;top:50%;inset-inline-start:13px;transform:translateY(-50%);width:19px;height:19px;color:var(--muted)}
   .dnote{max-width:1000px;margin:16px auto 0;text-align:center;color:var(--muted);font-size:.85rem;line-height:1.8}
   html[data-theme="dark"] .drow{background:#111c2c;border-color:#22354d}
   html[data-theme="dark"] .drow b{color:#e4ecf6}

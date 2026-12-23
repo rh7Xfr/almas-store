@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <script>(function(){var t;try{t=localStorage.getItem("almas-theme")}catch(e){}document.documentElement.setAttribute("data-theme",t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))})()</script>
+<script src="/i18n.js"></script>
 <title>أسعار التصليح — شركة الماس</title>
 <meta name="description" content="أسعار تبديل الشاشة والبطارية ومنفذ الشحن لكل الماركات والموديلات، تجاري وأصلي — شركة الماس، ميسان.">
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -20,12 +21,12 @@ html[data-theme="dark"]{--org:#f2c14e;--orgbg:#2e2510;--ok:#7fe0a6;--okbg:#10291
 .wrap{max-width:980px;margin:0 auto;padding:0 16px}
 html[data-theme="dark"] .brand,html[data-theme="dark"] .bh h2,html[data-theme="dark"] td.m,html[data-theme="dark"] .mc b{color:#e4ecf6}
 .hero{background:linear-gradient(160deg,var(--navy),#0e4a8a 60%,#1784b8);color:#fff;padding:30px 0 64px;text-align:center}
-.hero h1{font-size:1.6rem}
+.hero h1{font-size:1.6rem;color:#fff}
 .hero p{opacity:.85}
 .tools{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 14px 34px -18px rgba(10,47,92,.45);margin-top:-44px;position:relative}
 .search{position:relative}
-.search svg{position:absolute;top:50%;right:14px;transform:translateY(-50%);width:20px;height:20px;color:var(--muted)}
-.search input{width:100%;font:inherit;font-size:1rem;padding:12px 44px 12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text)}
+.search svg{position:absolute;top:50%;inset-inline-start:14px;transform:translateY(-50%);width:20px;height:20px;color:var(--muted)}
+.search input{width:100%;font:inherit;font-size:1rem;padding-block:12px;padding-inline:44px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text)}
 .search input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(31,181,212,.18)}
 .chips{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -49,9 +50,9 @@ th.c,td.c{color:var(--org)}
 th.o,td.o{color:var(--ok)}
 td.c{background:color-mix(in srgb,var(--orgbg) 55%,transparent)}
 td.o{background:color-mix(in srgb,var(--okbg) 55%,transparent)}
-td.m{text-align:right;font-weight:800;color:var(--navy);white-space:nowrap;padding-right:14px}
-th.grp{border-right:1px solid var(--line)}
-td.gs{border-right:1px solid var(--line)}
+td.m{text-align:start;font-weight:800;color:var(--navy);white-space:nowrap;padding-inline-start:14px}
+th.grp{border-inline-start:1px solid var(--line)}
+td.gs{border-inline-start:1px solid var(--line)}
 tbody tr:last-child td{border-bottom:0}
 td .na{color:var(--muted);font-weight:400}
 .cards{display:none}

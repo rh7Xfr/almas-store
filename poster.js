@@ -7,7 +7,7 @@ const img = u => new Promise(r => { if (!u) return r(null); const i = new Image(
 // p: {name, price, old, image}. الاسم الطويل ينزل على سطرين أو ثلاثة ويصغر، فما ينقص منه شي
 export async function drawPoster(p, square) {
   await Promise.all(["400", "600", "700"].flatMap(w => ["IBM Plex Sans Arabic", "Cairo"].map(f => document.fonts.load(`${w} 40px "${f}"`, "شاحن 123")))).catch(() => {});
-  const [pic, logo] = await Promise.all([img(p.image), img("/logo.png")]), W = 1080, H = square ? 1080 : 1920, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"), M = 70, cx = W / 2;
+  const [pic, logo] = await Promise.all([img(p.image), img("/logo-mark.png")]), W = 1080, H = square ? 1080 : 1920, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"), M = 70, cx = W / 2;
   const cut = (l, t, w, h, k) => { x.beginPath(); [[k, 0], [w - k, 0], [w, k], [w, h - k], [w - k, h], [k, h], [0, h - k], [0, k]].forEach(([a, b], i) => x[i ? "lineTo" : "moveTo"](l + a, t + b)); x.closePath(); };
   const font = (s, w = 700) => { x.font = `${w} ${s}px ${FN}`; }, T = (t, px, py, s, o = {}) => { font(s, o.w); x.fillStyle = o.c || "#fff"; x.textAlign = o.a || "center"; x.direction = o.d || "rtl"; x.textBaseline = "alphabetic"; x.fillText(t, px, py); return x.measureText(t).width; };
   const wrap = (t, w) => { const out = []; let l = ""; t.split(/\s+/).forEach(k => { const n = l ? l + " " + k : k; if (x.measureText(n).width > w && l) { out.push(l); l = k; } else l = n; }); out.push(l); return out; };

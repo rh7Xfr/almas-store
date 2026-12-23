@@ -53,7 +53,7 @@ const PG = [["الشغل اليومي", { orders: "الطلبات", repairs: "ا
   ["صلاحيات المالك", { del: "حذف الطلبات ووصولات الصيانة", admins: "إضافة وحذف المشرفين وتغيير صلاحياتهم" }]];
 const SENS = ["del", "admins"], PN = Object.assign({}, ...PG.map(g => g[1])), SECT = Object.keys(PN).filter(k => !SENS.includes(k) && !["fx", "stat", "log", "err"].includes(k));
 const PRE = [["مثل المالك", Object.keys(PN)], ["الطلبات والزبائن", ["orders", "cust", "quote", "inv"]], ["الصيانة", ["repairs", "prices", "war", "works", "inv"]], ["المنتجات والعروض", ["products", "offers", "used"]]];
-const hasP = (p, k) => p ? !!(p.all || p[k]) : !SENS.includes(k), VIRT = { home: () => true, watch: () => any("stat", "log", "err") }, can = k => VIRT[k] ? VIRT[k]() : isOwner || hasP(perms, k), any = (...ks) => ks.some(can);
+const hasP = (p, k) => p ? !!(p.all || p[k]) : !SENS.includes(k), VIRT = { home: () => true, watch: () => any("stat", "log", "err"), sales: () => isOwner, debts: () => isOwner }, can = k => VIRT[k] ? VIRT[k]() : isOwner || hasP(perms, k), any = (...ks) => ks.some(can);
 const seeLoy = () => any("loyal", "cust"); // يشوف الطلبات والتصليح والسجل كله، فيگدر يحسب الرصيد
 const permSig = p => p ? Object.keys(p).filter(k => p[k]).sort().join() : "old";
 function applyPerms() {
@@ -226,6 +226,8 @@ async function loadRepairs() {
     repsOk = true; renderRepairs(); syncLoy(); loyPaint();
   } catch (e) { $("rlist").innerHTML = oops(e); }
 }
+// وقت ما تبلّغ الزبون بالواتساب إنه جهازه جاهز. إذا رجع الجهاز للتصليح وصار جاهز مرة ثانية، التبليغ القديم ما ينحسب
+const toldAt = r => { const h = (r.history || []).filter(x => x.s === "ready").pop(), t = r.told?.seconds || 0; return t && t * 1000 + 6e4 >= (h?.t || 0) ? t : 0; };
 // جاهز وينتظر: من يوم ما صار جاهز لهسه
 const readyDays = r => { const h = (r.history || []).filter(x => x.s === "ready").pop(), t = h ? h.t : (r.updated?.seconds || 0) * 1000; return t ? (Date.now() - t) / 864e5 : 0; };
 const RF = { active: ["الحالية", r => r.status !== "delivered"], received: [RS.received, r => r.status === "received"], checking: [RS.checking, r => r.status === "checking"], repairing: [RS.repairing, r => r.status === "repairing"], late: ["جاهزة من أكثر من 3 أيام", r => r.status === "ready" && readyDays(r) > 3], ready: ["جاهزة", r => r.status === "ready"], delivered: ["المسلّمة", r => r.status === "delivered"], all: ["الكل", () => true] };
@@ -239,9 +241,9 @@ function renderRepairs() {
     return `<article class="ord"><div class="oh"><h3>${esc(r.device)}</h3><span class="st st-${esc(r.status)}">${RS[r.status] || ""}</span><time>وصل <span dir="ltr">${esc(r.no)}</span>، ${when(r.updated?.seconds)}</time>
         <div class="ot"><b>${r.price ? fmt(r.price) : "يتحدد"}</b><small>${r.price ? "" : "بعد الفحص"}</small></div></div>
       ${pipe(at, 5, RS[r.status] || "", r.status === "delivered")}
-      <div class="ob"><div class="oc">${r.issue ? `<div>${ic("wrench")}<span>${esc(r.issue)}</span></div>` : ""}${r.intake ? `<div>${ic("image")}<button class="lnk" data-ip="${esc(r.no)}">${r.intake.n ? cnt(r.intake.n, "صورة وحدة", "صورتين", "صور", "صورة") + " عند الاستلام" : "ملاحظة الاستلام"}</button></div>` : ""}${w ? `<div>${ic("shield")}<span>${wLeft(w) >= 0 ? "بالضمان لحد " : "خلص ضمانه يوم "}${wDay(w.end)}</span></div>` : ""}</div>
+      <div class="ob"><div class="oc">${r.issue ? `<div>${ic("wrench")}<span>${esc(r.issue)}</span></div>` : ""}${r.intake ? `<div>${ic("image")}<button class="lnk" data-ip="${esc(r.no)}">${r.intake.n ? cnt(r.intake.n, "صورة وحدة", "صورتين", "صور", "صورة") + " عند الاستلام" : "ملاحظة الاستلام"}</button></div>` : ""}${toldAt(r) ? `<div class="told">${ic("check")}<span>تبلّغ الزبون إنه جاهز، ${when(toldAt(r))}</span></div>` : ""}${w ? `<div>${ic("shield")}<span>${wLeft(w) >= 0 ? "بالضمان لحد " : "خلص ضمانه يوم "}${wDay(w.end)}</span></div>` : ""}</div>
         <div class="oc"><div>${ic("user")}<span>${phDigits(r.phone).length >= 10 ? `<button class="lnk" data-cu="${esc(cuByPhone(r.phone))}">${esc(r.name || "زبون بدون اسم")}</button>` : esc(r.name || "بدون اسم")}</span></div>${r.phone ? `<div>${ic("call")}<span dir="ltr">${esc(phShow(r.phone))}</span></div>` : ""}</div></div>
-      <div class="oa">${RNEXT[r.status] ? `<button class="btn btn-p btn-s" data-rnx="${esc(r.no)}">${RNEXT[r.status][1]}</button>` : ""}${intl ? `<a class="btn btn-w btn-s" href="https://wa.me/${intl}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ic("chat")}أرسل الحالة</a><a class="btn btn-g btn-s" href="tel:+${intl}">${ic("call")}اتصال</a>` : ""}${wars && can("war") && r.status === "delivered" ? `<button class="btn btn-g btn-s" data-rw="${esc(r.no)}">${ic("shield")}${w ? "الضمان" : "سجّل ضمان"}</button>` : ""}${r.price ? `<button class="btn btn-g btn-s" data-ib="r:${esc(r.no)}">${ic("bill")}الفاتورة</button>` : ""}<span class="sp"></span>
+      <div class="oa">${RNEXT[r.status] ? `<button class="btn btn-p btn-s" data-rnx="${esc(r.no)}">${RNEXT[r.status][1]}</button>` : ""}${intl ? r.status === "ready" ? `<button class="btn btn-w btn-s" data-rdy="${esc(r.no)}">${ic("chat")}${toldAt(r) ? "بلّغه مرة ثانية" : "بلّغه: جهازك جاهز"}</button>` : `<a class="btn btn-w btn-s" href="https://wa.me/${intl}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ic("chat")}أرسل الحالة</a>` : ""}${intl ? `<a class="btn btn-g btn-s" href="tel:+${intl}">${ic("call")}اتصال</a>` : ""}${wars && can("war") && r.status === "delivered" ? `<button class="btn btn-g btn-s" data-rw="${esc(r.no)}">${ic("shield")}${w ? "الضمان" : "سجّل ضمان"}</button>` : ""}${r.price ? `<button class="btn btn-g btn-s" data-ib="r:${esc(r.no)}">${ic("bill")}الفاتورة</button>` : ""}<span class="sp"></span>
         <select data-rs="${esc(r.no)}" aria-label="حالة وصل ${esc(r.no)}">${Object.entries(RS).map(([k, t]) => `<option value="${k}" ${k === r.status ? "selected" : ""}>${t}</option>`).join("")}</select><button class="ib" data-rp="${esc(r.no)}" aria-label="اطبع الوصل" title="اطبع الوصل">${ic("print")}</button><button class="ib" data-re="${esc(r.no)}" aria-label="تعديل الوصل" title="تعديل">${ic("edit")}</button>${can("del") ? `<button class="ib del" data-rd="${esc(r.no)}" aria-label="حذف الوصل" title="حذف">${ic("trash")}</button>` : ""}</div></article>`; }).join("")
     : q ? empty("search", "ماكو وصل بهذا البحث") : reps.length ? empty("wrench", "ماكو وصولات هنا") : empty("wrench", "ماكو وصولات صيانة بعد", "سجّل أول جهاز، وانطي الزبون رقم الوصل حتى يتابعه.", "b-radd", "وصل جديد");
 }
@@ -275,7 +277,7 @@ $("r-save").onclick = async () => {
     bt.set(doc(db, "repairsPrivate", no), { name: $("r-name").value.trim().slice(0, 80), phone: $("r-phone").value.replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[^\d+]/g, "").slice(0, 20), ...(n || old?.pts ? { pts: n } : {}), updated: serverTimestamp() }, { merge: true });
     await bt.commit(); loyBump($("r-phone").value, n, old?.status === "delivered" ? old.pts : 0); if (status === "delivered" && pub.price && (old?.status !== "delivered" || !old?.inv)) setTimeout(async () => { await loadRepairs(); const x = reps.find(y => y.no === no); if (x) repairInv(x); }); else if (old?.inv && (old.price !== pub.price || old.device !== pub.device || old.issue !== pub.issue || (old.phone || "") !== $("r-phone").value.trim() || (old.name || "") !== $("r-name").value.trim())) { const x = ivClean(fromRepair({ ...old, ...pub, no, name: $("r-name").value.trim(), phone: $("r-phone").value })); if (pub.price) setInv(old.inv, x).catch(() => {}); }
     try { await repairSaved(no, $("r-phone").value, old); } catch (e) { toast("انحفظ الوصل، بس صور الاستلام ما انحفظت: " + (e.code || e.message)); loadRepairs(); $("rmodal").classList.remove("on"); $("r-save").disabled = false; return; }
-    $("rmodal").classList.remove("on"); toast(`انحفظ وصل ${no} ✓`); loadRepairs();
+    $("rmodal").classList.remove("on"); toast(`انحفظ وصل ${no} ✓`); loadRepairs().then(() => { if (status === "ready" && old?.status !== "ready") bus.dispatchEvent(new CustomEvent("repair-ready", { detail: no })); });
   } catch (e) { toast("ما انحفظ: " + (e.code || e.message)); }
   $("r-save").disabled = false;
 };
@@ -283,7 +285,7 @@ let repairSaved = async () => {}; const onRepairSaved = f => { repairSaved = f; 
 const setRepair = async (no, s) => {
   try { const o = reps.find(r => r.no === no) || {}, n = s === "delivered" ? await repPts(o.price, o.phone) : 0, bt = writeBatch(db);
     bt.update(doc(db, "repairs", no), { status: s, history: arrayUnion({ s, t: Date.now() }), updated: serverTimestamp() }); if (n) bt.set(doc(db, "repairsPrivate", no), { pts: n }, { merge: true });
-    await bt.commit(); loyBump(o.phone, n, o.status === "delivered" ? o.pts : 0); toast(`حالة الجهاز صارت: ${RS[s]}${n ? `، وانضافتله ${pts(n)}` : ""} ✓`); await loadRepairs(); if (s === "delivered" && o.price) repairInv(reps.find(x => x.no === no) || o); }
+    await bt.commit(); loyBump(o.phone, n, o.status === "delivered" ? o.pts : 0); toast(`حالة الجهاز صارت: ${RS[s]}${n ? `، وانضافتله ${pts(n)}` : ""} ✓`); await loadRepairs(); if (s === "ready" && o.status !== "ready") bus.dispatchEvent(new CustomEvent("repair-ready", { detail: no })); if (s === "delivered" && o.price) repairInv(reps.find(x => x.no === no) || o); }
   catch (err) { toast("ما انحدثت: " + (err.code || err.message)); renderRepairs(); } };
 $("rlist").onchange = e => { const no = e.target.dataset.rs; if (no) setRepair(no, e.target.value); };
 $("rlist").onclick = async e => {
@@ -307,21 +309,22 @@ async function loadCredit() {
 }
 const crFmt = v => v == null || v === "" ? "" : Number(v).toLocaleString("en-US");
 function renderCredit() {
-  $("crlist").innerHTML = CR_COS.map(([id, name]) => `<div class="crbox" data-co="${id}"><h3>${name}<button class="btn btn-g btn-s" data-cadd="${id}">${ic("plus")}فئة</button></h3>${crCards[id].length ? `<div class="crh"><span>الفئة</span><span>السعر</span><span>متوفر</span><span></span></div>` : ""}${crCards[id].map((c, i) => `<div class="crrow ${c.on === false ? "off" : ""}" data-i="${i}">
-      <input class="ca" inputmode="numeric" value="${crFmt(c.amount)}" placeholder="10,000" aria-label="الفئة"><input class="cp" inputmode="numeric" value="${crFmt(c.price)}" placeholder="السعر" aria-label="السعر بالدينار">
+  $("crlist").innerHTML = CR_COS.map(([id, name]) => `<div class="crbox" data-co="${id}"><h3>${name}<button class="btn btn-g btn-s" data-cadd="${id}">${ic("plus")}فئة</button></h3>${crCards[id].length ? `<div class="crh"><span>الفئة</span><span>السعر (دينار)</span><span>متوفر</span><span></span></div>` : ""}${crCards[id].map((c, i) => `<div class="crrow ${c.on === false ? "off" : ""}" data-i="${i}">
+      <div class="cau"><input class="ca" inputmode="numeric" value="${crFmt(c.amount)}" placeholder="${c.cur === "USD" ? "5" : "10,000"}" aria-label="الفئة"><select class="cu" aria-label="نوع الفئة"><option value="IQD">د.ع</option><option value="USD" ${c.cur === "USD" ? "selected" : ""}>$</option></select></div><input class="cp" inputmode="numeric" value="${crFmt(c.price)}" placeholder="السعر" aria-label="السعر بالدينار">
       <input type="checkbox" class="co" aria-label="متوفر" ${c.on === false ? "" : "checked"}><button class="ib del" data-cdel aria-label="حذف الفئة">${ic("x")}</button></div>`).join("") || `<p class="no" style="padding:6px 0">ماكو فئات بعد.</p>`}</div>`).join("");
 }
-const syncCredit = () => document.querySelectorAll("#crlist .crbox").forEach(b => crCards[b.dataset.co] = [...b.querySelectorAll(".crrow")].map(r => ({ amount: num(r.querySelector(".ca").value), price: num(r.querySelector(".cp").value), on: r.querySelector(".co").checked })));
+const syncCredit = () => document.querySelectorAll("#crlist .crbox").forEach(b => crCards[b.dataset.co] = [...b.querySelectorAll(".crrow")].map(r => ({ amount: num(r.querySelector(".ca").value), cur: r.querySelector(".cu").value, price: num(r.querySelector(".cp").value), on: r.querySelector(".co").checked })));
 $("crlist").onclick = e => {
   const ad = e.target.closest("[data-cadd]"), dl = e.target.closest("[data-cdel]"); if (!ad && !dl) return;
   syncCredit();
-  if (ad) crCards[ad.dataset.cadd].push({ amount: null, price: null, on: true });
+  if (ad) crCards[ad.dataset.cadd].push({ amount: null, price: null, on: true, cur: crCards[ad.dataset.cadd].at(-1)?.cur || "IQD" });
   else crCards[dl.closest(".crbox").dataset.co].splice(Number(dl.closest(".crrow").dataset.i), 1);
   renderCredit();
   if (ad) [...document.querySelectorAll(`.crbox[data-co="${ad.dataset.cadd}"] .ca`)].pop().focus();
 };
 $("crlist").onchange = e => {
   if (e.target.classList.contains("co")) e.target.closest(".crrow").classList.toggle("off", !e.target.checked);
+  else if (e.target.classList.contains("cu")) e.target.previousElementSibling.placeholder = e.target.value === "USD" ? "5" : "10,000";
   else e.target.value = crFmt(num(e.target.value));
 };
 $("cr-save").onclick = async () => {
@@ -329,9 +332,9 @@ $("cr-save").onclick = async () => {
   for (const [id, name] of CR_COS) {
     const l = crCards[id].filter(c => c.amount != null || c.price != null);
     if (l.some(c => !c.amount)) { toast(`${name}: أكو سطر بيه سعر بدون فئة`); return; }
-    const low = l.find(c => c.amount < 250 || (c.price != null && c.price < 250)); if (low) { toast(`${name}: اكتب الرقم كامل، مثلاً 10,000 مو 10`); return; }
-    if (new Set(l.map(c => c.amount)).size !== l.length) { toast(`${name}: أكو فئة مكررة`); return; }
-    cards[id] = l.sort((a, b) => a.amount - b.amount);
+    const low = l.find(c => (c.cur !== "USD" && c.amount < 250) || (c.price != null && c.price < 250)); if (low) { toast(low.price != null && low.price < 250 ? `${name}: اكتب السعر كامل بالدينار، مثلاً 7,500` : `${name}: إذا الفئة بالدولار مثل 5$، اختار $ جنبها. وإذا بالدينار اكتبها كاملة`); return; }
+    if (new Set(l.map(c => c.cur + c.amount)).size !== l.length) { toast(`${name}: أكو فئة مكررة`); return; }
+    cards[id] = l.sort((a, b) => a.cur === b.cur ? a.amount - b.amount : a.cur === "USD" ? -1 : 1);
   }
   $("cr-save").disabled = true;
   try { await setDoc(doc(db, "settings", "credit"), { cards, updated: serverTimestamp() }); crCards = cards; renderCredit(); $("cr-warn")?.remove(); setup("credit", true); toast("انحفظ الرصيد ✓ ويبين بالموقع هسه"); }
@@ -1318,7 +1321,7 @@ function render() {
   $("stats").textContent = items.length ? cnt(items.length, "منتج واحد", "منتجين", "منتجات", "منتج") + " بالموقع" + (h ? `، منها ${h} مخفي عن الزبائن` : "") + "." : "المنتجات اللي تبين بالموقع والسلة.";
   const list = items.filter(PRF[pfil][1]).filter(p => !q || [p.name, p.brand, CATN[p.cat]].some(x => A.norm(x).includes(q)));
   $("list").innerHTML = list.length ? list.map(p => { const n = (p.imgs || []).length || (p.img ? 1 : 0); return `<article class="item"><div class="th">${p.thumb || p.img ? `<img src="${p.thumb || p.img}" alt="" loading="lazy">` : ic("image")}${p.hidden ? '<span class="st st-delivered">مخفي</span>' : A.isOut(p) ? '<span class="st st-cancel">نافذ</span>' : PRF.low[1](p) ? '<span class="st st-new">قرب يخلص</span>' : ""}</div>
-      <div class="info"><b>${esc(p.name)}</b><span class="pr">${p.price ? fmt(p.price) : "اسأل عن السعر"}${p.cur === "USD" && p.usd ? ` <small style="display:inline" dir="ltr">$${p.usd.toLocaleString("en-US")}</small>` : ""}</span><small>${[CATN[p.cat], p.brand, p.stock != null ? "الكمية " + p.stock : "", n ? cnt(n, "صورة وحدة", "صورتين", "صور", "صورة") : "بدون صورة"].filter(Boolean).map(esc).join("، ")}</small></div>
+      <div class="info"><b>${esc(p.name)}</b><span class="pr">${p.price ? fmt(p.price) : "اسأل عن السعر"}${p.cur === "USD" && p.usd ? ` <small style="display:inline" dir="ltr">$${p.usd.toLocaleString("en-US")}</small>` : ""}</span><small>${[CATN[p.cat], p.brand, p.stock != null ? "الكمية " + p.stock : "", n ? cnt(n, "صورة وحدة", "صورتين", "صور", "صورة") : "بدون صورة"].filter(Boolean).map(esc).join("، ")}</small>${productExtra(p)}</div>
       <div class="acts"><button class="btn btn-g btn-s" data-e="${p.id}">${ic("edit")}تعديل</button><button class="ib" data-poster="${p.id}" aria-label="صمّم صورة للنشر" title="صمّم صورة للنشر">${ic("image")}</button><button class="ib del" data-d="${p.id}" aria-label="حذف المنتج" title="حذف">${ic("trash")}</button></div></article>`; }).join("")
     : items.length ? empty("search", "ماكو منتج بهذا البحث") : empty("plug", "ماكو منتجات بعد", "ضيف أول منتج بصورته وسعره.", "b-add", "إضافة منتج");
 }
@@ -1339,11 +1342,11 @@ $("list").onclick = async e => {
 function openForm(p) {
   editId = p ? p.id : null; imgs = p ? (p.imgs && p.imgs.length ? [...p.imgs] : (p.img ? [p.img] : [])) : [];
   $("m-title").textContent = p ? "تعديل منتج" : "إضافة منتج";
-  $("f-name").value = p?.name || ""; $("f-desc").value = p?.desc || "";
+  $("f-name").value = p?.name || ""; $("f-desc").value = p?.desc || ""; ["en", "ku"].forEach(l => { $(`f-${l}-n`).value = p?.tr?.[l]?.name || ""; $(`f-${l}-d`).value = p?.tr?.[l]?.desc || ""; }); $("f-trx").open = !!p?.tr;
   $("f-price").value = p?.price || ""; $("f-cat").value = p?.cat || "chargers";
   $("f-tag").value = p?.tag || ""; $("f-brand").value = p?.brand || ""; $("f-hidden").checked = !!p?.hidden;
   $("f-cur").value = p?.cur === "USD" ? "USD" : "IQD"; $("f-usd").value = p?.usd ?? ""; $("f-stock").value = p?.stock ?? ""; $("f-out").checked = !!p?.out; $("f-video").value = p?.video || "";
-  fModels = [...(p?.models || [])]; drawModels(); A.SPECS.forEach(([k]) => { $("f-s-" + k).value = p?.specs?.[k] || ""; }); formKind(); usdShow();
+  fModels = [...(p?.models || [])]; drawModels(); bus.dispatchEvent(new CustomEvent("product-open", { detail: p || null })); A.SPECS.forEach(([k]) => { $("f-s-" + k).value = p?.specs?.[k] || ""; }); formKind(); usdShow();
   drawGal();
   $("modal").classList.add("on");
 }
@@ -1419,6 +1422,8 @@ async function makeThumb(dataUrl) {
   return encode(c, 45000);
 }
 
+// ترجمة اختيارية: { en: {name, desc}, ku: {name, desc} }، وإذا كلها فارغة تنحفظ null
+const trRead = () => { const o = {}; ["en", "ku"].forEach(l => { const n = $(`f-${l}-n`).value.trim(), d = $(`f-${l}-d`).value.trim(); if (n || d) o[l] = { ...(n ? { name: n } : {}), ...(d ? { desc: d } : {}) }; }); return Object.keys(o).length ? o : null; };
 $("b-save").onclick = async () => {
   const name = $("f-name").value.trim();
   if (!name) { toast("اكتب اسم المنتج"); return; }
@@ -1432,16 +1437,20 @@ $("b-save").onclick = async () => {
   try { thumb = imgs.length ? await makeThumb(imgs[0]) : null; } catch {}
   const data = { name, desc: $("f-desc").value.trim(), price: isUsd ? A.fxPrice(usd, { rate: fx.rate, step: fx.step || C.fxStep }) : pr, cur: isUsd ? "USD" : "IQD", usd: isUsd ? usd : null, cat: $("f-cat").value,
     tag: $("f-tag").value.trim(), brand: $("f-brand").value.trim().slice(0, 30), hidden: $("f-hidden").checked, imgs, thumb, imgCount: imgs.length, img: null, updated: serverTimestamp(),
-    stock: num($("f-stock").value), out: $("f-out").checked, video: vid.slice(0, 200), models: $("f-cat").value === "phones" ? [] : fModels, specs: $("f-cat").value === "phones" ? specRead("f") : {} };
+    stock: num($("f-stock").value), out: $("f-out").checked, video: vid.slice(0, 200), models: $("f-cat").value === "phones" ? [] : fModels, specs: $("f-cat").value === "phones" ? specRead("f") : {}, tr: trRead() };
   try {
-    if (editId) await updateDoc(doc(db, "products", editId), data);
-    else await addDoc(collection(db, "products"), { ...data, created: serverTimestamp() });
+    let pid = editId; if (pid) await updateDoc(doc(db, "products", pid), data);
+    else pid = (await addDoc(collection(db, "products"), { ...data, created: serverTimestamp() })).id;
+    try { await productSaved(pid); } catch (e) { $("modal").classList.remove("on"); toast("ما انحفظ سعر الشراء، بس المنتج انحفظ: " + (e.code || e.message)); load(); $("b-save").disabled = false; $("b-save").textContent = "حفظ"; return; }
     $("modal").classList.remove("on"); toast("انحفظ ✓ ويبين بالموقع هسه"); load();
   } catch (e) { toast("ما انحفظ: " + (e.code || e.message)); }
   $("b-save").disabled = false; $("b-save").textContent = "حفظ";
 };
 
+// admin-money.js يحفظ سعر الشراء ويا المنتج، ويكتب الربح بكارته
+let productSaved = async () => {}, productExtra = () => ""; const onProductSaved = f => { productSaved = f; }, setProductExtra = f => { productExtra = f; };
+
 /* اللي تحتاجه ملفات اللوحة الثانية (admin-shop.js و admin-more.js) */
-export { $, A, C, bus, db, auth, ic, esc, fmt, cnt, chips, empty, oops, toast, ask, go, can, any, copyT, when, wDay, wToday, phShow, phDigits, dec, num, shrink, loadImg, makeThumb, openForm, CATN, RS, RF, SITE, SETUP, PRF, setPF, trash, load, loadUsed, loadRepairs, setFx, onRepairSaved, isOwner,
+export { $, A, C, bus, db, auth, ic, esc, fmt, cnt, chips, empty, oops, toast, ask, go, can, any, copyT, when, wDay, wToday, phShow, phDigits, dec, num, shrink, loadImg, makeThumb, openForm, CATN, RS, RF, SITE, SETUP, PRF, setPF, trash, load, loadUsed, loadRepairs, setFx, onRepairSaved, onProductSaved, setProductExtra, render as drawProducts, renderRepairs, intlOf, toldAt, isOwner,
   items, used, offers, prices, reps, rvs, orders, invs, fx };
 export const setFilter = { repairs: k => { rfil = k; renderRepairs(); }, orders: k => { ofil = k; renderOrders(); }, used: k => { ufil = k; renderUsed(); }, invs: k => { ivFil = k; renderInvs(); }, offers: k => { ofSoon = k; renderOffers(); $("cp-tabs").querySelector('[data-w="offers"]').click(); } };

@@ -21,10 +21,10 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   .ptools{max-width:880px;margin:0 auto 18px;display:flex;flex-direction:column;gap:12px}
   .psearch{display:flex;gap:8px}
   .psbox{flex:1;position:relative}
-  .psbox svg{position:absolute;top:50%;right:14px;width:20px;height:20px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+  .psbox svg{position:absolute;top:50%;inset-inline-start:14px;width:20px;height:20px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
   .psbox input{width:100%;border:1.5px solid var(--line);background:#fff;color:inherit;border-radius:14px;padding:12px 44px 12px 40px;font:inherit;font-size:16px;outline:0}
   .psbox input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(21,96,189,.12)}
-  .psbox .pclr{position:absolute;top:50%;left:8px;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:0;background:var(--line);color:var(--navy);font-size:1rem;cursor:pointer;display:none}
+  .psbox .pclr{position:absolute;top:50%;inset-inline-end:8px;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:0;background:var(--line);color:var(--navy);font-size:1rem;cursor:pointer;display:none}
   .psbox.has .pclr{display:block}
   .pfx{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:8px;align-items:end}
   .pfx label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:700;color:var(--muted)}
@@ -188,7 +188,7 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
     const g = BRANDS.find(g => g.some(w => w.length > 1 && h.includes(" " + w + " ")));
     return g ? BRAND_NAME(g[0]) : "";
   };
-  const hay = p => { if (!p._h) p._h = " " + norm([p.name, p.desc, p.tag, brandOf(p), CATS[p.cat], p.cat].join(" ")) + " "; return p._h; };
+  const hay = p => { if (!p._h) p._h = " " + norm([p.name, p.alt, p.desc, p.tag, brandOf(p), CATS[p.cat], p.cat].join(" ")) + " "; return p._h; };
   const hit = (h, tok) => (SYNMAP[tok] || [tok]).some(w => h.includes(w));
   const cleanNum = el => { const n = num(el.value); el.value = n == null ? "" : n.toLocaleString("en-US"); };
 

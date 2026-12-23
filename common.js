@@ -36,11 +36,13 @@
     if ("arrayValue" in v) return (v.arrayValue.values || []).map(val); if ("mapValue" in v) return obj(v.mapValue.fields); for (const k in v) return v[k]; return null; };
   const obj = f => Object.fromEntries(Object.entries(f || {}).map(([k, x]) => [k, val(x)]));
   const mask = l => (l || []).map(f => "mask.fieldPaths=" + f + "&").join("");
-  A.doc = (path, fields) => fetch(API + DOCS + path.split("/").map(encodeURIComponent).join("/") + "?" + mask(fields) + KEY).then(r => r.ok ? r.json() : r.status === 404 ? null : Promise.reject(r.status)).then(j => j && obj(j.fields));
-  A.list = async (col, fields) => { const out = []; let t = ""; do { const r = await fetch(`${API}${DOCS}${col}?pageSize=300&${mask(fields)}${t ? "pageToken=" + encodeURIComponent(t) + "&" : ""}${KEY}`); if (!r.ok) throw r.status; const j = await r.json(); (j.documents || []).forEach(d => out.push({ ...obj(d.fields), id: d.name.split("/").pop() })); t = j.nextPageToken || ""; } while (t); return out; };
+  A.doc = (path, fields) => fetch(API + DOCS + path.split("/").map(encodeURIComponent).join("/") + "?" + mask(fields) + KEY).then(r => r.ok ? r.json() : r.status === 404 ? null : Promise.reject(r.status)).then(j => j && keep(obj(j.fields)));
+  A.list = async (col, fields) => { const out = []; let t = ""; do { const r = await fetch(`${API}${DOCS}${col}?pageSize=300&${mask(fields)}${t ? "pageToken=" + encodeURIComponent(t) + "&" : ""}${KEY}`); if (!r.ok) throw r.status; const j = await r.json(); (j.documents || []).forEach(d => out.push({ ...keep(obj(d.fields)), id: d.name.split("/").pop() })); t = j.nextPageToken || ""; } while (t); return out; };
+  // كلام المحل (اسم المنتج، الوصف، الرأي) يبقى مثل ما هو بكل اللغات، إلا إذا المالك كتب إله ترجمة
+  const L = window.ALMAS_I18N, KEEP = ["name", "desc", "title", "text", "model", "addr", "story", "note"], keep = o => { if (L && L.lang !== "ar" && o) KEEP.forEach(k => L.keep(o[k])); return o; };
   const once = f => { let p; return () => p = p || f().catch(e => { p = null; throw e; }); };
   const fresh = (a, b) => (b.created || 0) - (a.created || 0);
-  A.products = once(async () => (await A.list("products", ["name", "desc", "price", "cat", "tag", "brand", "hidden", "thumb", "img", "imgCount", "created", "del", "out", "stock", "models", "specs", "video"])).filter(p => p.name && !p.hidden && !p.del).sort(fresh));
+  A.products = once(async () => (await A.list("products", ["name", "desc", "price", "cat", "tag", "brand", "hidden", "thumb", "img", "imgCount", "created", "del", "out", "stock", "models", "specs", "video", "tr"])).filter(p => p.name && !p.hidden && !p.del).map(p => { const t = L && p.tr && p.tr[L.lang]; if (t) { L.add(p.name, t.name); L.add(p.desc, t.desc); p.alt = [t.name, t.desc].filter(Boolean).join(" "); } return p; }).sort(fresh));
   A.usedList = once(async () => { const [l, fx] = await Promise.all([A.list("usedDevices", ["model", "storage", "condition", "battery", "price", "currency", "warranty", "status", "cover", "picCount", "created", "del", "specs"]), A.fx()]); return l.filter(d => d.model && d.status !== "sold" && !d.del).map(d => ({ ...d, ...A.toIqd(d.price, d.currency, fx) })).sort(fresh); });
 
   /* ---------- سعر الدولار ---------- */
