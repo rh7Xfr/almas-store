@@ -4,10 +4,11 @@
 
 موقع عادي (HTML و CSS و JavaScript) بدون أي أداة بناء. كل ملف تشوفه هنا هو نفسه اللي يشتغل بالموقع.
 
-- الموقع: https://almas-store-iq.vercel.app
-- لوحة التحكم: https://almas-store-iq.vercel.app/admin.html
+- الموقع: https://almas-store-iq.pages.dev
+- لوحة التحكم: https://almas-store-iq.pages.dev/admin.html
 - قاعدة البيانات وتسجيل الدخول: Firebase، مشروع `almas-store-60fb6`
-- الاستضافة: Vercel، وتتحدث وحدها من أي تغيير بـ GitHub
+- الاستضافة: Cloudflare Pages (مشروع `almas-store-iq`)، وتتحدث وحدها من أي تغيير بـ GitHub
+- الرابط القديم https://almas-store-iq.vercel.app بعده شغال ويتحدث وياه
 
 ## وين أغيّر الأشياء؟
 
@@ -50,7 +51,7 @@
 | الملف | شنو بيه |
 |---|---|
 | `config.js` | إعدادات المحل. يتحمل أول واحد |
-| `common.js` | الدوال المشتركة باسم `ALMAS`: السعر، الواتساب، البحث، قراءة قاعدة البيانات، سعر الدولار، العطل، العدادات، تسجيل الأخطاء، وتحليلات Vercel |
+| `common.js` | الدوال المشتركة باسم `ALMAS`: السعر، الواتساب، البحث، قراءة قاعدة البيانات، سعر الدولار، العطل، العدادات، تسجيل الأخطاء، وتحليلات Vercel (بالرابط القديم بس) |
 | `page.css` | شكل الصفحات الداخلية |
 | `store.js` | أزرار الهيدر، السلة، تسجيل الدخول |
 | `shop.js` | المفضلة، آخر ما شفت، المقارنة، «شنو جهازك؟»، الفيديو |
@@ -93,12 +94,12 @@
 4. للكتابة بقاعدة البيانات من اللوحة، خذ `setDoc` و `updateDoc` من `/admin-log.js` حتى التغيير ينكتب بالسجل وحده.
 5. الألوان من المتغيرات (`--navy`، `--blue`، `--cyan`، `--ice`)، وجرّب الوضع الليلي وعرض 360px.
 
-## شلون أرفع على Vercel؟
+## شلون أرفع تعديل؟
 
 1. افتح https://github.com/rh7Xfr/almas-store
 2. «Add file» ثم «Upload files»، واسحب الملفات اللي تغيرت.
-3. اضغط «Commit changes». Vercel ينشرها وحده خلال دقيقة تقريباً.
+3. اضغط «Commit changes». Cloudflare ينشرها وحده خلال دقيقة تقريباً.
 
-للرجوع لنسخة قديمة: من Vercel ← Deployments، اختار نسخة قبلها واضغط «Promote to Production».
+للرجوع لنسخة قديمة: من Cloudflare ← Workers & Pages ← almas-store-iq ← Deployments، اختار نسخة قبلها واضغط «Rollback to this deployment».
 
 </div>

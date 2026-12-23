@@ -97,7 +97,8 @@
 
   /* ---------- تحليلات Vercel الرسمية: بدون كوكيز، والرابط ينبعث بدون اللي وره علامة الاستفهام ---------- */
   const PRIV = /^\/(admin|invoice)/.test(location.pathname);
-  if (!LOCAL && !window.ALMAS_TEST && !PRIV) window.addEventListener("load", () => {
+  // بس إذا الموقع على Vercel. أي استضافة ثانية عدها تحليلاتها
+  if (/\.vercel\.app$/.test(location.hostname) && !PRIV) window.addEventListener("load", () => {
     const cut = e => ({ ...e, url: String(e.url).split(/[?#]/)[0] });
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); }; window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
     window.va("beforeSend", cut); window.si("beforeSend", cut);

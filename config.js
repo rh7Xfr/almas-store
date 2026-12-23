@@ -13,7 +13,7 @@ window.ALMAS_CFG = {
   hours: "يومياً من 9 صباحاً حتى 12 منتصف الليل",
   open: 9,                         // ساعة الفتح (نظام 24 ساعة)
   close: 24,                       // ساعة الإغلاق (24 = منتصف الليل)
-  site: "https://almas-store-iq.vercel.app",
+  site: "https://almas-store-iq.pages.dev",
 
   /* أشياء تحتاج معلومة من المالك */
   repairNote: "",                  // ملاحظة الضمان بوصل التصليح. إذا فارغة يطلع مكانها سطر تكتب عليه بيدك
