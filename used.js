@@ -61,7 +61,8 @@ const USED_DEVICES = [
   html[data-theme="dark"] .dc-ph{color:#8fe3f5}
   html[data-theme="dark"] .dc-price b{color:#6cc4ff}
   html[data-theme="dark"] .cond.ex{background:#10291b;color:#7fe0a6}html[data-theme="dark"] .cond.vg{background:#12274a;color:#8fb8ff}html[data-theme="dark"] .cond.ok{background:#2e2510;color:#f2c14e}
-  @media (max-width:380px){.dc-foot{flex-direction:column;align-items:stretch}.dc-wa{justify-content:center}}
+  @media (max-width:640px){.ugrid{grid-template-columns:1fr 1fr;gap:9px}.device-card{border-radius:15px}.dc-body{padding:11px 10px 12px;gap:8px}.device-card h3{font-size:.98rem}.dc-tag{top:8px;right:8px;font-size:.68rem;padding:3px 9px}
+    .dc-specs{gap:5px}.dc-specs li{padding:6px 7px;border-radius:9px}.dc-specs small{font-size:.68rem}.dc-specs b{font-size:.8rem}.dc-foot{flex-direction:column;align-items:stretch;gap:7px}.dc-price b{font-size:1.15rem}.dc-wa{justify-content:center;padding:10px 6px;font-size:.8rem;border-radius:11px;gap:6px}.dc-wa svg{width:17px;height:17px}}
   `;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 

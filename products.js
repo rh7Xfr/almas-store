@@ -99,17 +99,16 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   html[data-theme="dark"] .psbox .pclr{background:#22354d;color:#e4ecf6}
   html[data-theme="dark"] .preset{color:#6cc4ff}
   @media (max-width:680px){
-    .pftog{display:flex}
-    .pfx{display:none;grid-template-columns:1fr 1fr;background:var(--card,#fff);border:1px solid var(--line);border-radius:16px;padding:12px}
-    .pfx.on{display:grid}
-    .pfx .pb{grid-column:1/-1}
-    .preset{grid-column:1/-1;padding:4px}
-    .pfilter{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;margin:0 -16px 16px;padding:2px 16px}
-    .pfilter::-webkit-scrollbar{display:none}
-    .pfilter button{flex:none}
+    .ptools{gap:9px}
+    .psbox input{padding:10px 40px 10px 34px}
+    .pfx{grid-template-columns:1.25fr 1fr 1fr auto;gap:6px}
+    .pfx label{font-size:.72rem}
+    .pfx select,.pfx input{height:42px;padding:6px 8px;border-radius:10px;min-width:0}
+    .preset{font-size:.74rem;padding:12px 2px}
+    .pfilter{gap:6px;margin-bottom:16px}
+    .pfilter button{font-size:.8rem;padding:6px 12px}
   }
   html[data-theme="dark"] .pfx{background:transparent}
-  @media (max-width:680px){html[data-theme="dark"] .pfx{background:#111c2c;border-color:#22354d}}
   html[data-theme="dark"] .pfilter button.on{background:var(--blue);color:#fff}
   html[data-theme="dark"] .pcard{background:#111c2c;border-color:#22354d}
   html[data-theme="dark"] .pbody h3{color:#e4ecf6}
@@ -122,7 +121,7 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   html[data-theme="dark"] .pph b{background:rgba(10,19,32,.6);color:#e4ecf6}
   html[data-theme="dark"] .pv-b h3{color:#e4ecf6}
   html[data-theme="dark"] .pv-gal,html[data-theme="dark"] .pv-track>div{background:#0d1726}
-  @media (max-width:480px){.padd{font-size:.8rem;padding:9px 4px;white-space:nowrap}.padd svg{display:none}.pwa{width:38px}.pgrid{grid-template-columns:repeat(2,1fr);gap:10px}.pbody{padding:10px 12px 12px}.pbody h3{font-size:.9rem}.pbody p{display:none}}
+  @media (max-width:480px){.padd{font-size:.8rem;padding:9px 4px;white-space:nowrap}.padd svg{display:none}.pwa{width:38px}.pgrid{grid-template-columns:repeat(2,1fr);gap:10px}.pbody{padding:10px 12px 12px}.pbody h3{font-size:.9rem}.pbody p{font-size:.76rem;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
   `;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
