@@ -34,7 +34,12 @@
   /* لون كل شركة ممزوج ويا كحلي الموقع، حتى اللوحات تمشي ويا باقي الصفحة */
   .cr-co{--a:#8c1f3f;--b:#c4314b;--d:#c4314b;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
   .cr-co.zain{--a:#43307f;--b:#6d49b0;--d:#6d49b0}
-  .cr-h{position:relative;display:flex;align-items:center;gap:13px;padding:17px 18px;background:linear-gradient(115deg,var(--b),var(--a) 42%,#0a2f5c);color:#fff;overflow:hidden}
+  .cr-h{position:relative;display:flex;align-items:center;gap:13px;padding:17px 18px;background:var(--a);color:#fff;overflow:hidden;isolation:isolate}
+  /* شريط ألوان أعرض من اللوحة بثلاث مرات، يمشي رواح ومجي على كيفه. الحركة بالـ transform حتى تبقى خفيفة على التلفون */
+  .cr-h::before{content:"";position:absolute;z-index:-1;top:0;left:0;width:300%;height:100%;background:linear-gradient(105deg,var(--b),var(--a) 15%,#0a2f5c 32%,var(--a) 50%,var(--b) 66%,var(--a) 82%,#0a2f5c);will-change:transform;animation:crm 11s ease-in-out infinite alternate}
+  .cr-co.zain .cr-h::before{animation-duration:13s}
+  @keyframes crm{to{transform:translateX(-66.66%)}}
+  @media (prefers-reduced-motion:reduce){.cr-h::before{animation:none}}
   .cr-h::after{content:"";position:absolute;left:-34px;top:-40px;width:130px;height:130px;background:rgba(255,255,255,.07);clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%)}
   .cr-h i{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:13px;background:rgba(255,255,255,.16)}
   .cr-h svg{width:25px;height:25px}
