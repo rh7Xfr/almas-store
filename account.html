@@ -91,6 +91,7 @@ input,select{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--
 </main>
 <script type="module">
 import { firebase, esc, fmt, GOVS, G_ICON, phoneKey } from "/store.js";
+import { invWhen } from "/bill.js";
 const $ = id => document.getElementById(id);
 const show = v => document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === v));
 const ST = { new: ["جديد", "st-new"], prep: ["قيد التجهيز", "st-prep"], given: ["انسلم لأوفى", "st-given"], ship: ["بالطريق", "st-ship"], done: ["وصل", "st-done"], cancel: ["ملغي", "st-cancel"] };
@@ -119,7 +120,7 @@ A.onAuthStateChanged(auth, async u => {
     $("p-name").value = p.name || u.displayName || ""; $("p-phone").value = p.phone || ""; $("p-gov").value = p.gov || "ميسان"; $("p-addr").value = p.addr || ""; points(p.phone); } catch {}
   // فواتير التصليح والشراء من المحل (فواتير الطلبات تطلع يم كل طلب)
   F.getDocs(F.query(F.collection(db, "invoices"), F.where("uid", "==", u.uid))).then(s => { const l = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(d => d.src !== "order" && !d.void).sort((a, b) => b.n - a.n);
-    $("bills").innerHTML = l.length ? `<h2>فواتيري من المحل</h2><div class="card bls">${l.map(d => `<a href="/invoice.html?i=${encodeURIComponent(d.id)}"><span><b>${esc(d.kind)}</b><small class="muted">رقم ${d.n}، ${esc(d.date)}</small></span><b>${fmt(d.total)}</b></a>`).join("")}</div>` : ""; }).catch(() => {});
+    $("bills").innerHTML = l.length ? `<h2>فواتيري من المحل</h2><div class="card bls">${l.map(d => `<a href="/invoice.html?i=${encodeURIComponent(d.id)}"><span><b>${esc(d.kind)}</b><small class="muted">رقم ${d.n}، ${esc(invWhen(d))}</small></span><b>${fmt(d.total)}</b></a>`).join("")}</div>` : ""; }).catch(() => {});
   $("orders").innerHTML = `<p class="empty">جاري التحميل...</p>`;
   unsub = F.onSnapshot(F.query(F.collection(db, "orders"), F.where("uid", "==", u.uid)), snap => {
     const list = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.created?.seconds || 0) - (a.created?.seconds || 0));

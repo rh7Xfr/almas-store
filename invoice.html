@@ -75,16 +75,16 @@ html[data-theme="dark"] .none a{color:#8fe3f5}
 <main class="wrap" id="m"><div class="none"><p>جاري تحميل الفاتورة...</p></div></main>
 <script type="module">
 // ?i=رمز الفاتورة. الفاتورة تنعمل ويا الطلب بدون رقم، ومن يوافق المحل تاخذ رقمها على نفس الرابط.
-import { invCalc, invRows, invState, invRef, invSpec, billDay, phShow, billFiles, down } from "/bill.js";
+import { invCalc, invRows, invState, invRef, invSpec, invStamp, phShow, billFiles, down } from "/bill.js";
 const m = document.getElementById("m"), q = new URLSearchParams(location.search), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmt = n => Number(n || 0).toLocaleString("en-US") + " د.ع", DB = "https://firestore.googleapis.com/v1/projects/almas-store-60fb6/databases/(default)/documents/invoices/", KEY = "?key=AIzaSyCDIVfLST2dBZhFbFih2i2G_95eYQhgadE";
-const val = v => v == null ? null : "integerValue" in v ? +v.integerValue : "stringValue" in v ? v.stringValue : "booleanValue" in v ? v.booleanValue : "doubleValue" in v ? v.doubleValue : v.arrayValue ? (v.arrayValue.values || []).map(val) : v.mapValue ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, val(x)])) : null;
+const val = v => v == null ? null : "integerValue" in v ? +v.integerValue : "stringValue" in v ? v.stringValue : "booleanValue" in v ? v.booleanValue : "doubleValue" in v ? v.doubleValue : v.timestampValue ? { seconds: Date.parse(v.timestampValue) / 1000 } : v.arrayValue ? (v.arrayValue.values || []).map(val) : v.mapValue ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, val(x)])) : null;
 const none = (t, p, a = `<a href="/">ارجع للموقع</a>`) => { m.innerHTML = `<div class="none"><h1>${t}</h1><p>${p}</p>${a}</div>`; };
 
 function draw(d) {
-  const wait = d.src === "order" && !d.n && !d.void, c = invCalc(d), ref = invRef(d), st = invState(d), un = d.items.some(i => i.p == null); if (d.n) document.title = `فاتورة رقم ${d.n} — شركة الماس`;
+  const wait = d.src === "order" && !d.n && !d.void, c = invCalc(d), ref = invRef(d), st = invState(d), at = invStamp(d), un = d.items.some(i => i.p == null); if (d.n) document.title = `فاتورة رقم ${d.n} — شركة الماس`;
   m.innerHTML = `<div class="bill"><div class="top"><img src="/logo-256.webp" alt=""><div><b>شركة الماس</b><small>لتجارة إكسسوارات الهاتف</small></div><div class="n"><b>فاتورة</b>${d.n ? `<small>رقم ${d.n}</small>` : ""}</div></div>
-    <div class="in"><div class="meta"><div><small>الزبون</small><b>${esc(d.to || "زبوننا الكريم")}</b>${d.phone ? `<small dir="ltr" style="text-align:right">${esc(phShow(d.phone))}</small>` : ""}</div><div><small>التاريخ</small><b>${billDay(d.date)}</b></div>
+    <div class="in"><div class="meta"><div><small>الزبون</small><b>${esc(d.to || "زبوننا الكريم")}</b>${d.phone ? `<small dir="ltr" style="text-align:right">${esc(phShow(d.phone))}</small>` : ""}</div><div><small>التاريخ والوقت</small><b dir="ltr" style="display:block;text-align:right">${at.day}</b>${at.time ? `<b>${at.time}</b>` : ""}</div>
       <div><small>${ref ? ref[0] : "النوع"}</small><b ${ref ? 'dir="ltr" style="display:block;text-align:right"' : ""}>${esc(ref ? ref[1] : d.kind)}</b></div><div><small>الدفع</small><span class="st ${d.void ? "x" : d.paid ? "" : "w"}">${st}</span></div></div>
       <table><thead><tr><th>المادة</th><th>العدد</th><th>المجموع</th></tr></thead><tbody>${d.items.map(i => `<tr><td>${esc(i.n)}${i.q > 1 && i.p != null ? `<small>${fmt(i.p)} للوحدة</small>` : ""}</td><td>${i.q}</td><td>${i.p == null ? "يتحدد" : fmt(i.p * i.q)}</td></tr>`).join("")}</tbody></table>
       <div class="sum">${invRows(d).length > 1 ? invRows(d).map(([l, v]) => `<div class="${v < 0 ? "d" : ""}"><span>${l}</span><b>${v < 0 ? "− " : ""}${fmt(Math.abs(v))}</b></div>`).join("") : ""}<div class="t"><span>المبلغ الكلي</span><b>${fmt(c.total)}${un ? " +" : ""}</b></div></div>

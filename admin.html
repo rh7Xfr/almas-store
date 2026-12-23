@@ -537,19 +537,16 @@ html[data-theme="dark"] .cuh{background:#13294a;border:1px solid var(--line)}
 @media(max-width:640px){.tm .r:has(.btn){width:100%;margin:0}.tm .r .btn{flex:1}}
 
 /* ===== الفواتير ===== */
-.ivh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px}
-.ivh b{font-size:1.9rem;font-weight:700;line-height:1.3}
-.ivd{margin:12px 0 14px;border:1px solid var(--line2);border-radius:12px;padding:2px 14px}
-.ivd div{display:flex;justify-content:space-between;gap:16px;padding:9px 0}
-.ivd div+div{border-top:1px solid var(--line2)}
-.ivd dt{color:var(--mute)}.ivd dd{font-weight:500;text-align:end;overflow-wrap:anywhere}
+.ivp{display:grid;place-items:center;min-height:300px;margin-top:2px;border:1px solid var(--line2);border-radius:12px;background:var(--surf2);overflow:hidden;color:var(--mute)}
+.ivp img{display:block;width:100%;height:auto}.ivp .warnb{margin:16px}
+#ivmodal .foot{flex-wrap:wrap}#ivmodal .foot p{flex:1 1 100%;color:var(--mute);font-size:.93rem;line-height:1.6}#ivmodal .foot p:empty,#ivmodal .foot [hidden]{display:none}#ivmodal .foot p.ok{color:var(--ok);font-weight:600}#ivmodal .foot a:not(.btn){text-decoration:underline}
 #iv-b .warnb{margin-top:14px}
 #iv-b .lcb{margin-top:16px;align-items:center}
 #iemodal .chk{margin-top:16px}
 .foot .btn-w{flex:1}
 .no-inv [data-ni]{display:none}
 @media(min-width:1001px) and (max-height:760px){.nav button{min-height:28px}}
-@media(max-width:640px){#iv-b .lcb .btn{flex:1 1 40%}}
+@media(max-width:640px){#iv-b .lcb .btn{flex:1 1 40%}#iv-send:not([hidden])~#iv-x{display:none}}
 body:has(.modal.on) .toast{top:calc(16px + env(safe-area-inset-top));bottom:auto}
 .qtr .r{gap:8px}
 </style>
@@ -894,7 +891,7 @@ body:has(.modal.on) .toast{top:calc(16px + env(safe-area-inset-top));bottom:auto
 </div><div class="foot"><button class="btn btn-p" id="ie-save">احفظ الفاتورة</button><button class="btn btn-g" id="ie-cancel">إلغاء</button></div></div></div>
 <div class="modal" id="ivmodal" role="dialog" aria-modal="true" aria-labelledby="iv-t"><div class="sheet"><div class="sh-h"><h3 id="iv-t">فاتورة</h3><button type="button" class="ib sh-x" aria-label="إغلاق"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="sh-b">
 <div id="iv-b"></div>
-</div><div class="foot"><a class="btn btn-w" id="iv-wa" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg>دزها على واتساب الزبون</a><button class="btn btn-g" id="iv-x">إغلاق</button></div></div></div>
+</div><div class="foot"><p id="iv-tip" aria-live="polite"></p><button class="btn btn-w" id="iv-send"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg>دز الصورة على واتساب</button><a class="btn btn-g" id="iv-wa" target="_blank" rel="noopener">دز الرابط</a><button class="btn btn-g" id="iv-x">إغلاق</button></div></div></div>
 <div class="modal" id="wkmodal" role="dialog" aria-modal="true" aria-labelledby="wkm-title"><div class="sheet"><div class="sh-h"><h3 id="wkm-title">شغل جديد</h3><button type="button" class="ib sh-x" aria-label="إغلاق"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="sh-b">
 <div class="wkps" id="wk-pics"></div><input type="file" id="wk-file" accept="image/*" hidden>
   <button type="button" class="btn btn-g btn-s" id="wk-swap" hidden>بدّل بين الصورتين</button>
@@ -921,7 +918,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, getDocs, getDoc, setDoc, onSnapshot, serverTimestamp, arrayUnion, increment, writeBatch, runTransaction, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { FIREBASE_CONFIG, OWNERS } from "/firebase-config.js";
-import { orderInv as orderBill, invTok, drawBill, billFiles, down, invCalc, invRows, invState, invSpec } from "/bill.js";
+import { orderInv as orderBill, invTok, drawBill, billFiles, down, invCalc, invRows, invState, invSpec, drawCard, blobOf, invWhen } from "/bill.js";
 
 const app = initializeApp(FIREBASE_CONFIG);
 const auth = getAuth(app), db = getFirestore(app);
@@ -1814,7 +1811,7 @@ function renderOne(c) {
       <section class="pl">${gh("الخصومات", disc.length, disc.length ? `<span class="tt">وفّر ${fmt(c.saved)}</span>` : "")}${disc.length ? disc.flatMap(o => [o.discount && [`<span class="code" dir="auto">${esc(o.coupon || "خصم")}</span>`, o.discount], o.pointsDisc && [`${pts(o.points)} ولاء`, o.pointsDisc]].filter(Boolean).map(([t, n]) => `<div class="pr-row"><div class="t"><b>${t}</b><small>طلب <span dir="ltr">${esc(o.no || "")}</span>، ${when(o.created?.seconds)}</small></div><b style="color:var(--ok)">− ${fmt(n)}</b></div>`)).join("") : `<p class="no">ما أخذ خصم بعد.</p>`}</section>
       <section class="pl">${gh("التصليح والضمان", c.reps.length)}${c.reps.length ? c.reps.map(r => { const w = (wars || []).find(x => x.no === r.no), l = w ? wLeft(w) : 0;
         return `<div class="pr-row"><div class="t"><b>${esc(r.device)}</b> <span class="st st-${esc(r.status)}">${RS[r.status] || ""}</span><small>وصل <span dir="ltr">${esc(r.no)}</span>${r.issue ? "، " + esc(r.issue) : ""}، ${when(r.updated?.seconds)}</small><small>${w ? (l >= 0 ? `بالضمان لحد ${wDay(w.end)}` : `خلص ضمانه يوم ${wDay(w.end)}`) : "ما مسجل إله ضمان"}</small></div><b>${r.price ? fmt(r.price) : "يتحدد"}</b></div>`; }).join("") : `<p class="no">${phDigits(c.phone).length >= 10 ? "ماكو وصل صيانة برقم هاتفه." : "ما عنده رقم هاتف حتى نربط وصولاته."}</p>`}</section>
-      ${is.length ? `<section class="pl">${gh("الفواتير", is.length)}${is.map(d => `<button class="pr-row qr" data-iv="${esc(d.id)}"><span class="t"><b>رقم ${d.n}</b><small>${esc(d.kind)}، ${wDay(d.date)}${d.void ? "، ملغية" : ""}</small></span><b>${fmt(invCalc(d).total)}</b></button>`).join("")}</section>` : ""}
+      ${is.length ? `<section class="pl">${gh("الفواتير", is.length)}${is.map(d => `<button class="pr-row qr" data-iv="${esc(d.id)}"><span class="t"><b>رقم ${d.n}</b><small>${esc(d.kind)}، ${invWhen(d)}${d.void ? "، ملغية" : ""}</small></span><b>${fmt(invCalc(d).total)}</b></button>`).join("")}</section>` : ""}
       ${qs.length ? `<section class="pl">${gh("عروض الأسعار", qs.length)}${qs.map(q => `<button class="pr-row qr" data-oq="${esc(q.id)}"><span class="t"><b dir="ltr">${esc(q.no)}</b><small>${QK[q.kind] || ""}، ${wDay(q.date)}</small></span><b>${fmt(qtSum(q).total)}</b></button>`).join("")}</section>` : ""}
     </div><div>
       ${loySet?.on || lk.some(k => lm.has(k)) ? `<section class="pl"><h2 class="gh">نقاط الولاء</h2>${lk.length ? lk.map(k => { const l = lm.get(k) || { bal: 0, log: [] }; return `<div class="lyo"><b>${nfmt(l.bal)}</b><span>${loySet?.val ? "تساوي " + fmt(Math.max(0, l.bal) * loySet.val) : "نقطة"}${lk.length > 1 ? `<small dir="ltr">${phShow(k)}</small>` : ""}</span><button class="btn btn-g btn-s" data-ly="${k}">زيد أو نقص</button></div>${l.log.length ? `<ul class="lyl">${l.log.slice(0, 6).map(x => `<li><span>${esc(x.t)}<small>${when(x.s)}</small></span><b class="${x.n < 0 ? "mi" : ""}">${x.n > 0 ? "+" : "−"}${nfmt(Math.abs(x.n))}</b></li>`).join("")}</ul>` : ""}`; }).join("") : `<p class="no">ما عنده رقم هاتف حتى تنحسب نقاطه.</p>`}</section>` : ""}
@@ -2076,7 +2073,8 @@ let invs = null, ivFil = "all", ivCur = null, ie = null, ieT;
 const SALE = ["شراء من المحل", "تصليح", "تغليف وتحوير", "تعبئة رصيد", "جهاز مستعمل", "خدمة ثانية"];
 const invUrl = id => `${SITE}/invoice.html?i=${id}`;
 const invMsg = d => `مرحبا ${d.to || ""} 👋\nشكراً لتعاملك ويا شركة الماس.\nهاي فاتورتك رقم ${d.n} بمبلغ ${fmt(invCalc(d).total)}:\n${invUrl(d.id)}`;
-const invWa = d => { const p = intlOf(d.phone); return /^9647\d{9}$/.test(p) ? `https://wa.me/${p}?text=${encodeURIComponent(invMsg(d))}` : ""; };
+const invCap = d => `مرحبا ${d.to || ""} 👋\nهاي فاتورتك رقم ${d.n} من شركة الماس، بمبلغ ${fmt(invCalc(d).total)}.\nشكراً لتعاملك ويانا.`;
+const invWa = (d, msg = invMsg(d)) => { const p = intlOf(d.phone); return /^9647\d{9}$/.test(p) ? `https://wa.me/${p}?text=${encodeURIComponent(msg)}` : ""; };
 // حساب الزبون بالموقع: بس إذا وصله طلب بهذا الرقم قبل، حتى ما تطلع فاتورة عند واحد كاتب رقم غيره
 const uidOf = p => { const k = phDigits(p), u = new Set(isPh(k) ? orders.filter(o => o.status === "done" && o.uid && phDigits(o.phone) === k).map(o => o.uid) : []); return u.size === 1 ? [...u][0] : ""; };
 const fromOrder = o => ({ ...orderBill(o), phone: phDigits(o.phone) });
@@ -2096,11 +2094,11 @@ async function makeInv(d) {
   const got = await runTransaction(db, async t => {
     const c = await t.get(cn), s = ref ? await t.get(ref) : null, was = s?.exists() ? s.data().inv : "", w = was ? await t.get(doc(db, "invoices", was)) : null, o = w?.exists() ? w.data() : null;
     if (o?.n) return { id: was, old: true };
-    const same = o && o.src === d.src && o.ref === x.ref, id = same ? was : fresh, n = (c.exists() ? c.data().n : 1000) + 1, keep = { date: same ? o.date : x.date, sent: (same && o.sent) || null };
-    t.set(cn, { n }); t.set(doc(db, "invoices", id), { ...x, ...keep, n, created: (same && o.created) || serverTimestamp(), updated: serverTimestamp() }); if (ref && !same) t.set(ref, { inv: id }, { merge: true }); return { id, n, keep };
+    const same = o && o.src === d.src && o.ref === x.ref, id = same ? was : fresh, n = (c.exists() ? c.data().n : 1000) + 1, keep = { date: same ? o.date : x.date, sent: (same && o.sent) || null }, born = (same && o.created) || null;
+    t.set(cn, { n }); t.set(doc(db, "invoices", id), { ...x, ...keep, n, created: born || serverTimestamp(), updated: serverTimestamp() }); if (ref && !same) t.set(ref, { inv: id }, { merge: true }); return { id, n, keep, created: born };
   });
   if (got.old) return getInv(got.id);
-  const r = { ...x, ...got.keep, id: got.id, n: got.n, created: { seconds: Date.now() / 1000 } }, src = d.src === "order" ? orders.find(o => o.id === d.oid) : reps.find(y => y.no === d.ref && d.src === "repair"); if (src) src.inv = got.id; ivPut(r); return r;
+  const r = { ...x, ...got.keep, id: got.id, n: got.n, created: got.created || { seconds: Date.now() / 1000 } }, src = d.src === "order" ? orders.find(o => o.id === d.oid) : reps.find(y => y.no === d.ref && d.src === "repair"); if (src) src.inv = got.id; ivPut(r); return r;
 }
 // بعد ما تنعمل: ينفتح زر الإرسال على واتساب الزبون
 const afterInv = d => d.sent ? toast(`انعملت الفاتورة رقم ${d.n} ✓`) : showInv(d, true);
@@ -2127,23 +2125,44 @@ const IVF = { all: ["الكل", () => true], unsent: ["ما اندزت", d => !d
 function renderInvs() {
   if (!invs) return; $("ivfilter").innerHTML = chips(IVF, ivFil, invs); const q = $("iv-q").value.trim().toLowerCase(), qd = phDigits(q);
   const list = invs.filter(IVF[ivFil][1]).filter(d => !q || [String(d.n), d.to, d.ref, ...(d.items || []).map(i => i.n)].some(v => String(v || "").toLowerCase().includes(q)) || (qd.length > 3 && (d.phone || "").includes(qd)));
-  $("ivlist").innerHTML = list.length ? `<div class="pl">${list.map(d => { const w = invWa(d); return `<div class="pr-row qtr"><div class="t"><b>${esc(d.to || "زبون")}</b> ${d.void ? '<span class="st st-cancel">ملغية</span>' : `<span class="st ${d.sent ? "st-done" : "st-prep"}">${d.sent ? "اندزت" : "ما اندزت"}</span>`}<small>رقم ${d.n}، ${esc(d.kind)}، ${wDay(d.date)}</small></div><b>${fmt(invCalc(d).total)}</b>
-      <div class="r">${w && !d.void ? `<a class="btn ${d.sent ? "btn-g" : "btn-w"} btn-s" data-iw="${d.id}" href="${esc(w)}" target="_blank" rel="noopener">${ic("chat")}${d.sent ? "دزها بعد" : "دزها"}</a>` : ""}<button class="btn btn-g btn-s" data-iv="${d.id}">افتح</button></div></div>`; }).join("")}</div>`
+  $("ivlist").innerHTML = list.length ? `<div class="pl">${list.map(d => `<div class="pr-row qtr"><div class="t"><b>${esc(d.to || "زبون")}</b> ${d.void ? '<span class="st st-cancel">ملغية</span>' : `<span class="st ${d.sent ? "st-done" : "st-prep"}">${d.sent ? "اندزت" : "ما اندزت"}</span>`}<small>رقم ${d.n}، ${esc(d.kind)}، ${invWhen(d)}</small></div><b>${fmt(invCalc(d).total)}</b>
+      <div class="r"><button class="btn ${d.sent || d.void ? "btn-g" : "btn-w"} btn-s" data-iv="${d.id}">${d.sent || d.void ? "افتح" : ic("chat") + "دزها"}</button></div></div>`).join("")}</div>`
     : invs.length ? empty("search", "ماكو فواتير هنا") : empty("bill", "ماكو فواتير بعد", "أول ما توافق على طلب أو يستلم زبون جهازه، تنعمل فاتورته وحدها. وإذا بعت شي بالمحل، سوّي فاتورته من هنا.", "iv-new", "فاتورة جديدة");
 }
 $("iv-q").oninput = renderInvs; $("ivfilter").onclick = e => { const b = e.target.closest("[data-f]"); if (b) { ivFil = b.dataset.f; renderInvs(); } };
-// أي رابط واتساب بيه فاتورة: ينفتح، وتنكتب «اندزت»
-document.addEventListener("click", e => { const a = e.target.closest("[data-iw]"); if (a) { setInv(a.dataset.iw, { sent: serverTimestamp() }).catch(x => toast("ما انحفظت حالة الإرسال: " + (x.code || x.message))); if (a.closest("#ivmodal")) $("ivmodal").classList.remove("on"); return; }
+const ivSent = d => setInv(d.id, { sent: serverTimestamp() }).catch(x => toast("ما انحفظت حالة الإرسال: " + (x.code || x.message)));
+document.addEventListener("click", e => { const a = e.target.closest("[data-iw]"); if (a) { ivSent(ivCur); $("ivmodal").classList.remove("on"); return; }
   const o = e.target.closest("[data-iv]")?.dataset.iv; if (o) getInv(o).then(d => showInv(d)).catch(x => toast("ما انفتحت: " + (x.code || x.message))); });
+// صورة الفاتورة تنرسم أول ما تنفتح النافذة، فمن يضغط الزر تكون جاهزة.
+// من التلفون: قائمة المشاركة والصورة بيها. من الحاسبة: الصورة تنسخ وتنفتح محادثة الزبون حتى يلصقها.
+let ivPic = null; const TOUCH = matchMedia("(pointer:coarse)").matches, IOS = /iP(hone|ad|od)/.test(navigator.userAgent), canShareF = f => { try { return TOUCH && !!navigator.canShare?.({ files: f }); } catch { return false; } };
+const PASTE = TOUCH ? "دوس مطوّل بمكان الكتابة واختار «لصق»" : "اضغط Ctrl+V";
+const ivTip = (d, me) => { const w = invWa(d); return me.share ? `اختار واتساب، وبعدها ${esc(d.to || "الزبون")}.${w ? " إذا ما طلع بالقائمة، دزله الرابط أول وبعدها الصورة." : ""}` : me.files.length > 1 ? "الفاتورة طويلة، فينزل ملفها PDF. ضيفه بمحادثة الزبون من زر المرفقات." : w ? `الصورة تنسخ وتنفتح محادثة الزبون. هناك ${PASTE}، وبعدها إرسال.` : `الصورة تنسخ. افتح محادثة الزبون بالواتساب، و${PASTE}.`; };
+function prepPic(d) {
+  if (ivPic?.url) URL.revokeObjectURL(ivPic.url); const me = ivPic = { d };
+  me.p = (async () => { const cs = await drawCard(invSpec(d)); me.files = await Promise.all(cs.map(async (c, i) => new File([await blobOf(c, "image/jpeg", .93)], `فاتورة ${d.n}${cs.length > 1 ? " صفحة " + (i + 1) : ""}.jpg`, { type: "image/jpeg" }))); me.share = canShareF(me.files); if (!me.share && cs.length === 1) me.png = await blobOf(cs[0], "image/png"); })();
+  me.p.then(() => { if (ivPic !== me) return; me.url = URL.createObjectURL(me.files[0]); $("iv-pic").innerHTML = `<img src="${me.url}" alt="صورة الفاتورة رقم ${d.n}">`; if (!d.void) $("iv-tip").innerHTML = ivTip(d, me); })
+    .catch(x => { if (ivPic === me) $("iv-pic").innerHTML = `<p class="warnb">ما گدرنا نرسم الصورة (${esc(x.message || x)}). دز الرابط بدلها.</p>`; });
+}
+$("iv-send").onclick = async () => {
+  const me = ivPic, d = me?.d, b = $("iv-send"), tip = $("iv-tip"); if (!d) return; b.disabled = true;
+  try {
+    await me.p;
+    if (me.share) { try { await navigator.share(IOS ? { files: me.files } : { files: me.files, text: invCap(d) }); } catch (e) { if (e.name === "AbortError") return; throw e; } ivSent(d); $("ivmodal").classList.remove("on"); toast(`اندزت الفاتورة ${d.n} ✓`); return; }
+    const w = invWa(d, invCap(d)); let how;
+    if (me.png) try { await navigator.clipboard.write([new ClipboardItem({ "image/png": me.png })]); how = `الصورة انسخت ✓ بمحادثة الزبون ${PASTE}، وبعدها إرسال.`; } catch {}
+    if (!how) { (me.files.length > 1 ? await billFiles(invSpec(d), "pdf", `فاتورة ${d.n}`) : me.files).forEach(f => down(f, f.name)); how = "نزل ملف الفاتورة ✓ ضيفه بمحادثة الزبون من زر المرفقات، وبعدها إرسال."; }
+    tip.textContent = how; tip.classList.add("ok"); if (!w) return;
+    const t = window.open(w, "_blank"); if (t) { try { t.opener = null; } catch {} } else tip.innerHTML = `${how} <a href="${esc(w)}" target="_blank" rel="noopener">افتح المحادثة</a>`; ivSent(d);
+  } catch (x) { toast("ما گدرنا ندزها: " + (x.message || x)); } finally { b.disabled = false; }
+};
 function showInv(d, fresh) {
-  ivCur = d; const w = invWa(d), own = can("inv"); $("iv-t").textContent = fresh ? "الفاتورة جاهزة" : "فاتورة رقم " + d.n;
-  $("iv-b").innerHTML = `<div class="ivh"><b>${fmt(invCalc(d).total)}</b><span class="st ${d.void ? "st-cancel" : d.paid ? "st-done" : "st-prep"}">${invState(d)}</span></div>
-    <dl class="ivd"><div><dt>الرقم</dt><dd>${d.n}</dd></div><div><dt>الزبون</dt><dd>${esc(d.to || "بدون اسم")}</dd></div>${d.phone ? `<div><dt>الهاتف</dt><dd dir="ltr">${esc(phShow(d.phone))}</dd></div>` : ""}<div><dt>النوع</dt><dd>${esc(d.kind)}${d.ref ? ` <span dir="ltr">${esc(d.ref)}</span>` : ""}</dd></div><div><dt>التاريخ</dt><dd>${wDay(d.date)}</dd></div></dl>
-    <ul class="oi">${d.items.map(i => `<li><span>${esc(i.n)}</span><span>×${i.q}</span><b>${fmt(i.p * i.q)}</b></li>`).join("")}${invRows(d).slice(1).map(([l, v]) => `<li class="${v < 0 ? "dc" : ""}"><span>${l}</span><span></span><b>${v < 0 ? "− " : ""}${fmt(Math.abs(v))}</b></li>`).join("")}</ul>
-    ${w ? "" : `<p class="warnb">${d.phone ? "رقم الهاتف مو صحيح" : "ماكو رقم هاتف"}، فما تندز بالواتساب مباشرة. ${own ? "ضيف الرقم من «تعديل»، أو " : ""}انسخ الرابط ودزه.</p>`}
+  ivCur = d; const w = invWa(d), own = can("inv"), tip = $("iv-tip"); $("iv-t").textContent = fresh ? "الفاتورة جاهزة" : "فاتورة رقم " + d.n;
+  $("iv-b").innerHTML = `<div class="ivp" id="iv-pic"><span>جاري رسم الفاتورة...</span></div>
+    ${w || d.void ? "" : `<p class="warnb">${d.phone ? "رقم الهاتف مو صحيح" : "ماكو رقم هاتف"}، فما تنفتح محادثة الزبون وحدها.${own ? " ضيف الرقم من «تعديل»." : ""}</p>`}
     ${d.sent ? `<p class="ghint">اندزت ${when(d.sent.seconds)}.</p>` : ""}
-    <div class="lcb"><a class="btn btn-g btn-s" href="/invoice.html?i=${d.id}" target="_blank" rel="noopener">${ic("ext")}شوفها</a><button class="btn btn-g btn-s" data-copy="${esc(invUrl(d.id))}">${ic("copy")}انسخ الرابط</button><button class="btn btn-g btn-s" id="iv-pdf">${ic("down")}نزّل PDF</button><button class="btn btn-g btn-s" id="iv-img">${ic("image")}نزّل صورة</button>${own ? `<button class="btn btn-g btn-s" id="iv-ed">${ic("edit")}تعديل</button><button class="btn btn-g btn-s" id="iv-vo">${d.void ? "رجّعها" : "إلغاء الفاتورة"}</button>` : ""}${can("del") ? `<button class="ib del" id="iv-del" aria-label="حذف الفاتورة" title="حذف">${ic("trash")}</button>` : ""}</div>`;
-  $("iv-wa").hidden = !w || d.void; if (w) { $("iv-wa").href = w; $("iv-wa").dataset.iw = d.id; } $("ivmodal").classList.add("on");
+    <div class="lcb"><button class="btn btn-g btn-s" id="iv-img">${ic("image")}نزّل صورة</button><button class="btn btn-g btn-s" id="iv-pdf">${ic("down")}نزّل PDF</button><a class="btn btn-g btn-s" href="/invoice.html?i=${d.id}" target="_blank" rel="noopener">${ic("ext")}صفحة الفاتورة</a><button class="btn btn-g btn-s" data-copy="${esc(invUrl(d.id))}">${ic("copy")}انسخ الرابط</button>${own ? `<button class="btn btn-g btn-s" id="iv-ed">${ic("edit")}تعديل</button><button class="btn btn-g btn-s" id="iv-vo">${d.void ? "رجّعها" : "إلغاء الفاتورة"}</button>` : ""}${can("del") ? `<button class="ib del" id="iv-del" aria-label="حذف الفاتورة" title="حذف">${ic("trash")}</button>` : ""}</div>`;
+  tip.textContent = ""; tip.classList.remove("ok"); $("iv-send").hidden = !!d.void; $("iv-wa").hidden = !w || d.void; if (w) { $("iv-wa").href = w; $("iv-wa").dataset.iw = d.id; } $("ivmodal").classList.add("on"); prepPic(d);
 }
 $("iv-x").onclick = () => $("ivmodal").classList.remove("on");
 $("iv-b").onclick = async e => {
