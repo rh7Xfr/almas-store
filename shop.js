@@ -1,6 +1,6 @@
 /* =====================================================
    مزايا المتجر فوق قائمة المنتجات:
-   المفضلة، آخر ما شفت، مقارنة الهواتف، «شنو جهازك؟»، مواصفات الهاتف، والفيديو.
+   المفضلة، آخر ما شفت، مقارنة الهواتف، «اختار جهازك»، مواصفات الهاتف، والفيديو.
    يحتاج config.js و common.js قبله، ويشتغل بالرئيسية وبصفحة المفضلة والمقارنة.
    ===================================================== */
 (function () {
@@ -72,7 +72,7 @@
   const mini = p => `<a data-open="${esc(p.id)}" href="/?p=${encodeURIComponent(p.id)}"><i>${A.cover(p) ? `<img src="${esc(A.src(A.cover(p)))}" alt="" loading="lazy">` : I.phone}</i><span>${esc(p.name)}</span>${p.price ? `<b>${A.fmt(p.price)}</b>` : ""}</a>`;
   A.strip = (title, list, id = "") => list.length ? `<div class="rv" ${id ? `id="${id}"` : ""}><h3>${title}</h3><div>${list.map(mini).join("")}</div></div>` : "";
   // المنتج اللي انحذف من المتجر ينشال من المفضلة ومن «شفتها مؤخراً» وحده
-  A.prune = list => { if (!list.length || list.every(p => p.id.startsWith("demo-"))) return; const ok = new Set(list.map(p => p.id)), f = favs(), r = A.recent(); if (f.some(x => !ok.has(x))) A.setFavs(f.filter(x => ok.has(x))); if (r.some(x => !ok.has(x))) S.set("almas-seen", r.filter(x => ok.has(x))); };
+  A.prune = list => { if (!list.length) return; const ok = new Set(list.map(p => p.id)), f = favs(), r = A.recent(); if (f.some(x => !ok.has(x))) A.setFavs(f.filter(x => ok.has(x))); if (r.some(x => !ok.has(x))) S.set("almas-seen", r.filter(x => ok.has(x))); };
 
   /* ---------- المقارنة: لحد 3 هواتف، والمستعمل رمزه يبدي بـ u: ---------- */
   const cmp = A.cmp = () => S.get("almas-cmp", []), say = t => { const b = tray.querySelector("b"); b.textContent = t; clearTimeout(say.t); say.t = setTimeout(paintCmp, 2600); };
@@ -97,7 +97,7 @@
   A.SPECS = [["mem", "الذاكرة"], ["ram", "الرام"], ["screen", "الشاشة"], ["cpu", "المعالج"], ["cam", "الكاميرا"], ["bat", "البطارية"]];
   A.specHTML = p => { const l = A.SPECS.filter(([k]) => p.specs && p.specs[k]); return l.length ? `<dl class="psp">${l.map(([k, t]) => `<dt>${t}</dt><dd><bdi>${esc(p.specs[k])}</bdi></dd>`).join("")}</dl>` : ""; };
 
-  /* ---------- «شنو جهازك؟» ---------- */
+  /* ---------- «اختار جهازك» ---------- */
   A.device = () => { const d = S.get("almas-device", null); return d && d.model ? d : null; };
   A.setDevice = d => { S.set("almas-device", d); window.dispatchEvent(new Event("almas:device")); };
   // الموديلات الجاهزة، وفوقها أي موديل مكتوب بالمنتجات
@@ -106,7 +106,7 @@
     list.flatMap(p => p.models || []).forEach(x => { const k = A.modelKey(x); if (!k || has.has(k)) return; has.add(k); const b = guess(x); (m[b] = m[b] || []).unshift(String(x).trim()); }); return m; };
   A.devicePicker = (box, list) => {
     const m = A.modelMap(list), d = A.device(), b0 = d && (m[d.brand] ? d.brand : ""), opt = (v, on) => `<option ${on ? "selected" : ""}>${esc(v)}</option>`;
-    box.innerHTML = `<span>${I.phone}شنو جهازك؟</span><select aria-label="ماركة جهازك"><option value="">الماركة</option>${Object.keys(m).map(b => opt(b, b === b0)).join("")}</select><select aria-label="موديل جهازك" ${b0 ? "" : "disabled"}><option value="">الموديل</option>${b0 ? m[b0].map(x => opt(x, A.modelKey(x) === A.modelKey(d.model))).join("") : ""}</select>${d ? `<button type="button">كل الأجهزة</button><p>تشوف هسه الإكسسوارات اللي تناسب <b dir="ltr">${esc(d.model)}</b> بس.</p>` : ""}`;
+    box.innerHTML = `<span>${I.phone}اختار جهازك</span><select aria-label="ماركة جهازك"><option value="">الماركة</option>${Object.keys(m).map(b => opt(b, b === b0)).join("")}</select><select aria-label="موديل جهازك" ${b0 ? "" : "disabled"}><option value="">الموديل</option>${b0 ? m[b0].map(x => opt(x, A.modelKey(x) === A.modelKey(d.model))).join("") : ""}</select>${d ? `<button type="button">كل الأجهزة</button><p>${list.some(p => (p.models || []).some(x => A.modelKey(x) === A.modelKey(d.model))) ? "تشوف هسه الإكسسوارات اللي تناسب" : "ماكو بعد منتج خاص بهذا الجهاز، وهاي الإكسسوارات العامة اللي تناسب"} <b dir="ltr">${esc(d.model)}</b></p>` : ""}`;
     const [sb, sm] = box.querySelectorAll("select"); sb.onchange = () => { sm.innerHTML = `<option value="">الموديل</option>${(m[sb.value] || []).map(x => opt(x)).join("")}`; sm.disabled = !sb.value; if (d) A.setDevice(null); };
     sm.onchange = () => A.setDevice(sm.value ? { brand: sb.value, model: sm.value } : null); const x = box.querySelector("button"); if (x) x.onclick = () => A.setDevice(null);
   };

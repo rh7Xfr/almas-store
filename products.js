@@ -1,18 +1,11 @@
 /* =====================================================
-   منتجات شركة الماس
-   لإضافة منتج: انسخ سطر وعدّل عليه.
-   - cat: chargers | cases | audio | screen | other
-   - price: السعر بالدينار (رقم) أو null = "اسأل عن السعر"
-   (المنتجات الحقيقية تنضاف من لوحة المالك: /admin — هاي القائمة احتياطية بس)
-   - img: مسار الصورة داخل مجلد products (مثل "products/usams-30w.webp") أو null
-   - tag: شارة صغيرة اختيارية مثل "جديد" أو "أصلي"
+   منتجات شركة الماس: كلها من لوحة التحكم (/admin). ماكو أي منتج مكتوب بالكود.
+   وقت التحميل تطلع آخر قائمة محفوظة بالمتصفح، وإذا ماكو تطلع مربعات رمادية لحد ما توصل المنتجات.
    ===================================================== */
-let PRODUCTS = [
-  { id: "demo-usams-30w", name: "شاحن USAMS سريع 30 واط GaN", desc: "منفذين USB-C و USB-A، شاشة رقمية، حماية من الحرارة", cat: "chargers", price: null, img: null, tag: "أصلي" },
-  { id: "demo-voltme-45", name: "شاحن VOLTME Revo 45 Duo", desc: "45 واط بتقنية GaN، منفذين، شحن سريع وآمن", cat: "chargers", price: null, img: null, tag: "أصلي" }
-];
+let PRODUCTS = [];
 
-const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", audio: "سماعات وإيربودز", screen: "لواسق شاشة", phones: "هواتف", other: "إكسسوارات" };
+// ترتيب الأقسام هو ترتيب الأزرار. القسم اللي ما بيه منتجات ما يطلع زره
+const CATS = { all: "الكل", cases: "كفرات", screen: "لزگات", chargers: "شواحن", audio: "سماعات", cables: "كيبلات", phones: "هواتف", other: "إكسسوارات" };
 
 (function () {
   const A = window.ALMAS, { esc, fmt, norm, num, src, cover } = A;
@@ -32,15 +25,20 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   .pfx select:focus,.pfx input:focus{border-color:var(--blue)}
   .preset{border:0;background:transparent;color:var(--blue);font:inherit;font-weight:800;font-size:.85rem;padding:10px 6px;cursor:pointer;white-space:nowrap}
   .pinfo{text-align:center;color:var(--muted);font-size:.85rem;margin:-4px 0 14px;min-height:1.2em}
-  .pfilter{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:24px}
-  .pfilter button{border:1.5px solid var(--line);background:#fff;color:var(--navy);font:inherit;font-weight:700;font-size:.9rem;padding:7px 16px;border-radius:999px;cursor:pointer}
+  .pfilter{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding:4px 2px;max-width:100%}
+  .pfilter::-webkit-scrollbar{display:none}.pfilter:empty{display:none}.pfilter::before,.pfilter::after{content:"";margin:auto}
+  .pfilter button{flex:none;min-height:44px;white-space:nowrap;scroll-snap-align:center;border:1.5px solid var(--line);background:#fff;color:var(--navy);font:inherit;font-weight:700;font-size:.9rem;padding:7px 16px;border-radius:999px;cursor:pointer}
   .pfilter button.on{background:var(--blue);border-color:var(--blue);color:#fff}
   .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
   .pcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
   .pimg{position:relative;aspect-ratio:1/1;background:linear-gradient(145deg,var(--ice),#d6edf8);display:grid;place-items:center}
   .pimg img{width:100%;height:100%;object-fit:cover}
   .pimg svg{width:64px;height:64px;color:var(--blue);opacity:.55}
-  .ptag{position:absolute;top:10px;right:10px;background:var(--navy);color:#fff;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px}
+  .ptag{align-self:flex-start;max-width:100%;background:var(--ice);color:var(--navy);font-size:.75rem;font-weight:700;padding:2px 11px;border-radius:999px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html[data-theme="dark"] .ptag{background:#17304d;color:#bfe3ff}
+  .psk{pointer-events:none}.psk .pimg,.psk i{background:linear-gradient(100deg,var(--line) 30%,rgba(255,255,255,.55) 50%,var(--line) 70%) 0/220% 100%;animation:psk 1.3s linear infinite}.psk i{display:block;height:14px;border-radius:7px;margin:3px 0}.psk .b{height:42px;border-radius:12px;margin-top:10px}
+  html[data-theme="dark"] .psk .pimg,html[data-theme="dark"] .psk i{background-image:linear-gradient(100deg,#1a2b42 30%,#263b57 50%,#1a2b42 70%)}@keyframes psk{to{background-position:-220% 0}}@media(prefers-reduced-motion:reduce){.psk .pimg,.psk i{animation:none}}
+  .pretry{margin-top:12px;min-height:44px;border:0;border-radius:12px;padding:0 22px;background:var(--blue);color:#fff;font:inherit;font-weight:700;cursor:pointer}
   .pbody{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
   .pbody h3{font-size:1rem;color:var(--navy);line-height:1.5}
   .pbody p{font-size:.85rem;color:var(--muted)}
@@ -102,8 +100,8 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
     .pfx label{font-size:.72rem}
     .pfx select,.pfx input{height:42px;padding:6px 8px;border-radius:10px;min-width:0}
     .preset{font-size:.74rem;padding:12px 2px}
-    .pfilter{gap:6px;margin-bottom:16px}
-    .pfilter button{font-size:.8rem;padding:6px 12px}
+    .pfilter{gap:7px;margin:0 -4px}
+    .pfilter button{font-size:.86rem;padding:6px 15px}
   }
   html[data-theme="dark"] .pfx{background:transparent}
   html[data-theme="dark"] .pfilter button.on{background:var(--blue);color:#fff}
@@ -139,9 +137,10 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   sec.innerHTML = `<div class="wrap">
     <div class="head"><h2>منتجاتنا</h2><p>اختار المنتج واطلبه مباشرة على واتساب، والتوصيل لكل المحافظات</p><div class="line"></div></div>
     <div class="ptools">
+      <div class="dv"></div>
+      <div class="pfilter" role="group" aria-label="أقسام المنتجات"></div>
       <div class="psearch"><div class="psbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input type="search" placeholder="دوّر بالاسم… مثلاً شاحن، charger، USAMS" aria-label="ابحث عن منتج" enterkeyhint="search"><button class="pclr" type="button" aria-label="مسح البحث">×</button></div></div>
-      <div class="dv"></div>
       <div class="pfx">
         <label class="pb">الماركة<select class="fbrand"><option value="">كل الماركات</option></select></label>
         <label>السعر من<input class="fmin" inputmode="numeric" placeholder="0"></label>
@@ -149,7 +148,7 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
         <button class="preset" type="button">مسح الفلاتر</button>
       </div>
     </div>
-    <div class="pfilter"></div><div class="pinfo"></div><div class="pgrid"></div><div class="precent" style="margin-top:34px"></div></div>`;
+    <div class="pinfo"></div><div class="pgrid"></div><div class="precent" style="margin-top:34px"></div></div>`;
   const after = document.getElementById("services");
   after.parentNode.insertBefore(sec, after.nextSibling);
 
@@ -200,19 +199,20 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
     bSel.closest("label").style.display = set.length ? "" : "none";
   }
 
-  let missT, loaded = false;
+  let missT, loaded = false, failed = false; const SKEL = `<div class="pcard psk" aria-hidden="true"><div class="pimg"></div><div class="pbody"><i></i><i style="width:60%"></i><i style="width:40%"></i><i class="b"></i></div></div>`.repeat(4);
   const outMsg = p => `مرحبا شركة الماس 👋\nشوكت يتوفر: ${p.name}؟`;
   const CART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L21 7H6"/></svg>';
   // أزرار الطلب: نفسها بالكارت وبنافذة المنتج. المنتج النافذ ما ينضاف للسلة
   const acts = (p, key, ico) => `<div class="pacts">${A.isOut(p) ? `<button class="padd" disabled style="background:var(--muted);cursor:default">نافذ حالياً</button>` : `<button class="padd" data-${key}="${esc(p.id)}">${ico}أضف للسلة</button>`}
           <a class="pwa" data-wa="${esc(p.id)}" href="${A.wa(A.isOut(p) ? outMsg(p) : A.orderMsg(p))}" target="_blank" rel="noopener" aria-label="${A.isOut(p) ? "اسأل شوكت يتوفر" : "اطلب عبر واتساب"}"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg></a></div>${p.cat === "phones" ? A.cmpBtn(p.id) : ""}`;
   function render() {
-    const used = ["all", ...Object.keys(CATS).filter(k => k !== "all" && PRODUCTS.some(p => p.cat === k))];
-    fbox.innerHTML = used.length > 2 ? used.map(k => `<button data-c="${k}" class="${k === cur ? "on" : ""}">${CATS[k]}</button>`).join("") : "";
+    const cats = Object.keys(CATS).filter(k => k !== "all" && PRODUCTS.some(p => p.cat === k)); if (cur !== "all" && !cats.includes(cur)) cur = "all";
+    const left = fbox.scrollLeft; fbox.innerHTML = cats.length ? ["all", ...cats].map(k => `<button type="button" data-c="${k}" class="${k === cur ? "on" : ""}" aria-pressed="${k === cur}">${CATS[k]}</button>`).join("") + (A.usedN ? `<button type="button" data-used>أجهزة مستعملة</button>` : "") : ""; fbox.scrollLeft = left;
     const q = norm(qIn.value), toks = q ? q.split(" ") : [], br = bSel.value, mn = num(minIn.value), mx = num(maxIn.value);
     qBox.classList.toggle("has", !!qIn.value);
     const nAct = (br ? 1 : 0) + (mn != null ? 1 : 0) + (mx != null ? 1 : 0);
-    const dev = A.device(); dvBox.style.display = PRODUCTS.some(p => (p.models || []).length) || dev ? "" : "none";
+    const dev = A.device(); dvBox.style.display = PRODUCTS.length || dev ? "" : "none";
+    if (!PRODUCTS.length && !loaded) { grid.innerHTML = failed ? `<div class="pempty">ما تحملت المنتجات. تأكد من الإنترنت.<br><button type="button" class="pretry">جرب مرة ثانية</button></div>` : SKEL; info.textContent = ""; return; }
     const list = PRODUCTS.filter(p => (cur === "all" || p.cat === cur)
       && (!dev || (p.cat !== "phones" && A.fits(p, dev.model)))
       && (!br || brandOf(p) === br)
@@ -223,20 +223,22 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
     info.textContent = filtering ? (list.length ? `لگينا ${list.length} منتج` : "") : "";
     grid.innerHTML = list.length ? list.map(p => {
       return `<div class="pcard" data-open="${esc(p.id)}">
-        <div class="pimg">${cover(p) ? `<img src="${esc(src(cover(p)))}" alt="${esc(p.name)}" loading="lazy" decoding="async">` : ph(p)}${p.tag ? `<span class="ptag">${esc(p.tag)}</span>` : ""}${p.imgCount > 1 && !A.isOut(p) ? `<span class="pcount${p.art ? " dz" : ""}">${CAM}${p.imgCount}</span>` : ""}${A.heart(p.id)}${A.isOut(p) ? `<span class="pout">نافذ حالياً</span>` : ""}</div>
-        <div class="pbody"><h3>${esc(p.name)}</h3>${p.desc ? `<p>${esc(p.desc)}</p>` : ""}
+        <div class="pimg">${cover(p) ? `<img src="${esc(src(cover(p)))}" alt="${esc(p.name)}" loading="lazy" decoding="async">` : ph(p)}${p.imgCount > 1 && !A.isOut(p) ? `<span class="pcount${p.art ? " dz" : ""}">${CAM}${p.imgCount}</span>` : ""}${A.heart(p.id)}${A.isOut(p) ? `<span class="pout">نافذ حالياً</span>` : ""}</div>
+        <div class="pbody">${p.tag ? `<span class="ptag">${esc(p.tag)}</span>` : ""}<h3>${esc(p.name)}</h3>${p.desc ? `<p>${esc(p.desc)}</p>` : ""}
           <div class="pprice ${p.price ? "" : "ask"}">${p.price ? fmt(p.price) : "اسأل عن السعر"}</div>
           ${acts(p, "add", CART)}</div></div>`;
     }).join("") : `<div class="pempty">${filtering ? `ما لگينا منتج يطابق بحثك 🤔<br>جرب كلمة ثانية أو <a href="#" class="preset2" style="color:var(--blue);font-weight:800">امسح الفلاتر</a>` : "قريباً"}</div>`;
   }
   const resetAll = () => { if (A.device()) A.setDevice(null); qIn.value = ""; bSel.value = ""; minIn.value = ""; maxIn.value = ""; cur = "all"; render(); };
-  fbox.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { cur = b.dataset.c; render(); } });
+  fbox.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if ("used" in b.dataset) { document.getElementById("used")?.scrollIntoView({ behavior: "smooth" }); return; } cur = b.dataset.c; render(); });
+  window.addEventListener("almas:used", render);
   let qt; qIn.addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(render, 120); });
   qIn.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); qIn.blur(); } });
   sec.querySelector(".pclr").onclick = () => { qIn.value = ""; render(); qIn.focus(); };
   bSel.onchange = render;
   [minIn, maxIn].forEach(el => { el.addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(render, 250); }); el.addEventListener("blur", () => cleanNum(el)); });
   sec.querySelector(".preset").onclick = resetAll;
+  grid.addEventListener("click", e => { if (e.target.closest(".pretry")) { failed = false; render(); pull(); } });
   grid.addEventListener("click", e => { if (e.target.closest(".preset2")) { e.preventDefault(); resetAll(); } }, true);
   grid.addEventListener("click", e => {
     const b = e.target.closest("[data-add]"); if (e.target.closest(".pacts") && !b) return;
@@ -312,7 +314,7 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
     if (loaded) A.see(id); link(id); ov.querySelector(".pv").scrollTop = 0;
     gallery(p, cache[id] || []);
     ov.classList.add("on"); document.body.style.overflow = "hidden"; checkHint();
-    if (!cache[id] && p.imgCount > 0 && !id.startsWith("demo-")) {
+    if (!cache[id] && p.imgCount > 0) {
       A.doc("products/" + id, ["imgs"])
         .then(d => { const imgs = (d && d.imgs) || []; cache[id] = imgs; if (cur3 === id && imgs.length) gallery(p, imgs); }).catch(() => {});
     }
@@ -327,8 +329,13 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   const start = () => { const u = new URLSearchParams(location.search), id = u.get("p"), s = u.get("q"); if (id && PRODUCTS.some(p => p.id === id)) openView(id);
     if (s && !qIn.value) { qIn.value = s.slice(0, 60); render(); sec.scrollIntoView(); } };
   window.ALMAS_OPEN = openView;
-  A.products().then(list => {
-    loaded = true; if (list.length) { PRODUCTS = list; cur = "all"; A.prune(list); fillBrands(); A.devicePicker(dvBox, PRODUCTS); render(); drawRecent(); window.dispatchEvent(new Event("almas:products")); }
-    start();
-  }).catch(() => {});
+  const put = list => { PRODUCTS = list; fillBrands(); A.devicePicker(dvBox, PRODUCTS); render(); drawRecent(); };
+  // المحفوظ أول (فوراً)، وبعده الجديد من اللوحة. إذا ما وصل نعيد المحاولة مرتين، وبعدها نكتب للزبون
+  let at = 0, first = true; const pull = async (force, n = 0) => {
+    try { const list = await A.products(force); at = Date.now(); loaded = true; failed = false; A.prune(list); put(list); window.dispatchEvent(new Event("almas:products")); if (first) { first = false; start(); } }
+    catch { if (n < 2) { setTimeout(() => pull(force, n + 1), n ? 4000 : 1500); return; } if (!loaded) { failed = true; render(); } }
+  };
+  A.productsSaved().then(l => { if (!loaded && l.length) put(l); }); pull();
+  // رجع الزبون للصفحة بعد فترة: نجيب القائمة من جديد، حتى أي منتج نشرته هسه يطلعله
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && at && Date.now() - at > 60000 && !ov.classList.contains("on")) { at = Date.now(); pull(true); } });
 })();

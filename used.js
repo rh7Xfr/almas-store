@@ -1,18 +1,10 @@
 /* =====================================================
-   الأجهزة المستعملة — شركة الماس
-   لإضافة جهاز: انسخ القوس { ... } وعدّل عليه.
-   - img: مسار صورة الجهاز (مثل "used/iphone13pro.webp") أو null حتى تطلع صورة بديلة
-   - sold: true إذا انباع (يختفي من الموقع) — reserved: true إذا محجوز
-   الأجهزة الحقيقية تنضاف من لوحة التحكم (تبويب «المستعمل»)، وهاي القائمة تبين بس إذا اللوحة فارغة.
+   الأجهزة المستعملة: كلها من لوحة التحكم (قسم «المستعمل»). ماكو أي جهاز مكتوب بالكود، وإذا ماكو أجهزة القسم ما يطلع.
    ===================================================== */
-const USED_DEVICES = [
-  { model: "iPhone 13 Pro", storage: "256 جيجا", condition: "ممتاز", battery: 90, price: "750$", warranty: "سنة واحدة", img: null, reserved: false, sold: false }
-];
-
 (function () {
   const A = window.ALMAS, esc = A.esc;
   const COND = { "ممتاز": "ex", "جيد جداً": "vg", "جيد جدا": "vg", "جيد": "ok" };
-  let list = USED_DEVICES.filter(d => !d.sold);
+  let list = [];
 
   const css = `
   #used{background:var(--bg)}
@@ -105,7 +97,7 @@ const USED_DEVICES = [
   sec.innerHTML = `<div class="wrap"><div class="head"><h2>أجهزة مستعملة</h2><p>مفحوصة وبضمان، والحجز مباشرة على واتساب</p><div class="line"></div></div>
     <div class="ugrid"></div></div>`;
   const grid = sec.querySelector(".ugrid");
-  const draw = () => { sec.style.display = list.length ? "" : "none"; grid.innerHTML = list.map(card).join(""); };
+  const draw = () => { sec.style.display = list.length ? "" : "none"; grid.innerHTML = list.map(card).join(""); A.usedN = list.length; window.dispatchEvent(new Event("almas:used")); };
   draw();
 
   // عرض صور الجهاز كاملة
@@ -122,9 +114,10 @@ const USED_DEVICES = [
       if (pics.length) { uv.querySelector(".uv-t").innerHTML = pics.map(p => `<img src="${esc(p)}" alt="">`).join(""); uv.querySelector(".uv-n").textContent = `${d.model} — اسحب حتى تشوف ${pics.length} صور`; } } catch {}
   });
 
-  // زر «إكسسواراته»: يختار الجهاز بخانة «شنو جهازك؟» ويودي الزبون للمنتجات
+  // زر «إكسسواراته»: يختار الجهاز بخانة «اختار جهازك» ويودي الزبون للمنتجات
   grid.addEventListener("click", e => { const b = e.target.closest("[data-acc]"); if (!b) return; const m = A.modelMap([]), k = A.modelKey(b.dataset.acc), br = Object.keys(m).find(x => m[x].some(y => A.modelKey(y) === k)) || ""; A.setDevice({ brand: br, model: b.dataset.acc }); const s = document.getElementById("products"); if (s) s.scrollIntoView(); });
-  A.usedList().then(rows => { if (rows.length) { list = rows; draw(); const h = location.hash; if (h.startsWith("#u-")) { const c = document.getElementById(h.slice(1)); if (c) c.scrollIntoView({ block: "center" }); } } }).catch(() => {});
+  let got = false; A.usedSaved().then(l => { if (!got && l.length) { list = l; draw(); } });
+  A.usedList().then(rows => { got = true; list = rows; draw(); if (rows.length) { const h = location.hash; if (h.startsWith("#u-")) { const c = document.getElementById(h.slice(1)); if (c) c.scrollIntoView({ block: "center" }); } } }).catch(() => {});
   const after = document.getElementById("products") || document.getElementById("services");
   after.parentNode.insertBefore(sec, after.nextSibling);
 

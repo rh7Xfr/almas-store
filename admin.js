@@ -8,7 +8,7 @@ import { orderInv as orderBill, invTok, drawBill, billFiles, down, invCalc, invR
 const app = initializeApp(FIREBASE_CONFIG);
 const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
-const CATN = { chargers:"شواحن", cases:"كفرات", audio:"سماعات", screen:"لواسق", phones:"هواتف", other:"إكسسوارات" };
+const CATN = { chargers:"شواحن", cables:"كيبلات", cases:"كفرات", audio:"سماعات", screen:"لزگات", phones:"هواتف", other:"إكسسوارات" };
 const A = window.ALMAS, C = window.ALMAS_CFG;
 const bus = new EventTarget(), ping = k => bus.dispatchEvent(new Event(k)); // ملفات اللوحة الثانية تسمع التغييرات من هنا
 const show = v => document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === v));
@@ -1351,7 +1351,7 @@ function openForm(p) {
   $("f-price").value = p?.price || ""; $("f-cat").value = p?.cat || "chargers";
   $("f-tag").value = p?.tag || ""; $("f-brand").value = p?.brand || ""; $("f-hidden").checked = !!p?.hidden;
   $("f-cur").value = p?.cur === "USD" ? "USD" : "IQD"; $("f-usd").value = p?.usd ?? ""; $("f-stock").value = p?.stock ?? ""; $("f-out").checked = !!p?.out; $("f-video").value = p?.video || "";
-  PA.open(p); fModels = [...(p?.models || [])]; drawModels(); bus.dispatchEvent(new CustomEvent("product-open", { detail: p || null })); A.SPECS.forEach(([k]) => { $("f-s-" + k).value = p?.specs?.[k] || ""; }); formKind(); usdShow();
+  PA.open(p); $("f-mb").value = ""; $("f-modx").open = false; fModels = [...(p?.models || [])]; drawModels(); bus.dispatchEvent(new CustomEvent("product-open", { detail: p || null })); A.SPECS.forEach(([k]) => { $("f-s-" + k).value = p?.specs?.[k] || ""; }); formKind(); usdShow();
   drawGal();
   $("modal").classList.add("on");
 }
@@ -1363,10 +1363,14 @@ let fx = null, fModels = [];
 async function loadFx() { try { const s = await getDoc(doc(db, "settings", "fx")); fx = s.exists() && s.data().rate > 0 ? s.data() : null; } catch {} ping("fx"); ping("data"); }
 const setFx = v => { fx = v; ping("fx"); ping("data"); };
 const dec = v => { const n = parseFloat(A.latin(v).replace(/[^\d.]/g, "")); return isNaN(n) ? null : Math.round(n * 100) / 100; };
-const formKind = () => { const ph = $("f-cat").value === "phones"; $("f-specbox").hidden = !ph; $("f-modbox").hidden = ph; };
+const formKind = () => { const c = $("f-cat").value, ph = c === "phones"; $("f-specbox").hidden = !ph; $("f-modbox").hidden = ph; $("f-modnote").hidden = !["cases", "screen"].includes(c) || !!fModels.length; };
 const usdShow = () => { const u = $("f-cur").value === "USD", v = dec($("f-usd").value); $("f-usdbox").hidden = !u; $("f-iqdbox").hidden = u; $("f-usdnote").textContent = !fx ? "حط سعر الدولار أول من صفحة المنتجات." : v ? `بالموقع: ${fmt(A.fxPrice(v, { rate: fx.rate, step: fx.step || C.fxStep }))}` : `سعر الدولار اليوم ${fx.rate.toLocaleString("en-US")} دينار.`; };
 $("f-cat").onchange = formKind; $("f-cur").onchange = usdShow; $("f-usd").oninput = usdShow;
-function drawModels() { $("f-mods").innerHTML = fModels.map((m, i) => `<button type="button" class="tagx" data-mx="${i}" title="شيله"><bdi>${esc(m)}</bdi>${ic("x")}</button>`).join(""); }
+function drawModels() { $("f-mods").innerHTML = fModels.map((m, i) => `<button type="button" class="tagx" data-mx="${i}" title="شيله"><bdi>${esc(m)}</bdi>${ic("x")}</button>`).join(""); drawPick(); formKind(); }
+// اختيار الموديلات بالضغط: الماركة أول، وبعدها أي عدد من الموديلات
+const MODS = window.ALMAS_MODELS || {}, hasMod = m => fModels.findIndex(x => A.modelKey(x) === A.modelKey(m)); $("f-mb").innerHTML = `<option value="">اختار الماركة</option>` + Object.keys(MODS).map(b => `<option>${esc(b)}</option>`).join("");
+function drawPick() { const l = MODS[$("f-mb").value] || []; $("f-mg").innerHTML = l.map(m => `<button type="button" data-mm="${esc(m)}" aria-pressed="${hasMod(m) >= 0}"><bdi>${esc(m)}</bdi></button>`).join(""); }
+$("f-mb").onchange = drawPick; $("f-mg").onclick = e => { const b = e.target.closest("[data-mm]"); if (!b) return; const i = hasMod(b.dataset.mm); if (i >= 0) fModels.splice(i, 1); else if (fModels.length < 60) fModels.push(b.dataset.mm); drawModels(); };
 $("f-mods").onclick = e => { const b = e.target.closest("[data-mx]"); if (b) { fModels.splice(+b.dataset.mx, 1); drawModels(); } };
 const addModels = () => { const i = $("f-mod"); i.value.split(/[,،;\n]+/).map(s => s.trim().slice(0, 40)).filter(Boolean).forEach(m => { if (fModels.length < 60 && !fModels.some(x => A.modelKey(x) === A.modelKey(m))) fModels.push(m); }); i.value = ""; drawModels(); };
 $("f-modadd").onclick = addModels; $("f-mod").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addModels(); } };

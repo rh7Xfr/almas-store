@@ -43,10 +43,17 @@
   A.list = async (col, fields) => { const out = []; let t = ""; do { const r = await fetch(`${API}${DOCS}${col}?pageSize=300&${mask(fields)}${t ? "pageToken=" + encodeURIComponent(t) + "&" : ""}${KEY}`); if (!r.ok) throw r.status; const j = await r.json(); (j.documents || []).forEach(d => out.push({ ...keep(obj(d.fields)), id: d.name.split("/").pop() })); t = j.nextPageToken || ""; } while (t); return out; };
   // كلام المحل (اسم المنتج، الوصف، الرأي) يبقى مثل ما هو بكل اللغات، إلا إذا المالك كتب إله ترجمة
   const L = window.ALMAS_I18N, KEEP = ["name", "desc", "title", "text", "model", "addr", "story", "note"], keep = o => { if (L && L.lang !== "ar" && o) KEEP.forEach(k => L.keep(o[k])); return o; };
-  const once = f => { let p; return () => p = p || f().catch(e => { p = null; throw e; }); };
+  const once = f => { let p; return force => p = (force !== true && p) || f().catch(e => { p = null; throw e; }); };
+  // آخر قائمة وصلت تنحفظ بالمتصفح، وتطلع فوراً بالزيارة الجاية لحد ما توصل الجديدة
+  const BOX = "almas-data-1", box = () => window.caches ? caches.open(BOX) : Promise.reject(), keepList = (k, l) => box().then(c => c.put("/_data/" + k, new Response(JSON.stringify(l), { headers: { "Content-Type": "application/json" } }))).catch(() => {}), saved = async k => { try { const r = await (await box()).match("/_data/" + k), l = r ? await r.json() : []; return Array.isArray(l) ? l : []; } catch { return []; } };
+  // الكيبل المحفوظ من قبل بقسم الشواحن يطلع بقسم الكيبلات
+  A.catOf = p => (p.cat === "chargers" || p.cat === "other") && /كيبل|كابل|\bcable\b/i.test(p.name || "") && !/شاحن|charger|باور/i.test(p.name || "") ? "cables" : p.cat;
   const fresh = (a, b) => (b.created || 0) - (a.created || 0);
-  A.products = once(async () => (await A.list("products", ["name", "desc", "price", "cat", "tag", "brand", "hidden", "thumb", "img", "imgCount", "created", "del", "out", "stock", "models", "specs", "video", "tr", "art.style"])).filter(p => p.name && !p.hidden && !p.del).map(p => { const t = L && p.tr && p.tr[L.lang]; if (t) { L.add(p.name, t.name); L.add(p.desc, t.desc); p.alt = [t.name, t.desc].filter(Boolean).join(" "); } return p; }).sort(fresh));
-  A.usedList = once(async () => { const [l, fx] = await Promise.all([A.list("usedDevices", ["model", "storage", "condition", "battery", "price", "currency", "warranty", "status", "cover", "picCount", "created", "del", "specs", "art.style"]), A.fx()]); return l.filter(d => d.model && d.status !== "sold" && !d.del).map(d => ({ ...d, ...A.toIqd(d.price, d.currency, fx) })).sort(fresh); });
+  const showP = l => l.map(p => { const t = L && p.tr && p.tr[L.lang]; if (t) { L.add(p.name, t.name); L.add(p.desc, t.desc); p.alt = [t.name, t.desc].filter(Boolean).join(" "); } else if (L && L.lang !== "ar") KEEP.forEach(k => L.keep(p[k])); p.cat = A.catOf(p); return p; }).sort(fresh);
+  A.productsSaved = async () => showP(await saved("products"));
+  A.products = once(async () => { const l = (await A.list("products", ["name", "desc", "price", "cat", "tag", "brand", "hidden", "thumb", "img", "imgCount", "created", "del", "out", "stock", "models", "specs", "video", "tr", "art.style"])).filter(p => p.name && !p.hidden && !p.del); keepList("products", l); return showP(l); });
+  A.usedList = once(async () => { const [l, fx] = await Promise.all([A.list("usedDevices", ["model", "storage", "condition", "battery", "price", "currency", "warranty", "status", "cover", "picCount", "created", "del", "specs", "art.style"]), A.fx()]); const r = l.filter(d => d.model && d.status !== "sold" && !d.del).map(d => ({ ...d, ...A.toIqd(d.price, d.currency, fx) })).sort(fresh); keepList("used", r); return r; });
+  A.usedSaved = async () => (await saved("used")).map(keep);
 
   /* ---------- سعر الدولار ---------- */
   A.fx = once(async () => { const f = await A.doc("settings/fx").catch(() => null); return f && f.rate > 0 ? { rate: f.rate, step: f.step > 0 ? f.step : C.fxStep, at: f.at || 0 } : null; });
@@ -81,7 +88,7 @@
   const commit = w => fetch(`${API}${DOCS.slice(0, -1)}:commit?${KEY}`, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ writes: [w] }) }).catch(() => {});
   const seen = new Set();
   A.count = (k, v) => {
-    if (LOCAL) return; v = String(v || "").trim(); const id = k + "_" + v; if (!v || seen.has(id) || /[/]|^__/.test(v) || v.startsWith("demo-")) return; seen.add(id);
+    if (LOCAL) return; v = String(v || "").trim(); const id = k + "_" + v; if (!v || seen.has(id) || /[/]|^__/.test(v)) return; seen.add(id);
     const f = { k: { stringValue: k }, [k === "q" ? "q" : "p"]: { stringValue: v } };
     commit({ update: { name: DOCS + "counts/" + id, fields: f }, updateMask: { fieldPaths: Object.keys(f) }, updateTransforms: [{ fieldPath: "n", increment: { integerValue: "1" } }] });
   };

@@ -39,6 +39,7 @@
     .rv figcaption{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:14px}
     .rv-av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--ice);color:var(--blue);font-weight:800;font-size:1.1rem}
     .rv figcaption b{flex:1;min-width:0;color:var(--navy);font-size:1rem;overflow-wrap:anywhere}
+    .rv figcaption time{flex:none;color:var(--muted);font-size:.85rem}
     .rv-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
     .rv-acts>*{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 24px;border:1.5px solid var(--blue);border-radius:12px;font:inherit;font-weight:800;cursor:pointer}
     .rv-write{background:var(--blue);color:#fff}
@@ -59,7 +60,10 @@
       <div class="rv-acts"><a class="rv-write" href="/review.html">اكتب رأيك</a></div></div>`;
     before.parentNode.insertBefore(sec, before);
     const grid = sec.querySelector(".rv-grid");
-    const card = r => `<figure class="rv"><div>${stars(r.stars)}<blockquote>${esc(r.text)}</blockquote></div><figcaption><span class="rv-av" aria-hidden="true">${esc([...r.name][0])}</span><b>${esc(r.name)}</b></figcaption></figure>`;
+    // الاسم الأول بس، والأسماء المركبة (عبد الله، أبو علي) تبقى كاملة
+    const firstName = n => { const w = n.split(/\s+/); return w.length > 1 && (/^(عبد|أبو|ابو|أم|ام|ابن|بنت)$/.test(w[0]) || /^(الدين|الله)$/.test(w[1])) ? w.slice(0, 2).join(" ") : w[0]; };
+    const dayOf = t => new Date(t).toLocaleDateString("ar-IQ-u-nu-latn", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Baghdad" });
+    const card = r => `<figure class="rv"><div>${stars(r.stars)}<blockquote>${esc(r.text)}</blockquote></div><figcaption><span class="rv-av" aria-hidden="true">${esc([...r.name][0])}</span><b>${esc(firstName(r.name))}</b>${r.at ? `<time datetime="${new Date(r.at).toISOString().slice(0, 10)}">${dayOf(r.at)}</time>` : ""}</figcaption></figure>`;
     // الرأي الطويل ينقص ويطلع وياه زر «كمّل القراءة»
     const show = l => { grid.innerHTML = l.map(card).join(""); grid.querySelectorAll("blockquote").forEach(q => { if (q.scrollHeight <= q.clientHeight + 4) return;
       const f = document.createElement("button"); f.type = "button"; f.className = "rv-full"; f.textContent = "كمّل القراءة"; f.onclick = () => { q.closest(".rv").classList.add("open"); f.remove(); }; q.after(f); }); };

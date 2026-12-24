@@ -301,7 +301,7 @@
     <label for="f-ku-n">الاسم بالكوردي</label><input id="f-ku-n" maxlength="200"><label for="f-ku-d">الوصف بالكوردي</label><textarea id="f-ku-d" maxlength="2000"></textarea></details>
   <div class="row">
     <div><label for="f-cat">القسم</label>
-      <select id="f-cat"><option value="chargers">شواحن</option><option value="cases">كفرات</option><option value="audio">سماعات وإيربودز</option><option value="screen">لواسق شاشة</option><option value="phones">هواتف</option><option value="other">إكسسوارات أخرى</option></select></div>
+      <select id="f-cat"><option value="chargers">شواحن</option><option value="cables">كيبلات</option><option value="cases">كفرات</option><option value="audio">سماعات وإيربودز</option><option value="screen">لزگات شاشة</option><option value="phones">هواتف</option><option value="other">إكسسوارات أخرى</option></select></div>
     <div><label for="f-cur">نوع السعر</label><select id="f-cur"><option value="IQD">بالدينار، ثابت</option><option value="USD">بالدولار، يتحول وحده</option></select></div>
   </div>
   <div id="f-iqdbox"><label for="f-price">السعر (دينار)</label><input id="f-price" inputmode="numeric" placeholder="فارغ = اسأل عن السعر"></div>
@@ -316,7 +316,9 @@
   <datalist id="brands-dl"><option>USAMS</option><option>Anker</option><option>Baseus</option><option>Joyroom</option><option>Hoco</option><option>Borofone</option><option>Ugreen</option><option>VOLTME</option><option>Remax</option><option>Green Lion</option><option>Apple</option><option>Samsung</option><option>Xiaomi</option><option>Huawei</option><option>Oppo</option><option>Realme</option><option>JBL</option></datalist>
   <div id="f-modbox"><label for="f-mod">الموديلات المتوافقة <small>(اختياري، فارغ = يناسب كل الأجهزة)</small></label>
     <div class="tags" id="f-mods"></div>
-    <div class="inadd"><input id="f-mod" list="models-dl" placeholder="مثلاً: iPhone 13" maxlength="200" dir="auto"><button type="button" class="btn btn-g" id="f-modadd">ضيف</button></div><datalist id="models-dl"></datalist></div>
+    <div class="inadd"><input id="f-mod" list="models-dl" placeholder="مثلاً: iPhone 13" maxlength="200" dir="auto"><button type="button" class="btn btn-g" id="f-modadd">ضيف</button></div><datalist id="models-dl"></datalist>
+    <p class="ghint" id="f-modnote" hidden>حدد الموديل، حتى الزبون اللي يختار جهازه ما يطلعله شي ما يناسبه.</p>
+    <details class="trx" id="f-modx"><summary>اختار من القائمة <small>(أكثر من موديل)</small></summary><label for="f-mb">الماركة</label><select id="f-mb"></select><div class="mpick" id="f-mg"></div></details></div>
   <div id="f-specbox" hidden><p class="ghint" style="margin-top:16px">مواصفات الهاتف تبين بصفحته وبالمقارنة، وكلها اختيارية.</p><div class="row" id="f-specs"></div></div>
   <label for="f-video">رابط فيديو <small>(اختياري، يوتيوب أو إنستغرام)</small></label>
   <input id="f-video" type="url" dir="ltr" maxlength="200" placeholder="https://youtube.com/shorts/...">

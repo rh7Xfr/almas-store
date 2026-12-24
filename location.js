@@ -16,7 +16,7 @@
 
   function build(lat, lng) {
     const at = lat + "," + lng, android = /Android/i.test(navigator.userAgent);
-    window.ALMAS_LOC = { lat, lng };
+    window.ALMAS_LOC = { lat, lng }; window.dispatchEvent(new Event("almas:loc"));
     const css = `
     .mp{position:relative;scroll-margin-top:84px;max-width:860px;margin:20px auto 0;display:grid;grid-template-columns:1.5fr 1fr;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
     .mp iframe{display:block;width:100%;height:250px;border:0;background:rgba(255,255,255,.08);pointer-events:none}
