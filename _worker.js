@@ -29,12 +29,14 @@ async function allowed(req, { pid: PID, own: OWNERS }) {
 
 const ASK = `Look at the product being sold. Read the text printed on it or on its box. Reply with only this JSON: {"brand":"","model":"","type":"","watts":"","colors":""}. brand = manufacturer name as printed. model = model name or number as printed. type = one of: charger, car charger, wireless charger, power bank, cable, earbuds, headphones, speaker, case, screen protector, holder, phone, watch, hub, other. Leave a field empty if it is not printed. Do not guess.`;
 async function see(req, env) {
-  if (!env.AI) return J({ err: "no-ai" }, 503); const { image } = await req.json(); if (typeof image !== "string" || !/^data:image\/(jpeg|png|webp);base64,/.test(image) || image.length > 1.5e6) return J({ err: "image" }, 400);
+  if (!env.AI) return J({ err: "no-ai" }, 503); const { image, targets } = await req.json(); if (typeof image !== "string" || !/^data:image\/(jpeg|png|webp);base64,/.test(image) || image.length > 1.5e6) return J({ err: "image" }, 400);
   const run = o => env.AI.run(MODEL, { image, stream: false, ...o }).catch(e => ({ fail: String(e?.message || e) }));
   const a = await run({ task: "query", question: ASK, reasoning: false, temperature: 0, max_tokens: 160 }); if (a.fail) return J({ err: /neuron|limit|quota|allocation|4006|3036/i.test(a.fail) ? "limit" : "ai", msg: a.fail.slice(0, 200) }, 503);
   let info = {}; try { info = JSON.parse(String(a.answer || a.result?.answer || "").match(/\{[\s\S]*?\}/)[0]); } catch {} const S = k => typeof info[k] === "string" || typeof info[k] === "number" ? String(info[k]).slice(0, 80) : "";
-  const type = S("type") || "product", d = await run({ task: "detect", target: /phone|watch|case/.test(type) ? type : `${type} box`, max_objects: 6 }), boxes = (d.objects || d.result?.objects || []).map(b => [b.x_min, b.y_min, b.x_max, b.y_max].map(Number)).filter(b => b.every(n => n >= 0 && n <= 1.001) && b[2] > b[0] && b[3] > b[1]);
-  return J({ brand: S("brand"), model: S("model"), type: S("type"), watts: S("watts"), colors: S("colors"), boxes });
+  // وين المنتج بالصورة: العلبة أول، وإذا ماكو علبة فالمنتج نفسه
+  const type = S("type") && S("type") !== "other" ? S("type") : "product", T = Array.isArray(targets) ? targets.slice(0, 3).map(t => String(t).slice(0, 40)) : ["product packaging", type];
+  const found = await Promise.all(T.map(async target => { const d = await run({ task: "detect", target, max_objects: 6 }); return (d.objects || d.result?.objects || []).map(b => [b.x_min, b.y_min, b.x_max, b.y_max].map(Number)).filter(b => b.every(n => n >= -.001 && n <= 1.001) && b[2] > b[0] && b[3] > b[1]); }));
+  return J({ brand: S("brand"), model: S("model"), type: S("type"), watts: S("watts"), colors: S("colors"), boxes: found.find(l => l.length) || [], found });
 }
 async function get(url) {
   let u; try { u = new URL(url.searchParams.get("u")); } catch { return J({ err: "url" }, 400); }
