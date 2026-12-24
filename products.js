@@ -64,7 +64,7 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   .pph i svg{width:32px;height:32px}
   .pph b{position:relative;z-index:1;font-size:.78rem;font-weight:800;color:var(--navy);background:rgba(255,255,255,.7);padding:2px 12px;border-radius:999px}
   .pcount{position:absolute;bottom:8px;left:8px;background:rgba(7,31,61,.7);color:#fff;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;display:flex;align-items:center;gap:4px}
-  .pcount svg{width:12px;height:12px}
+  .pcount svg{width:12px;height:12px}.pcount.dz{bottom:auto;top:52px;left:9px}
   .pv-ov{position:fixed;inset:0;background:rgba(7,31,61,.65);z-index:95;display:none;align-items:flex-end;justify-content:center}
   .pv-ov.on{display:flex}
   .pv{background:var(--bg);width:100%;max-width:560px;max-height:94vh;overflow:auto;border-radius:22px 22px 0 0;position:relative}
@@ -79,6 +79,7 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
   .pv-hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:2;background:rgba(7,31,61,.82);color:#fff;font-size:.82rem;font-weight:700;padding:6px 14px;border-radius:999px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}
   .pv-hint.on{opacity:1}
   .pv-track img{width:100%;height:auto;margin:auto 0;flex:none;display:block;user-select:none;-webkit-user-drag:none}
+  .pv-track>div.dz{align-items:center;justify-content:center;overflow:hidden}.pv-track>div.dz::before{content:"";position:absolute;inset:0;background:var(--u) center/cover;filter:blur(24px)}.pv-track>div.dz img{position:relative;width:auto;height:100%;max-width:100%;margin:0}
   @media (hover:hover) and (pointer:fine){.pv-track{cursor:grab}}
   .pv-dots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:6px}
   .pv-dots span{width:8px;height:8px;border-radius:50%;background:rgba(10,47,92,.25)}
@@ -222,7 +223,7 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
     info.textContent = filtering ? (list.length ? `لگينا ${list.length} منتج` : "") : "";
     grid.innerHTML = list.length ? list.map(p => {
       return `<div class="pcard" data-open="${esc(p.id)}">
-        <div class="pimg">${cover(p) ? `<img src="${esc(src(cover(p)))}" alt="${esc(p.name)}" loading="lazy" decoding="async">` : ph(p)}${p.tag ? `<span class="ptag">${esc(p.tag)}</span>` : ""}${p.imgCount > 1 && !A.isOut(p) ? `<span class="pcount">${CAM}${p.imgCount}</span>` : ""}${A.heart(p.id)}${A.isOut(p) ? `<span class="pout">نافذ حالياً</span>` : ""}</div>
+        <div class="pimg">${cover(p) ? `<img src="${esc(src(cover(p)))}" alt="${esc(p.name)}" loading="lazy" decoding="async">` : ph(p)}${p.tag ? `<span class="ptag">${esc(p.tag)}</span>` : ""}${p.imgCount > 1 && !A.isOut(p) ? `<span class="pcount${p.art ? " dz" : ""}">${CAM}${p.imgCount}</span>` : ""}${A.heart(p.id)}${A.isOut(p) ? `<span class="pout">نافذ حالياً</span>` : ""}</div>
         <div class="pbody"><h3>${esc(p.name)}</h3>${p.desc ? `<p>${esc(p.desc)}</p>` : ""}
           <div class="pprice ${p.price ? "" : "ask"}">${p.price ? fmt(p.price) : "اسأل عن السعر"}</div>
           ${acts(p, "add", CART)}</div></div>`;
@@ -273,7 +274,7 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
     thumbs.innerHTML = n > 1 ? list.map((s, i) => `<button data-i="${i}" class="${i ? "" : "on"}"><img src="${esc(src(s))}" alt=""></button>`).join("") + (vid ? `<button data-i="${list.length}" class="vt" aria-label="الفيديو">${A.icons.play}</button>` : "") : "";
     thumbs.style.display = n > 1 ? "flex" : "none";
     track.scrollLeft = 0; checkHint();
-    track.querySelectorAll("img").forEach(im => im.addEventListener("load", checkHint, { once: true }));
+    track.querySelectorAll("img").forEach(im => im.addEventListener("load", () => { if (p.art && im.naturalWidth === 1000 && im.naturalHeight === 1000) { const d = im.parentNode; d.style.setProperty("--u", `url("${im.src}")`); d.classList.add("dz"); } checkHint(); }, { once: true }));   // الصورة المصممة تطلع كاملة، حتى ما تنقص الكتابة
   }
   // الصورة الطويلة تتحرك فوق وتحت: بالإصبع، بعجلة الماوس، أو بالسحب بالماوس
   const slide = () => track.children[Math.round(Math.abs(track.scrollLeft) / (track.clientWidth || 1))];
@@ -317,7 +318,7 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
     }
   }
   vb.addEventListener("click", e => { const o = e.target.closest("[data-open]"); if (o) { e.preventDefault(); openView(o.dataset.open); return; }
-    const po = e.target.closest("[data-poster]"); if (po) { const p = PRODUCTS.find(x => x.id === po.dataset.poster); import("/poster.js").then(m => m.sharePoster({ name: p.name, price: p.price, image: src((cache[p.id] || [])[0] || cover(p)) })).catch(() => {}); return; }
+    const po = e.target.closest("[data-poster]"); if (po) { const p = PRODUCTS.find(x => x.id === po.dataset.poster); Promise.all([import("/poster.js"), A.doc("products/" + p.id, ["art"]).catch(() => null)]).then(([m, d]) => m.sharePoster({ name: p.name, price: p.price, image: d?.art?.cut || src((cache[p.id] || [])[0] || cover(p)) })).catch(() => {}); return; }
     const b = e.target.closest("[data-vadd]"); if (!b) return;
     const p = PRODUCTS.find(x => x.id === b.dataset.vadd); if (!p) return;
     window.dispatchEvent(new CustomEvent("almas:add", { detail: p }));

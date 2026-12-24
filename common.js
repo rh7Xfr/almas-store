@@ -42,7 +42,7 @@
   const L = window.ALMAS_I18N, KEEP = ["name", "desc", "title", "text", "model", "addr", "story", "note"], keep = o => { if (L && L.lang !== "ar" && o) KEEP.forEach(k => L.keep(o[k])); return o; };
   const once = f => { let p; return () => p = p || f().catch(e => { p = null; throw e; }); };
   const fresh = (a, b) => (b.created || 0) - (a.created || 0);
-  A.products = once(async () => (await A.list("products", ["name", "desc", "price", "cat", "tag", "brand", "hidden", "thumb", "img", "imgCount", "created", "del", "out", "stock", "models", "specs", "video", "tr"])).filter(p => p.name && !p.hidden && !p.del).map(p => { const t = L && p.tr && p.tr[L.lang]; if (t) { L.add(p.name, t.name); L.add(p.desc, t.desc); p.alt = [t.name, t.desc].filter(Boolean).join(" "); } return p; }).sort(fresh));
+  A.products = once(async () => (await A.list("products", ["name", "desc", "price", "cat", "tag", "brand", "hidden", "thumb", "img", "imgCount", "created", "del", "out", "stock", "models", "specs", "video", "tr", "art.style"])).filter(p => p.name && !p.hidden && !p.del).map(p => { const t = L && p.tr && p.tr[L.lang]; if (t) { L.add(p.name, t.name); L.add(p.desc, t.desc); p.alt = [t.name, t.desc].filter(Boolean).join(" "); } return p; }).sort(fresh));
   A.usedList = once(async () => { const [l, fx] = await Promise.all([A.list("usedDevices", ["model", "storage", "condition", "battery", "price", "currency", "warranty", "status", "cover", "picCount", "created", "del", "specs"]), A.fx()]); return l.filter(d => d.model && d.status !== "sold" && !d.del).map(d => ({ ...d, ...A.toIqd(d.price, d.currency, fx) })).sort(fresh); });
 
   /* ---------- سعر الدولار ---------- */

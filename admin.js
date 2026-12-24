@@ -1340,13 +1340,13 @@ $("list").onclick = async e => {
 };
 
 function openForm(p) {
-  editId = p ? p.id : null; imgs = p ? (p.imgs && p.imgs.length ? [...p.imgs] : (p.img ? [p.img] : [])) : [];
+  busy = 0; editId = p ? p.id : null; imgs = p ? (p.imgs && p.imgs.length ? [...p.imgs] : (p.img ? [p.img] : [])) : [];
   $("m-title").textContent = p ? "تعديل منتج" : "إضافة منتج";
   $("f-name").value = p?.name || ""; $("f-desc").value = p?.desc || ""; ["en", "ku"].forEach(l => { $(`f-${l}-n`).value = p?.tr?.[l]?.name || ""; $(`f-${l}-d`).value = p?.tr?.[l]?.desc || ""; }); $("f-trx").open = !!p?.tr;
   $("f-price").value = p?.price || ""; $("f-cat").value = p?.cat || "chargers";
   $("f-tag").value = p?.tag || ""; $("f-brand").value = p?.brand || ""; $("f-hidden").checked = !!p?.hidden;
   $("f-cur").value = p?.cur === "USD" ? "USD" : "IQD"; $("f-usd").value = p?.usd ?? ""; $("f-stock").value = p?.stock ?? ""; $("f-out").checked = !!p?.out; $("f-video").value = p?.video || "";
-  fModels = [...(p?.models || [])]; drawModels(); bus.dispatchEvent(new CustomEvent("product-open", { detail: p || null })); A.SPECS.forEach(([k]) => { $("f-s-" + k).value = p?.specs?.[k] || ""; }); formKind(); usdShow();
+  artOpen(p); fModels = [...(p?.models || [])]; drawModels(); bus.dispatchEvent(new CustomEvent("product-open", { detail: p || null })); A.SPECS.forEach(([k]) => { $("f-s-" + k).value = p?.specs?.[k] || ""; }); formKind(); usdShow();
   drawGal();
   $("modal").classList.add("on");
 }
@@ -1373,22 +1373,55 @@ function drawGal() {
   $("gal").innerHTML = imgs.map((s, i) => `<div class="g" data-cv="${i}"><img src="${s}" alt=""><button class="rm" data-rm="${i}" aria-label="حذف الصورة">×</button>${i ? `<span class="mk">خليها غلاف</span>` : `<span class="cv">الغلاف</span>`}</div>`).join("")
     + (busy ? `<div class="add">جاري تجهيز ${busy} صورة...</div>` : "")
     + (imgs.length + busy < MAXI ? `<div class="add" id="g-add"><div><b>＋</b>أضف صور</div></div>` : "");
-  const a = $("g-add"); if (a) a.onclick = () => $("file").click();
+  const a = $("g-add"); if (a) a.onclick = () => $("file").click(); drawArtBox();
 }
 $("gal").onclick = e => {
   const rm = e.target.closest("[data-rm]");
-  if (rm) { imgs.splice(Number(rm.dataset.rm), 1); drawGal(); return; }
+  if (rm) { const [x] = imgs.splice(Number(rm.dataset.rm), 1); arts.delete(x); drawGal(); artSoon(0); return; }
   const cv = e.target.closest("[data-cv]");
-  if (cv && Number(cv.dataset.cv) > 0) { const [x] = imgs.splice(Number(cv.dataset.cv), 1); imgs.unshift(x); drawGal(); }
+  if (cv && Number(cv.dataset.cv) > 0) { const [x] = imgs.splice(Number(cv.dataset.cv), 1); imgs.unshift(x); drawGal(); artSoon(0); }
 };
+
+/* ---------- تصميم الصورة تلقائياً (product-art.js و ai-cut.js) ----------
+   arts: الصورة المصممة ← {orig: الأصلية, art: القطعة المقصوصة, pack: نسختها المحفوظة, k: شنو مكتوب عليها} */
+let arts = new Map(), artSty = "blue", artGen = 0, artT, artQ = Promise.resolve(), artMsg = "", artP = null, artLib = null;
+const artMod = () => artLib = artLib || import("/product-art.js").then(m => { m.onProgress(p => { artP = p; const b = document.querySelector("#art .pbar"); if (b && p < 100) { b.classList.remove("go"); b.style.setProperty("--p", p + "%"); const t = document.querySelector("#art [data-pt]"); if (t) t.textContent = `أول مرة بس: ينزّل ملفات الذكاء (${p}%)`; } else drawArtBox(); }); return m; }).catch(e => { artLib = null; throw e; });
+const SWA = { blue: "linear-gradient(135deg,#5cc4ff,#0b2f86)", white: "linear-gradient(135deg,#fff,#cfe6f7)", gold: "linear-gradient(135deg,#e7bf6a,#1a130a)", auto: "conic-gradient(#ff5a5a,#ffc83d,#3ddc84,#35a7ff,#b05cff,#ff5a5a)" }, STN = { blue: "أزرق المحل", white: "أبيض", gold: "أسود وذهبي", auto: "لون المنتج" };
+const artSpec = () => ({ name: $("f-name").value.trim(), desc: $("f-desc").value, brand: $("f-brand").value.trim() }), artKey = i => JSON.stringify([artSty, i ? "" : artSpec(), i ? $("f-brand").value.trim() : 0]);
+const artAuto = () => A.store.get("almas-art", true) !== false;
+function artOpen(p) { arts = new Map(); artGen++; artMsg = ""; artSty = STN[p?.art?.style] ? p.art.style : A.store.get("almas-art-s", "blue"); if (!STN[artSty]) artSty = "blue"; $("art-on").checked = artAuto(); if (p?.art && imgs[0]) arts.set(imgs[0], { orig: null, art: null, pack: p.art.cut ? p.art : null, k: "" }); setTimeout(() => { const e = arts.get(imgs[0]); if (e && !e.k) e.k = artKey(0); }); if (artAuto()) artMod().then(m => m.warm()).catch(() => {}); }
+// يعيد رسم اللي تغيرت كتابته أو لونه. كل الرسم بالدور حتى ما تتداخل صورة ويا صورة
+const artDraw = () => artQ = artQ.then(async () => {
+  const gen = artGen, m = arts.size ? await artMod() : null; for (let i = 0; m && i < imgs.length; i++) {
+    const cur = imgs[i], e = arts.get(cur), k = artKey(i); if (!e || e.k === k || !(e.art || e.pack)) continue; e.art = e.art || await m.unpackArt(e.pack); const c = await m.drawArt(e.art, artSpec(), artSty, i === 0), u = encode(c, 150000); if (gen !== artGen) return; const at = imgs.indexOf(cur); if (at < 0) continue; arts.delete(cur); e.k = k; arts.set(u, e); imgs[at] = u;
+  } if (m) drawGal();
+}).catch(e => { console.warn(e); });
+const artSoon = (ms = 450) => { clearTimeout(artT); if (arts.size) artT = setTimeout(artDraw, ms); };
+["f-name", "f-desc", "f-brand"].forEach(id => $(id).addEventListener("input", () => artSoon()));
+async function artMake(file, orig, cover) { const m = await artMod(), art = await m.makeArt(await loadImg(file)); if (art.fail) artMsg = "ما گدر الذكاء يشتغل هسه، فانحطت الصورة كاملة داخل التصميم. تأكد من الإنترنت وجرب مرة ثانية."; const k = artKey(cover ? 0 : 1), c = await m.drawArt(art, artSpec(), artSty, cover); return [encode(c, 150000), { orig, art, pack: null, k }]; }
+function drawArtBox() {
+  const b = $("art"), e = arts.get(imgs[0]), wait = busy && $("art-on").checked; b.hidden = !(wait || imgs.length); b.classList.toggle("wait", !!wait); if (b.hidden) return;
+  if (wait) { b.innerHTML = `<div><b>جاري تصميم الصورة...</b><p data-pt>${artP != null && artP < 100 ? `أول مرة بس: ينزّل ملفات الذكاء (${artP}%)` : "يقص المنتج، يحسّن الإضاءة، ويكتب الاسم. أقل من نص دقيقة."}</p><div class="pbar go"><i></i></div></div>`; return; }
+  const can = e && (e.art || e.pack), noName = can && !$("f-name").value.trim();
+  b.innerHTML = `<img src="${imgs[0]}" alt="صورة الغلاف"><div><b>${e ? "الغلاف مصمم" : "الغلاف بدون تصميم"}</b><p>${artMsg || (noName ? "اكتب اسم المنتج جوه وينكتب على الصورة وحده." : can ? "الاسم والمواصفات تنأخذ من خانات المنتج، وتتغير على الصورة من تغيرها." : e ? "حتى تغير الكتابة ارفع الصورة الأصلية من جديد." : "اضغط الزر حتى الذكاء يقصها ويرتبها ويكتب عليها.")}</p>
+    ${can ? `<div class="sty" role="group" aria-label="لون التصميم">${Object.entries(STN).map(([k, t]) => `<button type="button" data-as="${k}" aria-pressed="${k === artSty}" style="--sw:${SWA[k]}">${t}</button>`).join("")}</div>` : ""}
+    ${e ? (e.orig ? `<button type="button" class="btn btn-g btn-s" data-ao>رجّع الصورة الأصلية</button>` : "") : `<button type="button" class="btn btn-p btn-s" data-am style="margin-top:12px">${ic("image")}صمّم الغلاف</button>`}</div>`;
+}
+$("art").onclick = async e => {
+  const s = e.target.closest("[data-as]"); if (s) { artSty = s.dataset.as; A.store.set("almas-art-s", artSty); drawArtBox(); artSoon(0); return; }
+  if (e.target.closest("[data-ao]")) { const x = arts.get(imgs[0]); if (x?.orig) { arts.delete(imgs[0]); imgs[0] = x.orig; artMsg = ""; drawGal(); } return; }
+  if (e.target.closest("[data-am]") && !busy) { const o = imgs[0], gen = artGen, was = $("art-on").checked; artMsg = ""; busy = 1; $("art-on").checked = true; drawGal(); try { const [u, x] = await artMake(o, o, true); if (gen === artGen) { const at = imgs.indexOf(o); if (at >= 0) { imgs[at] = u; arts.set(u, x); } } } catch (er) { console.warn(er); artMsg = "ما گدرنا نصمم هاي الصورة."; } if (gen === artGen) { busy = 0; $("art-on").checked = was; drawGal(); artSoon(0); } }
+};
+$("art-on").onchange = () => { A.store.set("almas-art", $("art-on").checked); drawArtBox(); };
 $("file").onchange = async () => {
   const files = [...$("file").files].slice(0, MAXI - imgs.length); $("file").value = "";
   if (!files.length) { toast("الحد الأعلى 5 صور"); return; }
-  busy = files.length; drawGal();
+  busy = files.length; artMsg = ""; drawGal(); const gen = artGen, auto = $("art-on").checked;
   for (const f of files) {
-    try { imgs.push(await shrink(f, 1000, 150000)); } catch { toast("وحدة من الصور ما انقرت، جرب غيرها"); }
-    busy--; drawGal();
+    try { let u = await shrink(f, 1000, 150000), x = null; if (auto) try { [u, x] = await artMake(f, u, !imgs.length); } catch (e) { console.warn(e); artMsg = "ما گدرنا نصمم وحدة من الصور، فبقت مثل ما هي."; } if (gen !== artGen) return; imgs.push(u); if (x) arts.set(u, x); } catch { toast("وحدة من الصور ما انقرت، جرب غيرها"); }
+    if (gen !== artGen) return; busy--; drawGal();
   }
+  artSoon(0);
 };
 
 const loadImg = srcOrFile => new Promise((res, rej) => {
@@ -1433,10 +1466,11 @@ $("b-save").onclick = async () => {
   if (isUsd && !usd) { toast("اكتب السعر بالدولار"); return; } if (isUsd && !fx) { toast("حط سعر الدولار أول من صفحة المنتجات"); return; }
   if (vid && !A.video(vid)) { toast("رابط الفيديو لازم يكون من يوتيوب أو إنستغرام"); return; }
   $("b-save").disabled = true; $("b-save").textContent = "جاري الحفظ...";
-  let thumb = null;
+  let thumb = null, art = null; clearTimeout(artT); await artDraw();
+  { const e = arts.get(imgs[0]); if (e) { try { const pk = e.art ? (await artMod()).packArt(e.art) : e.pack; art = { ...(pk ? { cut: pk.cut, mode: pk.mode, hue: pk.hue ?? null } : { cut: null }), style: artSty }; } catch { art = { cut: null, style: artSty }; } } }
   try { thumb = imgs.length ? await makeThumb(imgs[0]) : null; } catch {}
   const data = { name, desc: $("f-desc").value.trim(), price: isUsd ? A.fxPrice(usd, { rate: fx.rate, step: fx.step || C.fxStep }) : pr, cur: isUsd ? "USD" : "IQD", usd: isUsd ? usd : null, cat: $("f-cat").value,
-    tag: $("f-tag").value.trim(), brand: $("f-brand").value.trim().slice(0, 30), hidden: $("f-hidden").checked, imgs, thumb, imgCount: imgs.length, img: null, updated: serverTimestamp(),
+    tag: $("f-tag").value.trim(), brand: $("f-brand").value.trim().slice(0, 30), hidden: $("f-hidden").checked, imgs, thumb, art, imgCount: imgs.length, img: null, updated: serverTimestamp(),
     stock: num($("f-stock").value), out: $("f-out").checked, video: vid.slice(0, 200), models: $("f-cat").value === "phones" ? [] : fModels, specs: $("f-cat").value === "phones" ? specRead("f") : {}, tr: trRead() };
   try {
     let pid = editId; if (pid) await updateDoc(doc(db, "products", pid), data);
