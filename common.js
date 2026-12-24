@@ -14,8 +14,8 @@
     const f0 = window.fetch.bind(window), BOXK = "almas-ac"; let job = null;
     const box = () => { try { const x = JSON.parse(localStorage.getItem(BOXK)); return x && x.x - 6e4 > Date.now() ? x : null; } catch { return null; } };
     const make = async () => {
-      if (!window.grecaptcha) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://www.google.com/recaptcha/api.js?render=" + encodeURIComponent(C.appCheck); s.onload = ok; s.onerror = no; document.head.append(s); }); await new Promise(ok => window.grecaptcha.ready(ok));
-      const t = await window.grecaptcha.execute(C.appCheck, { action: "fire_app_check" }), r = await f0(`https://content-firebaseappcheck.googleapis.com/v1/projects/${C.fb.project}/apps/${C.fb.app}:exchangeRecaptchaV3Token?${KEY}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ recaptcha_v3_token: t }) }); if (!r.ok) throw Error("app-check " + r.status);
+      if (!(window.grecaptcha && window.grecaptcha.enterprise)) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://www.google.com/recaptcha/enterprise.js?render=" + encodeURIComponent(C.appCheck); s.onload = ok; s.onerror = no; document.head.append(s); }); await new Promise(ok => window.grecaptcha.enterprise.ready(ok));
+      const t = await window.grecaptcha.enterprise.execute(C.appCheck, { action: "fire_app_check" }), r = await f0(`https://content-firebaseappcheck.googleapis.com/v1/projects/${C.fb.project}/apps/${C.fb.app}:exchangeRecaptchaEnterpriseToken?${KEY}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ recaptcha_enterprise_token: t }) }); if (!r.ok) throw Error("app-check " + r.status);
       const j = await r.json(), v = { t: j.token, x: Date.now() + parseFloat(j.ttl) * 1000 }; try { localStorage.setItem(BOXK, JSON.stringify(v)); } catch {} return v;
     };
     A.acToken = () => { const b = box(); return b ? Promise.resolve(b) : job = job || make().finally(() => { job = null; }); };
@@ -121,7 +121,7 @@
   A.browser = () => { const u = navigator.userAgent, m = u.match(/(Edg|OPR|SamsungBrowser|Firefox|FxiOS|CriOS|Chrome|Version)\/(\d+)/) || [], n = { Edg: "Edge", OPR: "Opera", SamsungBrowser: "Samsung", FxiOS: "Firefox", CriOS: "Chrome", Version: "Safari" }; return `${n[m[1]] || m[1] || "متصفح"} ${m[2] || ""} / ${/Android/.test(u) ? "Android" : /iPhone|iPad/.test(u) ? "iOS" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "ثاني"}`; };
   const clean = s => String(s || "").replace(/\d{6,}/g, "#").replace(/\S+@\S+/g, "#"), errSeen = new Set();
   A.report = (msg, src) => {
-    msg = clean(msg).slice(0, 300); src = clean(src).replace(location.origin, "").replace(/\?[^:]*/, "").slice(0, 160); if (LOCAL || !msg || msg === "Script error." || /extension:\/\//.test(src) || errSeen.has(msg + src)) return; errSeen.add(msg + src);
+    msg = clean(msg).slice(0, 300); src = clean(src).replace(location.origin, "").replace(/\?[^:]*/, "").slice(0, 160); if (LOCAL || !msg || msg === "Script error." || /extension:\/\/|^iabjs:/.test(src) || errSeen.has(msg + src)) return; errSeen.add(msg + src);
     const day = bag().slice(0, 10), e = A.store.get("almas-err", {}), n = e.d === day ? e.n : 0; if (n >= 20) return; A.store.set("almas-err", { d: day, n: n + 1 });
     const s = v => ({ stringValue: v }), f = { msg: s(msg), src: s(src), page: s(location.pathname.slice(0, 80)), ua: s(A.browser().slice(0, 80)) };
     commit({ update: { name: DOCS + "errors/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), fields: f }, updateMask: { fieldPaths: Object.keys(f) }, updateTransforms: [{ fieldPath: "at", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } });

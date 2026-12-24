@@ -2,7 +2,7 @@
    اللوحة: صفحة «الحماية»، للمالك بس.
    سجل الدخول (logins)، النسخة الاحتياطية، الخروج التلقائي، وحالة حماية الطلبات من الروبوتات.
    ===================================================== */
-import { $, C, bus, db, ic, esc, cnt, oops, toast, when, copyT, isOwner, IDLE, idleGet, idleSet } from "/admin.js";
+import { $, C, bus, db, ic, esc, cnt, oops, toast, ask, when, isOwner, IDLE, idleGet, idleSet } from "/admin.js";
 import { collection, doc, getDocs, deleteDoc, query, orderBy, limit } from "/admin-log.js"; import { bakDays } from "/admin-more.js";
 
 const MT = { 15: "ربع ساعة", 30: "نص ساعة", 60: "ساعة", 120: "ساعتين", 240: "4 ساعات" };
@@ -26,8 +26,12 @@ async function logins() {
 let key = "";
 async function robots() {
   let on = null; try { const r = await fetch("/api/ticket"); on = r.ok ? !!(await r.json()).key : false; } catch {}
-  $("gd-ts").innerHTML = `<h2>حماية الطلبات من الروبوتات</h2><p class="ghint">${on ? "Cloudflare Turnstile شغال ✓" : on === false ? "بعدها مطفية، لأن مفاتيح Turnstile ما محطوطة بـ Cloudflare. حد الطلبات بالدقيقة يشتغل بدونها." : "ما گدرنا نتأكد من حالتها."}</p>${on ? "" : `<div class="tags"><button type="button" class="btn btn-g btn-s" id="gd-key">اعمل مفتاح الحماية</button></div><div id="gd-kb"></div>`}`;
-  if ($("gd-key")) $("gd-key").onclick = () => { key = key || [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, "0")).join(""); const line = `function guardKey() { return '${key}'; }`;
-    $("gd-kb").innerHTML = `<ol class="gds"><li>بـ Cloudflare سوّي مربع Turnstile للموقع، وضيف رقميه بأسرار المشروع: <b dir="ltr">TURNSTILE_SITE</b> و <b dir="ltr">TURNSTILE_SECRET</b>.</li><li>بنفس المكان ضيف سر ثالث اسمه <b dir="ltr">GUARD_KEY</b> بهذي القيمة:<code class="gdk" dir="ltr">${key}</code><button type="button" class="btn btn-g btn-s" data-copy="${key}">${ic("copy")}انسخ القيمة</button></li><li>وبعد ما يصير «شغال ✓» هنا، بقواعد Firestore بدّل سطر <b dir="ltr">guardKey</b> بهذا:<code class="gdk" dir="ltr">${esc(line)}</code><button type="button" class="btn btn-g btn-s" data-copy="${esc(line)}">${ic("copy")}انسخ السطر</button></li></ol><p class="warnb">إذا طلعت من الصفحة يروح المفتاح. خلص الخطوات سوا، ولا تدزه لأي أحد.</p>`; };
+  $("gd-ts").innerHTML = `<h2>حماية الطلبات من الروبوتات</h2><p class="ghint">${on ? "Cloudflare Turnstile شغال ✓" : on === false ? "بعدها مطفية، لأن مفاتيح Turnstile ما محطوطة بـ Cloudflare. حد الطلبات بالدقيقة يشتغل بدونها." : "ما گدرنا نتأكد من حالتها."}</p><div class="tags"><button type="button" class="btn btn-g btn-s" id="gd-key">${on ? "بدّل مفتاح الحماية" : "اعمل مفتاح الحماية"}</button><button type="button" class="btn btn-g btn-s" id="gd-re">تأكد هسه</button></div><div id="gd-kb"></div>`;
+  $("gd-re").onclick = () => robots(); $("gd-key").onclick = async () => { if (on && !(await ask("تبدّل مفتاح الحماية؟", "بدّله", "لازم تغيره بـ Cloudflare وبالقواعد سوا، وإلا الطلبات تنرفض."))) return; key = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, "0")).join(""); show(on); }; if (key) show(on);
+}
+// المفتاح يبقى قدامه لحد ما يطلع من اللوحة، لأن السطر الثاني يحتاجه بعد ما يشتغل Cloudflare
+function show(on) {
+  const line = `function guardKey() { return '${key}'; }`;
+  $("gd-kb").innerHTML = `<ol class="gds"><li>بـ Cloudflare سوّي مربع Turnstile للموقع، وضيف رقميه بأسرار المشروع: <b dir="ltr">TURNSTILE_SITE</b> و <b dir="ltr">TURNSTILE_SECRET</b>.</li><li>بنفس المكان ضيف سر ثالث اسمه <b dir="ltr">GUARD_KEY</b> بهذي القيمة:<code class="gdk" dir="ltr">${key}</code><button type="button" class="btn btn-g btn-s" data-copy="${key}">${ic("copy")}انسخ القيمة</button></li><li>أعد نشر الموقع من Cloudflare (Retry deployment)، وارجع هنا واضغط «تأكد هسه».${on ? " <b>صار شغال ✓</b>" : ""}</li><li>من يصير «شغال ✓»، بقواعد Firestore بدّل سطر <b dir="ltr">guardKey</b> بهذا:<code class="gdk" dir="ltr">${esc(line)}</code><button type="button" class="btn btn-g btn-s" data-copy="${esc(line)}">${ic("copy")}انسخ السطر</button></li></ol><p class="warnb">لا تسد اللوحة ولا تحدّثها لحد ما تخلص، لأن المفتاح ما ينحفظ بأي مكان. ولا تدزه لأي أحد.</p>`;
 }
 bus.addEventListener("go", e => { if (e.detail.t !== "guard" || !isOwner) return; $("gd-idle").value = idleGet(); bak(); logins(); robots(); });
