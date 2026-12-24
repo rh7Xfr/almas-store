@@ -8,6 +8,7 @@ const BASE = `*{box-sizing:border-box;margin:0;padding:0}html{-webkit-print-colo
 .bar small{flex:1 1 100%;color:#c6d8ec}.sheet{margin:18px auto;background:#fff;box-shadow:0 10px 30px -14px rgba(0,0,0,.5)}@media print{body{background:#fff}.bar{display:none!important}.sheet{margin:0!important;box-shadow:none!important}}`;
 // open لازم تنادى بنفس لحظة ضغطة الزر، حتى المتصفح ما يمنع النافذة
 export function openPrint(title) {
+  title = String(title).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   const w = window.open("", "_blank"); if (!w) return null; const d = w.document;
   d.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet"><style>${BASE}</style><style id="pg"></style></head><body><div class="bar"><b>${title}</b><span id="opt"></span><button class="go" id="go">اطبع</button><small id="tip"></small></div><main id="m"></main></body></html>`); d.close();
   d.getElementById("go").onclick = () => w.print();

@@ -16,6 +16,11 @@
   // توحيد الكتابة حتى البحث ما يتأثر بالهمزات والتاء المربوطة والأرقام العربية
   A.norm = s => A.latin(s).toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/گ/g, "ك").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
     .replace(/[-_.,،/\\()+]+/g, " ").replace(/\s+/g, " ").trim();
+  // بيانات تجي من جهاز الزبون (الطلبات والفواتير): كل خانة ترجع لنوعها الصحيح قبل ما تنعرض، حتى ما تخرب الصفحة ولا ينحشر بيها كود
+  const txt = (v, n = 600) => typeof v === "string" || typeof v === "number" ? String(v).slice(0, n) : "", nm = v => typeof v === "number" && isFinite(v) ? v : 0, list = v => (Array.isArray(v) ? v : []).filter(i => i && typeof i === "object").slice(0, 60), qty = v => Math.min(999, Math.max(1, Math.round(nm(v)) || 1));
+  const opt = (o, k, f) => { if (o[k] != null) o[k] = f(o[k]); }; A.safeText = (o, ks) => { ks.forEach(k => opt(o, k, txt)); return o; };
+  A.safeOrder = o => { A.safeText(o, ["no", "uid", "email", "name", "phone", "gov", "addr", "notes", "coupon", "deliveryDays", "status", "inv"]); ["subtotal", "discount", "points", "pointsDisc", "delivery", "total", "pts"].forEach(k => opt(o, k, nm)); o.priceUnknown = !!o.priceUnknown; o.items = list(o.items).map(i => ({ ...i, id: txt(i.id, 100), name: txt(i.name, 200), price: nm(i.price) || null, qty: qty(i.qty) })); return o; };
+  A.safeInv = d => { A.safeText(d, ["src", "ref", "oid", "kind", "to", "phone", "uid", "note", "date"]); ["disc", "pts", "ship", "total", "n"].forEach(k => opt(d, k, nm)); d.items = list(d.items).map(i => ({ ...i, n: txt(i.n, 200), q: qty(i.q), p: nm(i.p) || null })); return d; };
   A.src = s => s ? (/^(data:|https?:)/.test(s) ? s : "/" + s) : "";
   A.cover = p => p.thumb || p.img || p.cover || "";
 

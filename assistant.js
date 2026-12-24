@@ -101,7 +101,7 @@
     if (matchMedia("(min-width:481px)").matches) I.focus();
   };
   const close = () => { box.classList.remove("on"); btn.classList.remove("on"); };
-  btn.onclick = open; box.querySelector(".x").onclick = close;
+  btn.onclick = open; box.querySelector(".x").onclick = close; box.addEventListener("click", e => { if (e.target.closest("[data-aix]")) close(); });
   // الرابط اللي يودي لقسم بنفس الصفحة يسد المحادثة، لأنها تغطي الشاشة بالتلفون
   box.addEventListener("click", e => { if (e.target.closest('a[href^="/#"],a[href^="#"]')) close(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && box.classList.contains("on")) close(); });
@@ -209,11 +209,11 @@
     if (has(t, ["سعر", "بكم", "شكد", "اسعار", "كم سعر"])) { const r = await repairPrice(raw); if (r) return r; }
 
     // الرصيد والبطاقات («زين» وحدها تنحسب شركة بس إذا وياها كلمة تخص الرصيد)
-    if (has(t, ["كورك"])) return `📶 رصيد كورك ما متوفر عدنا، بس عدنا آسياسيل وزين.\n<a href="/#credit" onclick="document.querySelector('.ai .x').click()">شوف الفئات والأسعار ←</a>`;
+    if (has(t, ["كورك"])) return `📶 رصيد كورك ما متوفر عدنا، بس عدنا آسياسيل وزين.\n<a href="/#credit" data-aix>شوف الفئات والأسعار ←</a>`;
     const crCo = has(t, ["اسيا"]) ? "asiacell" : /(^|\s)زين(\s|\d|[؟?]|$)/.test(t) && (has(t, ["رصيد", "كارت", "كرت", "بطاق", "تعبي", "فيات"]) || /زين\s*\d/.test(t) || /^(شكد|سعر|اسعار|بكم|عندكم|اكو|اريد|\s|؟|\?)+زين[\s؟?]*$/.test(t)) ? "zain" : null;
     if (crCo || (has(t, ["رصيد", "كارت", "كرت", "بطاقه", "بطاقات", "تعبيه", "تعبئه"]) && !has(t, ["ميموري", "ذاكره", "رام", "ماستر", "فيزا"]))) {
       const C = window.ALMAS_CREDIT; if (C) await C.ready;
-      const link = `<a href="/#credit" onclick="document.querySelector('.ai .x').click()">شوف كل الفئات والأسعار ←</a>`;
+      const link = `<a href="/#credit" data-aix>شوف كل الفئات والأسعار ←</a>`;
       if (C && crCo) {
         const co = C.COS.find(c => c.id === crCo), list = C.cards[crCo] || [];
         const am = (t.replace(/,/g, "").match(/\d+/) || [])[0], amt = am ? (Number(am) < 1000 ? Number(am) * 1000 : Number(am)) : null, one = list.find(c => c.cur === "USD" && c.amount === Number(am)) || list.find(c => c.cur !== "USD" && c.amount === amt);
@@ -231,7 +231,7 @@
       const list = (await A.offers()).filter(o => o.ends > now);
       if (!list.length) return `هسه ماكو عرض فعّال بالموقع 🙏 تابعنا على الإنستا حتى توصلك العروض أول بأول، أو اسألنا:${contacts("مرحبا شركة الماس، أكو عروض هسه؟")}`;
       const mn = (n, c) => n == null ? "" : c === "USD" ? "$" + num(n) : num(n) + " د.ع";
-      return `🔥 العروض الحالية:${list.map(o => `<div class="row"><span>${esc(o.title)}</span><span><b>${mn(o.newPrice, o.currency)}</b></span></div>`).join("")}\n<a href="/#offers" onclick="document.querySelector('.ai .x').click()">شوف العروض بالصور ←</a>`;
+      return `🔥 العروض الحالية:${list.map(o => `<div class="row"><span>${esc(o.title)}</span><span><b>${mn(o.newPrice, o.currency)}</b></span></div>`).join("")}\n<a href="/#offers" data-aix>شوف العروض بالصور ←</a>`;
     }
 
     // المستعمل
@@ -243,7 +243,7 @@
       if (nums.length && !list.some(d => { const m = mkey(d.model).match(/\d+/g) || []; return nums.some(n => m.includes(n)); })) return `${askUs("ما لگيت هذا الجهاز بالموقع 🙏", raw)}${all}`;
       if (has(t, ["جديد"])) return `${askUs("أسعار الأجهزة الجديدة ما موجودة بالموقع 🙏", raw)}${all}`;
       const mn = d => d.price == null ? "اسأل" : d.currency === "IQD" ? num(d.price) + " د.ع" : "$" + num(d.price);
-      return `📱 الأجهزة المستعملة المتوفرة:${list.slice(0, 8).map(d => `<div class="row"><span dir="ltr">${esc(d.model)}${d.storage ? " · " + esc(d.storage) : ""}</span><span><b>${mn(d)}</b>${d.status === "reserved" ? " (محجوز)" : ""}</span></div>`).join("")}\n<a href="/#used" onclick="document.querySelector('.ai .x').click()">شوفها بالتفصيل ←</a>`;
+      return `📱 الأجهزة المستعملة المتوفرة:${list.slice(0, 8).map(d => `<div class="row"><span dir="ltr">${esc(d.model)}${d.storage ? " · " + esc(d.storage) : ""}</span><span><b>${mn(d)}</b>${d.status === "reserved" ? " (محجوز)" : ""}</span></div>`).join("")}\n<a href="/#used" data-aix>شوفها بالتفصيل ←</a>`;
     }
 
     // الدوام
@@ -262,7 +262,7 @@
       if (SH) await SH.ready;
       const r = govHit && SH && SH.get(govHit);
       if (r) return `🚚 التوصيل إلى <b>${govHit}</b>: <b>${SH.money(r.price)}</b>${r.days ? `\nالمدة التقريبية: ${esc(r.days)}` : ""}\nوتنضاف الأجرة تلقائياً بالسلة لما تختار محافظتك.`;
-      return `🚚 نوصل لـ<b>كل محافظات العراق</b>.\n${SH && SH.rates ? `اكتبلي اسم محافظتك وأگلك الأجرة والمدة، أو <a href="/#delivery" onclick="document.querySelector('.ai .x').click()">شوف جدول الأجور ←</a>` : "ضيف اللي تريده للسلة وكمل الطلب، أو دزلنا على واتساب ونرتبها إلك."}\n${waBtn("مرحبا، أريد أطلب ويه توصيل")}`;
+      return `🚚 نوصل لـ<b>كل محافظات العراق</b>.\n${SH && SH.rates ? `اكتبلي اسم محافظتك وأگلك الأجرة والمدة، أو <a href="/#delivery" data-aix>شوف جدول الأجور ←</a>` : "ضيف اللي تريده للسلة وكمل الطلب، أو دزلنا على واتساب ونرتبها إلك."}\n${waBtn("مرحبا، أريد أطلب ويه توصيل")}`;
     }
 
     // كيف أطلب

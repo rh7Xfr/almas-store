@@ -97,7 +97,7 @@
   }
 
   // «قبل» على اليمين و«بعد» على اليسار، مثل ما نقرا
-  const cmp = o => `<div class="wk-c ${o.b ? "two" : ""}"><img class="a" src="${o.a}" alt="${esc(o.title)}${o.b ? "، بعد الشغل" : ""}" draggable="false">${o.b ? `<img class="b" src="${o.b}" alt="${esc(o.title)}، قبل الشغل" draggable="false"><span class="wk-l r">قبل</span><span class="wk-l l">بعد</span><div class="wk-h" role="slider" tabindex="0" aria-label="حرّك حتى تقارن قبل وبعد" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></div>` : ""}</div>`;
+  const cmp = o => `<div class="wk-c ${o.b ? "two" : ""}"><img class="a" src="${A.esc(o.a)}" alt="${esc(o.title)}${o.b ? "، بعد الشغل" : ""}" draggable="false">${o.b ? `<img class="b" src="${A.esc(o.b)}" alt="${esc(o.title)}، قبل الشغل" draggable="false"><span class="wk-l r">قبل</span><span class="wk-l l">بعد</span><div class="wk-h" role="slider" tabindex="0" aria-label="حرّك حتى تقارن قبل وبعد" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></div>` : ""}</div>`;
   function wire(c, tap) {
     const h = c.querySelector(".wk-h"); let x = 50, from = null, drag = false;
     const set = v => { x = Math.max(0, Math.min(100, v)); c.style.setProperty("--x", x + "%"); if (h) { h.setAttribute("aria-valuenow", Math.round(100 - x)); c.querySelector(".r").classList.toggle("off", x > 80); c.querySelector(".l").classList.toggle("off", x < 20); } };

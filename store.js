@@ -249,7 +249,7 @@ if (hasCart) {
       body.innerHTML = cart.map(i => { const p = prod(i.id);
         return `<div class="x-it"><div class="x-th">${p && (p.thumb || p.img) ? `<img src="${esc((p.thumb || p.img).startsWith("data:") ? (p.thumb || p.img) : "/" + (p.thumb || p.img))}" alt="">` : `<img src="/logo-256.webp" alt="" style="opacity:.5;padding:8px">`}</div>
           <div class="x-in"><b>${esc(i.name)}</b><small>${i.price ? fmt(i.price) : "السعر يتحدد بعد الطلب"}</small>
-          <div class="x-q"><button data-m="${esc(i.id)}">−</button><span>${i.qty}</span><button data-p="${esc(i.id)}">+</button><button class="x-rm" data-r="${esc(i.id)}">حذف</button></div></div></div>`; }).join("");
+          <div class="x-q"><button data-m="${esc(i.id)}">−</button><span>${esc(i.qty)}</span><button data-p="${esc(i.id)}">+</button><button class="x-rm" data-r="${esc(i.id)}">حذف</button></div></div></div>`; }).join("");
       foot.innerHTML = `<div class="x-ship"><label for="x-cgov">التوصيل إلى</label>${govSel("x-cgov")}</div><div class="x-cpbox"></div><div class="x-sumbox">${sumHTML()}</div>
         ${unknown() ? `<div class="x-note">بعض المنتجات سعرها يتحدد بعد الطلب، ونتصل بيك نأكد السعر.</div>` : ""}
         <button class="x-go" id="x-next">إكمال الطلب</button>`;

@@ -1,10 +1,10 @@
 /* =====================================================
    رمز QR: ملف مشترك بين وصل التصليح وملصقات الأسعار.
-   المكتبة: qrcode-generator (MIT) من CDN، وتتحمل بس من تحتاجها.
+   المكتبة: qrcode-generator 1.4.4 (MIT) بملف qrcode.js، وتتحمل بس من تحتاجها.
    ===================================================== */
 let lib;
 const load = () => lib = lib || new Promise((res, rej) => {
-  if (window.qrcode) return res(window.qrcode); const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js";
+  if (window.qrcode) return res(window.qrcode); const s = document.createElement("script"); s.src = "/qrcode.js";
   s.onload = () => window.qrcode ? res(window.qrcode) : rej(new Error("QR")); s.onerror = () => { lib = null; rej(new Error("ما تحملت مكتبة QR، تأكد من الإنترنت")); }; document.head.appendChild(s);
 });
 // يرجع SVG نظيف: يطلع حاد بأي طابعة. الهامش 4 مربعات حتى تقراه الكاميرات

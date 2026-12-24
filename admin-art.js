@@ -11,6 +11,7 @@
    ===================================================== */
 const SWA = { blue: "linear-gradient(135deg,#5cc4ff,#0b2f86)", white: "linear-gradient(135deg,#fff,#cfe6f7)", gold: "linear-gradient(135deg,#e7bf6a,#1a130a)", auto: "conic-gradient(#ff5a5a,#ffc83d,#3ddc84,#35a7ff,#b05cff,#ff5a5a)" };
 const STN = { blue: "أزرق المحل", white: "أبيض", gold: "أسود وذهبي", auto: "لون المنتج" };
+const VER = 2; // شكل التصميم. إذا تغير الشكل زيده واحد، والمنتجات القديمة تنرسم من جديد من تفتحها وتحفظها
 let lib = null, pc = null;
 const mod = () => lib = lib || import("/product-art.js").then(m => {
   m.onProgress(p => { pc = p; document.querySelectorAll(".art.wait").forEach(b => { const bar = b.querySelector(".pbar"), t = b.querySelector("[data-pt]"); if (p < 100) { bar.classList.remove("go"); bar.style.setProperty("--p", p + "%"); t.textContent = `أول مرة بس: ينزّل ملفات الذكاء (${p}%)`; } else { bar.classList.add("go"); t.textContent = WAIT; } }); }); return m;
@@ -24,11 +25,11 @@ export function artist(o) {
   // فتح النموذج: r.art محفوظة ويا المنتج أو الجهاز أو العرض
   T.open = r => {
     arts = new Map(); gen++; msg = ""; T.busy = 0; pick = null; const im = o.get(); sty = STN[r?.art?.style] ? r.art.style : A.store.get("almas-art-s", "blue"); if (!STN[sty]) sty = "blue"; sw.checked = auto();
-    if (r?.art && im[0]) arts.set(im[0], { orig: null, art: null, pack: r.art.cut ? r.art : null, k: "", on: true });
+    if (r?.art && im[0]) { arts.set(im[0], { orig: null, art: null, pack: r.art.cut ? r.art : null, k: r.art.v === VER ? "" : "قديم", on: true }); if (r.art.v !== VER) T.soon(300); } // تصميم بشكل قديم ينرسم من جديد
     setTimeout(() => { const e = arts.get(o.get()[0]); if (e && !e.k) e.k = key(0); }); if (auto()) mod().then(m => m.warm()).catch(() => {});
   };
   const paint = async (e, cover) => { const m = await mod(); e.art = e.art || await m.unpackArt(e.pack); return o.out(await m.drawArt(e.art, o.spec(), sty, cover, W)); };
-  const make = async (file, orig, cover, boxes) => { const m = await mod(), art = await m.makeArt(await loadImg(file), boxes); if (art.fail) msg = "ما گدر الذكاء يشتغل هسه، فانحطت الصورة كاملة داخل التصميم. تأكد من الإنترنت وجرب مرة ثانية."; const e = { orig, file, art, pack: null, k: key(cover ? 0 : 1), on: true }; return [await paint(e, cover), e]; };
+  const make = async (file, orig, cover, boxes) => { const m = await mod(), art = await m.makeArt(await loadImg(file), boxes); if (!art.fail && art.mode === "photo") msg = "القص ما كان أكيد، فخلينا الصورة كاملة داخل إطار. إذا تريد قص، حدد المنتج بإصبعك."; if (art.fail) msg = "ما گدر الذكاء يشتغل هسه، فانحطت الصورة كاملة داخل التصميم. تأكد من الإنترنت وجرب مرة ثانية."; const e = { orig, file, art, pack: null, k: key(cover ? 0 : 1), on: true }; return [await paint(e, cover), e]; };
   // يعيد رسم اللي تغيرت كتابته أو لونه أو مكانه. كل الرسم بالدور حتى ما تتداخل صورة ويا صورة
   T.draw = () => q = q.then(async () => {
     const g = gen, im = o.get(); let ch = false; for (let i = 0; arts.size && i < im.length; i++) {
@@ -64,16 +65,16 @@ export function artist(o) {
   };
   T.on = () => !!arts.get(o.get()[0])?.on;
   // اللي ينحفظ بقاعدة البيانات: القطعة المقصوصة، حتى الكتابة تتغير بعدين بدون ما ترفع الصورة من جديد
-  T.pack = async () => { const e = arts.get(o.get()[0]); if (!e?.on) return null; try { const k = e.art ? (await mod()).packArt(e.art) : e.pack; return { ...(k ? { cut: k.cut, mode: k.mode, hue: k.hue ?? null } : { cut: null }), style: sty }; } catch { return { cut: null, style: sty }; } };
+  T.pack = async () => { const e = arts.get(o.get()[0]); if (!e?.on) return null; try { const k = e.art ? (await mod()).packArt(e.art) : e.pack; return { ...(k ? { cut: k.cut, mode: k.mode, hue: k.hue ?? null } : { cut: null }), style: sty, v: VER }; } catch { return { cut: null, style: sty, v: VER }; } };
   // نسخة الكارت الصغير: الاسم وحده وبخط كبير، لأن المواصفات مكتوبة جوه الصورة بالكارت
   T.card = async () => { const e = arts.get(o.get()[0]); if (!e?.on || !(e.art || e.pack)) return null; const m = await mod(); e.art = e.art || await m.unpackArt(e.pack); return m.drawArt(e.art, { ...o.spec(), chips: [], big: true }, sty, true, W); };
   T.box = () => {
     const im = o.get(), r = arts.get(im[0]), e = r?.on ? r : null, wait = T.busy && sw.checked; box.hidden = !(wait || im.length); box.classList.toggle("wait", !!wait); if (box.hidden) return;
     if (wait) { box.innerHTML = `<div><b>جاري تصميم الصورة...</b><p data-pt>${pc != null && pc < 100 ? `أول مرة بس: ينزّل ملفات الذكاء (${pc}%)` : WAIT}</p><div class="pbar go"><i></i></div></div>`; return; }
     if (pick) { // تحديد المنتج بالإصبع: مربع على الصورة الأصلية
-      box.classList.add("wait"); box.innerHTML = `<div><b>حدد المنتج</b><p>اسحب بإصبعك مربع حوالي المنتج بس، بدون الكتابة اللي حوله.</p><div class="crp" data-crp><img src="${pick.src}" alt="الصورة الأصلية" draggable="false"><i ${pick.r ? "" : "hidden"}></i></div><div class="crb"><button type="button" class="btn btn-p btn-s" data-cx ${pick.r ? "" : "disabled"}>قص هذا الجزء</button><button type="button" class="btn btn-g btn-s" data-cn>رجوع</button></div></div>`; if (pick.r) mark(); return; }
+      box.classList.add("wait"); box.innerHTML = `<div><b>حدد المنتج</b><p>اسحب بإصبعك مربع حوالي المنتج بس، بدون الكتابة اللي حوله.</p><div class="crp" data-crp><img src="${A.esc(pick.src)}" alt="الصورة الأصلية" draggable="false"><i ${pick.r ? "" : "hidden"}></i></div><div class="crb"><button type="button" class="btn btn-p btn-s" data-cx ${pick.r ? "" : "disabled"}>قص هذا الجزء</button><button type="button" class="btn btn-g btn-s" data-cn>رجوع</button></div></div>`; if (pick.r) mark(); return; }
     const can = e && (e.art || e.pack), noName = can && !o.spec().name;
-    box.innerHTML = `<img src="${im[0]}" alt="صورة الغلاف"><div><b>${e ? "الغلاف مصمم" : "الغلاف بدون تصميم"}</b><p>${msg || (noName ? o.noName : can ? o.hint : e ? "حتى تغير الكتابة ارفع الصورة الأصلية من جديد." : "اضغط الزر حتى الذكاء يقصها ويرتبها ويكتب عليها.")}</p>
+    box.innerHTML = `<img src="${A.esc(im[0])}" alt="صورة الغلاف"><div><b>${e ? "الغلاف مصمم" : "الغلاف بدون تصميم"}</b><p>${msg || (noName ? o.noName : can ? o.hint : e ? "حتى تغير الكتابة ارفع الصورة الأصلية من جديد." : "اضغط الزر حتى الذكاء يقصها ويرتبها ويكتب عليها.")}</p>
     ${can ? `<div class="sty" role="group" aria-label="لون التصميم">${Object.entries(STN).map(([k, t]) => `<button type="button" data-as="${k}" aria-pressed="${k === sty}" style="--sw:${SWA[k]}">${t}</button>`).join("")}</div>` : ""}
     <div class="crb">${e ? (e.orig ? `<button type="button" class="btn btn-g btn-s" data-ax>${ic("edit")}القص مو مضبوط؟ حدد المنتج</button><button type="button" class="btn btn-g btn-s" data-ao>رجّع الصورة الأصلية</button>` : "") : `<button type="button" class="btn btn-p btn-s" data-am>${ic("image")}صمّم الغلاف</button><button type="button" class="btn btn-g btn-s" data-ax>${ic("edit")}حدد المنتج</button>`}</div></div>`;
   };

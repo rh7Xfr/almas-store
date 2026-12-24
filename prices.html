@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<script>(function(){var t;try{t=localStorage.getItem("almas-theme")}catch(e){}document.documentElement.setAttribute("data-theme",t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))})()</script>
+<script src="/theme.js"></script>
 <script src="/i18n.js"></script>
 <title>أسعار التصليح — شركة الماس</title>
 <meta name="description" content="أسعار تبديل الشاشة والبطارية ومنفذ الشحن لكل الماركات والموديلات، تجاري وأصلي — شركة الماس، ميسان.">
@@ -96,44 +96,7 @@ td .na{color:var(--muted);font-weight:400}
   <div class="ask">موديلك مو موجود، أو تريد تأكد السعر؟<br><a id="wa" href="#" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2z"/></svg>اسألنا على واتساب</a></div>
 </main>
 
-<script>
-const A = window.ALMAS, { esc, val } = A;
-const PARTS = [["screen", "الشاشة"], ["battery", "البطارية"], ["port", "منفذ الشحن"]];
-const $ = id => document.getElementById(id);
-const money = n => n ? Number(n).toLocaleString("en-US") : `<span class="na">—</span>`;
-const key = s => String(s || "").toLowerCase().replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\s\-_.()]+/g, "")
-  .replace(/سامسونج|سامسونگ|سامسونك/g, "samsung").replace(/ايفون|آيفون|أيفون/g, "iphone").replace(/شاومي|شاوميي/g, "xiaomi").replace(/ريدمي/g, "redmi").replace(/هواوي/g, "huawei").replace(/اوبو|أوبو/g, "oppo").replace(/ريلمي/g, "realme").replace(/برو/g, "pro").replace(/ماكس/g, "max").replace(/بلس/g, "plus");
-let rows = [], brand = "all";
-$("wa").href = A.wa("مرحبا شركة الماس، أريد أسأل عن سعر تصليح جهازي:\nالموديل: \nالعطل: ");
-
-function render() {
-  const brands = [...new Set(rows.map(r => r.brand))];
-  $("chips").innerHTML = brands.length > 1 ? [["all", "الكل"], ...brands.map(b => [b, b])].map(([k, t]) => `<button data-b="${esc(k)}" class="${k === brand ? "on" : ""}">${esc(t)}</button>`).join("") : "";
-  const q = key($("q").value);
-  const list = rows.filter(r => (brand === "all" || r.brand === brand) && (!q || key(r.brand + r.model).includes(q) || key(r.model).includes(q)));
-  if (!rows.length) { $("list").innerHTML = `<p class="empty">الأسعار تنضاف قريباً. لحد ذاك، اسألنا على واتساب عن سعر موديلك.</p>`; return; }
-  if (!list.length) { $("list").innerHTML = `<p class="empty">ما لگينا موديل بهذا الاسم.<br>جرب تكتب جزء من الاسم، أو اسألنا على واتساب.</p>`; return; }
-  const groups = {}; list.forEach(r => (groups[r.brand] = groups[r.brand] || []).push(r));
-  $("list").innerHTML = Object.entries(groups).map(([b, items]) => `<section class="bsec"><div class="bh"><h2>${esc(b)}</h2><small>${items.length} موديل</small></div>
-    <div class="tbl"><table><thead><tr><th rowspan="2" style="text-align:right;padding-right:14px">الموديل</th>${PARTS.map(([, t]) => `<th colspan="2" class="grp">${t}</th>`).join("")}</tr>
-      <tr>${PARTS.map(() => `<th class="c grp">تجاري</th><th class="o">أصلي</th>`).join("")}</tr></thead>
-      <tbody>${items.map(r => `<tr><td class="m">${esc(r.model)}</td>${PARTS.map(([p]) => `<td class="c gs">${money(r[p + "C"])}</td><td class="o">${money(r[p + "O"])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-    <div class="cards">${items.map(r => `<div class="mc"><b>${esc(r.model)}</b><div class="r h"><span></span><span>تجاري</span><span>أصلي</span></div>
-      ${PARTS.map(([p, t]) => `<div class="r"><span>${t}</span><span class="c">${money(r[p + "C"])}</span><span class="o">${money(r[p + "O"])}</span></div>`).join("")}</div>`).join("")}</div></section>`).join("");
-}
-$("q").oninput = render;
-$("chips").onclick = e => { const b = e.target.closest("[data-b]"); if (b) { brand = b.dataset.b; render(); } };
-
-fetch(`${A.API}repairPrices?pageSize=1000&${A.KEY}`)
-  .then(r => r.ok ? r.json() : Promise.reject())
-  .then(j => {
-    rows = (j.documents || []).map(d => { const f = d.fields || {}, o = {}; for (const k in f) o[k] = val(f[k]); return o; })
-      .filter(r => r.brand && r.model)
-      .sort((a, b) => (a.brandOrder ?? 99) - (b.brandOrder ?? 99) || a.brand.localeCompare(b.brand) || (a.order ?? 0) - (b.order ?? 0) || a.model.localeCompare(b.model, "en", { numeric: true }));
-    render();
-  })
-  .catch(() => { $("list").innerHTML = `<p class="empty">ما گدرنا نحمّل الأسعار. تأكد من الإنترنت وحدّث الصفحة.</p>`; });
-</script>
+<script src="/p-prices.js"></script>
 <script type="module" src="/store.js"></script>
 <script src="/hours.js"></script>
 <script src="/colors.js"></script>

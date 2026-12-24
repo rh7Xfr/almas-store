@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<script>(function(){var t;try{t=localStorage.getItem("almas-theme")}catch(e){}document.documentElement.setAttribute("data-theme",t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))})()</script>
+<script src="/theme.js"></script>
 <script src="/i18n.js"></script>
 <title>سياسة الخصوصية — شركة الماس</title>
 <meta name="description" content="شنو المعلومات اللي ناخذها منك بشركة الماس، ليش، وين تنحفظ، وشلون تطلب حذفها.">
@@ -51,14 +51,7 @@
   <p id="rep"></p>
   <a class="w" id="w" target="_blank" rel="noopener" href="/#contact">اطلب حذف معلوماتي</a>
 </div></main>
-<script>
-(function () {
-  const C = window.ALMAS_CFG, put = (id, v, gap) => { const e = document.getElementById(id); e.textContent = v || gap; e.className = v ? "" : "gap"; };
-  // المدتين يكتبهن المالك بـ config.js (privacyKeep و privacyReply)، وما نخمنها
-  put("keep", C.privacyKeep, "المدة تنكتب هنا من المحل قريباً. إذا تريد تعرفها هسه، اسألنا على واتساب."); if (C.privacyReply) put("rep", C.privacyReply); else document.getElementById("rep").remove();
-  document.getElementById("w").href = window.ALMAS.wa("مرحبا شركة الماس، أريد أطلب حذف معلوماتي.\nالاسم: \nالرقم: ");
-})();
-</script>
+<script src="/p-privacy.js"></script>
 <script type="module" src="/store.js"></script>
 <script src="/hours.js"></script>
 <script src="/colors.js"></script>

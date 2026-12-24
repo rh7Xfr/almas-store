@@ -6,7 +6,7 @@
 <title>شركة الماس لتجارة إكسسوارات الهاتف</title>
 <meta name="description" content="شركة الماس لتجارة إكسسوارات الهاتف: إكسسوارات، هواتف جديدة ومستعملة، رصيد، وصيانة بكل أنواعها. اطلب مباشرة عبر واتساب.">
 <meta name="color-scheme" content="light dark">
-<script>(function(){var t;try{t=localStorage.getItem("almas-theme")}catch(e){}document.documentElement.setAttribute("data-theme",t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))})()</script>
+<script src="/theme.js"></script>
 <script src="/i18n.js"></script>
 
 <meta name="theme-color" content="#0b3a6e">
@@ -382,63 +382,7 @@ html[data-theme="dark"]{--bg:#0a1320;--card:#111c2c;--text:#e4ecf6;--muted:#9db0
   <symbol id="i-wa" viewBox="0 0 24 24"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12.04 21.8h-.01a9.8 9.8 0 0 1-4.99-1.37l-.36-.21-3.71.97.99-3.62-.23-.37a9.78 9.78 0 0 1-1.5-5.22c0-5.41 4.4-9.82 9.82-9.82a9.75 9.75 0 0 1 6.94 2.88 9.75 9.75 0 0 1 2.87 6.95c0 5.41-4.4 9.81-9.82 9.81zm8.35-18.17A11.73 11.73 0 0 0 12.04.17C5.5.17.18 5.49.18 12.03c0 2.09.55 4.13 1.59 5.93L.08 24.1l6.29-1.65a11.85 11.85 0 0 0 5.67 1.44h.01c6.54 0 11.86-5.32 11.86-11.86 0-3.17-1.23-6.15-3.47-8.39z"/></symbol>
 </svg>
 
-<script>
-/* معلومات المتجر (الرقم والعنوان والدوام) كلها بملف config.js */
-const STORE = window.ALMAS_CFG, intl = ALMAS.intl, waLink = ALMAS.wa, pretty = ALMAS.phoneShow;
-
-document.querySelectorAll(".js-wa").forEach(a => { a.href = waLink("مرحبا شركة الماس، عندي استفسار"); a.target="_blank"; a.rel="noopener"; });
-document.querySelectorAll(".js-call").forEach(a => a.href = "tel:+" + intl);
-document.querySelectorAll(".js-phone").forEach(s => s.textContent = pretty);
-document.getElementById("yr").textContent = new Date().getFullYear();
-
-function fill(id, val, href){
-  const box = document.getElementById(id);
-  if(!val){ box.setAttribute("data-hide",""); return; }
-  document.getElementById(id+"-t").textContent = val;
-  if(href) box.href = href;
-}
-document.querySelectorAll(".js-ig").forEach(a => { if (STORE.instagram) a.href = "https://instagram.com/" + STORE.instagram; else a.remove(); });
-fill("c-insta", STORE.instagram && "@"+STORE.instagram, STORE.instagram && "https://instagram.com/"+STORE.instagram);
-fill("c-addr", STORE.address);
-fill("c-hours", STORE.hours);
-
-/* tabs */
-let tab = "acc";
-const tabs = document.querySelectorAll(".tabs button");
-function setTab(t){
-  tab = t;
-  tabs.forEach(b => b.classList.toggle("on", b.dataset.tab===t));
-  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.dataset.pane===t));
-}
-tabs.forEach(b => b.onclick = () => setTab(b.dataset.tab));
-document.querySelectorAll(".js-order").forEach(a => a.addEventListener("click", () => {
-  const t = a.dataset.type;
-  setTab(t==="new"||t==="used" ? "phone" : t);
-  if(t==="new") document.getElementById("f-ph-kind").selectedIndex = 0;
-  if(t==="used") document.getElementById("f-ph-kind").selectedIndex = 1;
-}));
-
-/* amounts */
-let amount = "5,000";
-document.querySelectorAll("#amounts button").forEach(b => b.onclick = () => {
-  document.querySelectorAll("#amounts button").forEach(x => x.classList.remove("on"));
-  b.classList.add("on"); amount = b.textContent;
-});
-
-/* send */
-const v = id => document.getElementById(id).value.trim();
-document.getElementById("send").onclick = () => {
-  const L = ["مرحبا شركة الماس 👋"];
-  if(v("f-name")) L.push("الاسم: " + v("f-name"));
-  if(tab==="acc"){ L.push("الطلب: إكسسوارات - " + v("f-acc")); if(v("f-acc-model")) L.push("الجهاز: " + v("f-acc-model")); }
-  if(tab==="phone"){ L.push("الطلب: " + v("f-ph-kind")); if(v("f-ph-model")) L.push("الجهاز: " + v("f-ph-model")); if(v("f-ph-budget")) L.push("الميزانية: " + v("f-ph-budget")); }
-  if(tab==="credit"){ L.push("الطلب: رصيد " + v("f-net") + " فئة " + amount + " دينار"); if(v("f-num")) L.push("الرقم: " + v("f-num")); }
-  if(tab==="repair"){ L.push("الطلب: صيانة - " + v("f-rp-issue")); if(v("f-rp-model")) L.push("الجهاز: " + v("f-rp-model")); }
-  if(v("f-addr")) L.push("التوصيل إلى: " + v("f-addr"));
-  if(v("f-note")) L.push("ملاحظات: " + v("f-note"));
-  ALMAS.openWa(waLink(L.join("\n")));
-};
-</script>
+<script src="/p-home.js"></script>
 <script src="/hours.js"></script>
 <script src="/models.js"></script>
 <script src="/shop.js"></script>

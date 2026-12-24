@@ -72,7 +72,7 @@
       <div class="o-body">
         <h3>${esc(o.title)}</h3>${o.desc ? `<p class="o-desc">${esc(o.desc)}</p>` : ""}
         <div class="o-prices">${o.newPrice != null ? `<span class="o-new">${money(o.newPrice, o.currency)}</span>` : ""}${o.oldPrice ? `<span class="o-old">${money(o.oldPrice, o.currency)}</span>` : ""}</div>
-        <div class="o-time" data-end="${o.ends}">⏱ ينتهي بعد <b>${left(o.ends - Date.now())}</b></div>
+        <div class="o-time" data-end="${esc(o.ends)}">⏱ ينتهي بعد <b>${left(o.ends - Date.now())}</b></div>
         <a class="o-wa" href="${esc(A.wa(msg))}" target="_blank" rel="noopener">${WA}اطلبه على واتساب</a>
       </div></article>`;
   };
@@ -84,7 +84,7 @@
     grid.innerHTML = offers.map(card).join("");
     if (offers.length) {
       const o = offers[0], off = pct(o);
-      bar.innerHTML = `<span class="pb">عرض الأسبوع</span><span>${esc(o.title)}${o.newPrice != null ? " بـ " + money(o.newPrice, o.currency) : ""}${off ? ` (خصم ${off}%)` : ""}</span><span class="pt" data-end="${o.ends}">${left(o.ends - now)}</span><a href="#offers">شوف العروض</a>`;
+      bar.innerHTML = `<span class="pb">عرض الأسبوع</span><span>${esc(o.title)}${o.newPrice != null ? " بـ " + money(o.newPrice, o.currency) : ""}${off ? ` (خصم ${off}%)` : ""}</span><span class="pt" data-end="${esc(o.ends)}">${left(o.ends - now)}</span><a href="#offers">شوف العروض</a>`;
       bar.classList.add("on");
       const nav = document.querySelector(".links");
       if (nav && !navA) { navA = document.createElement("a"); navA.href = "#offers"; navA.textContent = "العروض"; navA.style.color = "#e0284a"; nav.insertBefore(navA, nav.querySelector('a[href="#products"]') || nav.children[1]); }
