@@ -24,8 +24,11 @@ window.ALMAS_CFG = {
   low: 2,                          // المنتج يعتبر «قرب يخلص» إذا كميته هذا الرقم أو أقل
   fxStep: 250,                     // التقريب الأولي لأسعار الدولار (ينتغير من اللوحة)
   fxOld: 3,                        // بعد كم يوم ينبه المالك إنه سعر الدولار قديم
+  idleMin: 30,                     // بعد كم دقيقة بدون استخدام تتسجل خروج اللوحة (ينتغير من صفحة «الحماية»)
+  backupDays: 7,                   // بعد كم يوم ينبهك إنه ماكو نسخة احتياطية جديدة
   trashDays: 30,                   // كم يوم يبقى المنتج بالمحذوفات
 
   /* قاعدة البيانات (قيم عامة، الحماية بقواعد Firestore) */
-  fb: { project: "almas-store-60fb6", key: "AIzaSyCDIVfLST2dBZhFbFih2i2G_95eYQhgadE" }
+  fb: { project: "almas-store-60fb6", key: "AIzaSyCDIVfLST2dBZhFbFih2i2G_95eYQhgadE", app: "1:543864077796:web:e84fc86eabe5b183ba9bf1" },
+  appCheck: ""                     // مفتاح App Check العام (اختياري). الخطوات بـ README.md
 };

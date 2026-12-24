@@ -8,8 +8,8 @@ export const FIREBASE_CONFIG = {
   appId: "1:543864077796:web:e84fc86eabe5b183ba9bf1"
 };
 
-// المالكين: يدخلون اللوحة ويضيفون ويحذفون المشرفين (لازم تنضاف هم بقواعد Firestore)
-export const OWNERS = ["mhmdaldstwr1@gmail.com", "mhmdaldstwr8@gmail.com"];
-export const ADMINS = OWNERS;
+// المالكين حسب رقم حسابهم الثابت (UID) مو الإيميل. نفس الرقمين لازم يبقون بقواعد Firestore
+export const OWNERS = ["27OuzP5delM9QhgVA5wUc2TFOdR2", "5SRzQc5HCjZdTSbyWBKULtisZAn2"];
 
-export const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+// مكتبات Firebase 10.12.2 الرسمية، محفوظة بالمشروع نفسه مو من موقع ثاني
+export const SDK = "/";

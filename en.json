@@ -841,5 +841,22 @@
  "compare_phones_almas_qalat_saleh": "Compare phones | Almas, Qalat Saleh",
  "favorites_almas": "Favorites | Almas",
  "my_account_almas": "My account | Almas",
- "try_again": "Try again"
+ "try_again": "Try again",
+ "pick_your_phone_to_see": "Pick your phone to see its repair prices",
+ "all_models": "All models",
+ "show_more_models": "Show more models",
+ "screen_commercial": "Screen, commercial",
+ "screen_original": "Screen, original",
+ "battery_commercial": "Battery, commercial",
+ "battery_original": "Battery, original",
+ "charging_port_commercial": "Charging port, commercial",
+ "charging_port_original": "Charging port, original",
+ "find_us_on_the_map": "Find us on the map",
+ "we_just_received_one_from": "We just received one from you. Wait 15 seconds and try again.",
+ "you_reached_todays_limit_on": "You reached today's limit on the site. Message us on WhatsApp and we will help you.",
+ "the_check_did_not_work": "The check did not work. Try again.",
+ "the_check_did_not_work_2": "The check did not work. Check your internet and try again.",
+ "we_could_not_confirm_you": "We could not confirm you are not a robot. Refresh the page and try again.",
+ "the_order_was_not_sent": "The order was not sent. Wait a minute and try again, or send it on WhatsApp.",
+ "the_review_was_not_sent": "The review was not sent. Wait a minute and try again."
 }

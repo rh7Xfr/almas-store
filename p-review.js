@@ -52,8 +52,8 @@ $("f").onsubmit = async e => {
   if (text.length < 3) { err("اكتب رأيك"); $("r-text").focus(); return; }
   const b = $("r-send"); b.disabled = true; b.textContent = "جاري الإرسال..."; err("");
   const data = { name: name.slice(0, 30), text: text.slice(0, 500), stars, status: "pending" };
-  try { await F.setDoc(ref(), { ...data, created: F.serverTimestamp() }); mine = data; view(true); }
-  catch (x) { err("ما انرسل الرأي: " + (x.code || x.message)); }
+  try { const { guard } = await import("/guard.js"), G = await guard(F, db, user.uid, b); await G.add(F.writeBatch(db).set(ref(), { ...data, created: F.serverTimestamp() })).commit(); G.sent(); mine = data; view(true); }
+  catch (x) { err(x.nice ? x.message : x.code === "permission-denied" ? "ما انرسل الرأي. انتظر دقيقة وجرب مرة ثانية." : "ما انرسل الرأي: " + (x.code || x.message)); }
   b.disabled = false; b.textContent = "إرسال الرأي";
 };
 $("m-del").onclick = async () => {

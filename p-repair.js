@@ -52,7 +52,7 @@ async function photos(no, l4) {
   o.innerHTML = `<p class="msg">جاري التحميل...</p>`;
   try {
     const m = await A.doc(`intake/${no}-${l4}`); if (!m) { tries++; return bad("الأرقام مو مضبوطة. تأكد من آخر 4 أرقام."); }
-    const l = await Promise.all(Array.from({ length: Math.min(6, m.n || 0) }, (_, i) => A.doc(`intake/${no}-${l4}/pics/${i}`))); o.innerHTML = `${m.note ? `<p class="ipn"><b>ملاحظة الاستلام:</b> ${esc(m.note)}</p>` : ""}<div class="ipg">${l.filter(Boolean).map((p, i) => `<img src="${esc(p.img)}" alt="صورة ${i + 1} عند الاستلام">`).join("")}</div>`;
+    const l = await Promise.all(Array.from({ length: Math.min(6, m.n || 0) }, (_, i) => A.doc(`intake/${no}-${l4}/pics/${i}`))); o.innerHTML = `${m.note ? `<p class="ipn"><b>ملاحظة الاستلام:</b> ${esc(m.note)}</p>` : ""}<div class="ipg">${l.filter(Boolean).map((p, i) => `<img src="${esc(A.src(p.img))}" alt="صورة ${i + 1} عند الاستلام">`).join("")}</div>`;
   } catch { bad("صار خطأ بالاتصال، جرب مرة ثانية."); }
 }
 

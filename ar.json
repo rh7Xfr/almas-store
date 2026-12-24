@@ -841,5 +841,22 @@
  "compare_phones_almas_qalat_saleh": "مقارنة الهواتف | شركة الماس، قلعة صالح",
  "favorites_almas": "المفضلة | شركة الماس",
  "my_account_almas": "حسابي | شركة الماس",
- "try_again": "جرب مرة ثانية"
+ "try_again": "جرب مرة ثانية",
+ "pick_your_phone_to_see": "اختار جهازك وشوف سعر تصليحه",
+ "all_models": "كل الموديلات",
+ "show_more_models": "شوف موديلات أكثر",
+ "screen_commercial": "الشاشة تجاري",
+ "screen_original": "الشاشة أصلي",
+ "battery_commercial": "البطارية تجاري",
+ "battery_original": "البطارية أصلي",
+ "charging_port_commercial": "منفذ الشحن تجاري",
+ "charging_port_original": "منفذ الشحن أصلي",
+ "find_us_on_the_map": "موقعنا على الخريطة",
+ "we_just_received_one_from": "وصلنا إرسالك قبل شوية. انتظر ربع دقيقة وجرب مرة ثانية.",
+ "you_reached_todays_limit_on": "وصلت للحد اليومي من الموقع. دزلنا على الواتساب ونكمل وياك.",
+ "the_check_did_not_work": "ما گدرنا نتأكد. جرب مرة ثانية.",
+ "the_check_did_not_work_2": "ما گدرنا نتأكد. تأكد من النت وجرب مرة ثانية.",
+ "we_could_not_confirm_you": "ما گدرنا نتأكد إنك مو روبوت. حدّث الصفحة وجرب مرة ثانية.",
+ "the_order_was_not_sent": "ما انرسل الطلب. انتظر دقيقة وجرب مرة ثانية، أو دزه على الواتساب.",
+ "the_review_was_not_sent": "ما انرسل الرأي. انتظر دقيقة وجرب مرة ثانية."
 }

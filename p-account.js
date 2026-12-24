@@ -23,7 +23,7 @@ A.onAuthStateChanged(auth, async u => {
   if (unsub) { unsub(); unsub = null; }
   if (!u) { show("v-login"); return; }
   $("me-name").textContent = u.displayName || "حسابي"; $("me-mail").textContent = u.email || "";
-  if (u.photoURL) { $("me-pic").src = u.photoURL; $("me-pic").hidden = false; }
+  if (window.ALMAS.https(u.photoURL)) { $("me-pic").src = u.photoURL; $("me-pic").hidden = false; }
   show("v-me");
   try { const s = await F.getDoc(F.doc(db, "users", u.uid)); const p = s.exists() ? s.data() : {};
     $("p-name").value = p.name || u.displayName || ""; $("p-phone").value = p.phone || ""; $("p-gov").value = p.gov || "ميسان"; $("p-addr").value = p.addr || ""; points(p.phone); } catch {}

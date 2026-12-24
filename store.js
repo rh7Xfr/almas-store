@@ -131,6 +131,7 @@ async function firebase() {
   if (fb) return fb;
   const [{ initializeApp }, A, F] = await Promise.all([import(SDK + "firebase-app.js"), import(SDK + "firebase-auth.js"), import(SDK + "firebase-firestore.js")]);
   const app = initializeApp(FIREBASE_CONFIG);
+  if (window.ALMAS_CFG.appCheck && window.ALMAS?.acToken) { const { initializeAppCheck, CustomProvider } = await import("/firebase-app-check.js"); initializeAppCheck(app, { provider: new CustomProvider({ getToken: async () => { const t = await window.ALMAS.acToken(); return { token: t.t, expireTimeMillis: t.x }; } }), isTokenAutoRefreshEnabled: true }); }
   fb = { A, F, auth: A.getAuth(app), db: F.getFirestore(app) };
   // أول دخول: نسوي حساب للزبون (الاسم والإيميل) حتى يبين بـ«حسابات الزبائن» باللوحة
   let seen = null;
@@ -247,7 +248,7 @@ if (hasCart) {
     if (step === "cart") {
       if (!cart.length) { body.innerHTML = `<div class="x-empty">السلة فارغة.<br>اختار منتجات من قسم «منتجاتنا».</div>`; foot.innerHTML = ""; return; }
       body.innerHTML = cart.map(i => { const p = prod(i.id);
-        return `<div class="x-it"><div class="x-th">${p && (p.thumb || p.img) ? `<img src="${esc((p.thumb || p.img).startsWith("data:") ? (p.thumb || p.img) : "/" + (p.thumb || p.img))}" alt="">` : `<img src="/logo-256.webp" alt="" style="opacity:.5;padding:8px">`}</div>
+        return `<div class="x-it"><div class="x-th">${p && (p.thumb || p.img) ? `<img src="${esc(window.ALMAS.src(p.thumb || p.img))}" alt="">` : `<img src="/logo-256.webp" alt="" style="opacity:.5;padding:8px">`}</div>
           <div class="x-in"><b>${esc(i.name)}</b><small>${i.price ? fmt(i.price) : "السعر يتحدد بعد الطلب"}</small>
           <div class="x-q"><button data-m="${esc(i.id)}">−</button><span>${esc(i.qty)}</span><button data-p="${esc(i.id)}">+</button><button class="x-rm" data-r="${esc(i.id)}">حذف</button></div></div></div>`; }).join("");
       foot.innerHTML = `<div class="x-ship"><label for="x-cgov">التوصيل إلى</label>${govSel("x-cgov")}</div><div class="x-cpbox"></div><div class="x-sumbox">${sumHTML()}</div>
@@ -284,7 +285,7 @@ if (hasCart) {
     let prof = {};
     try { const s = await F.getDoc(F.doc(db, "users", u.uid)); if (s.exists()) prof = s.data(); } catch {}
     if (prof.gov && GOVS.includes(prof.gov) && store.get("almas-gov", null) == null) gov = prof.gov;
-    body.innerHTML = `<div class="x-who">${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="">` : ""}${esc(u.email)}</div>
+    body.innerHTML = `<div class="x-who">${u.photoURL ? `<img src="${esc(window.ALMAS.src(u.photoURL))}" alt="">` : ""}${esc(u.email)}</div>
       <div class="x-f">
         <label>الاسم الكامل *</label><input id="x-name" value="${esc(prof.name || u.displayName || "")}" autocomplete="name">
         <label>رقم الهاتف *</label><input id="x-phone" type="tel" inputmode="tel" dir="ltr" style="text-align:right" placeholder="07XXXXXXXXX" value="${esc(prof.phone || "")}" autocomplete="tel">
@@ -321,11 +322,13 @@ if (hasCart) {
         total: grand(), priceUnknown: unknown(), status: "new", created: F.serverTimestamp() };
       try {
         // الطلب وفاتورته ينحفظون سوا. إذا الفاتورة ما انحفظت لأي سبب، الطلب ينحفظ وحده وما يضيع
+        const { guard } = await import("/guard.js"), G = await guard(F, db, u.uid, btn);
         const ref = F.doc(F.collection(db, "orders")); let inv = "";
         try {
           const { orderInv, invTok, invDay } = await import("/bill.js"), id = invTok(), bt = F.writeBatch(db), now = F.serverTimestamp();
-          bt.set(ref, { ...order, inv: id }); bt.set(F.doc(db, "invoices", id), { ...orderInv(order), oid: ref.id, total: order.total, date: invDay(), n: null, void: false, sent: null, created: now, updated: now }); await bt.commit(); inv = id;
-        } catch (e) { if (e.code === "unavailable") throw e; await F.setDoc(ref, order); }
+          bt.set(ref, { ...order, inv: id }); bt.set(F.doc(db, "invoices", id), { ...orderInv(order), oid: ref.id, total: order.total, date: invDay(), n: null, void: false, sent: null, created: now, updated: now }); await G.add(bt).commit(); inv = id;
+        } catch (e) { if (e.code === "unavailable") throw e; await G.add(F.writeBatch(db).set(ref, order)).commit(); }
+        G.sent();
         // نسخة التتبع العامة: الحالة والوقت بس، بدون اسم أو رقم أو عنوان
         F.setDoc(F.doc(db, "orderTrack", no), { oid: ref.id, status: "new", at: { new: F.serverTimestamp() } }).catch(() => {});
         F.setDoc(F.doc(db, "users", u.uid), { name: order.name, phone: order.phone, gov: order.gov, addr: order.addr, email: order.email, updated: F.serverTimestamp() }, { merge: true }).catch(() => {});
@@ -335,7 +338,7 @@ if (hasCart) {
         body.innerHTML = `<div class="x-done"><div class="ok">✓</div><h4>وصلنا طلبك!</h4><p>رقم الطلب</p><div class="no">${esc(no)}</div>
           <p>${window.ALMAS && ALMAS.isOpen && !ALMAS.isOpen() ? `${esc(ALMAS.closedText())}، وراح نتصل بيك على ${esc(order.phone)} من نفتح حتى نأكد الطلب.` : `راح نتصل بيك على ${esc(order.phone)} حتى نأكد الطلب ونرتب التوصيل.`}</p>${earn > 0 ? `<p style="margin-top:8px;font-weight:700">من يوصل طلبك تنضاف إلك ${earn.toLocaleString("en-US")} نقطة.</p>` : ""}${inv ? `<a class="x-link" href="/invoice.html?i=${inv}">شوف فاتورتك ←</a>` : ""}<a class="x-link" href="/track.html?no=${encodeURIComponent(no)}">تتبع طلبك ←</a><a class="x-link" href="/account.html">كل طلباتي ←</a></div>`;
         foot.innerHTML = "";
-      } catch (e) { btn.disabled = false; btn.textContent = "تأكيد الطلب"; err("ما انرسل الطلب: " + (e.code || e.message)); }
+      } catch (e) { btn.disabled = false; btn.textContent = "تأكيد الطلب"; err(e.nice ? e.message : e.code === "permission-denied" ? "ما انرسل الطلب. انتظر دقيقة وجرب مرة ثانية، أو دزه على الواتساب." : "ما انرسل الطلب: " + (e.code || e.message)); }
     };
   }
   badge();

@@ -68,7 +68,7 @@
     const off = pct(o);
     const msg = `مرحبا شركة الماس 👋\nأريد عرض: ${o.title}\nالسعر: ${money(o.newPrice, o.currency)}`;
     return `<article class="ocard">
-      <div class="o-img">${o.cover ? `<img src="${esc(o.cover)}" alt="${esc(o.title)}" loading="lazy" decoding="async">` : `<div class="o-ph">🔥</div>`}${off ? `<span class="o-off">خصم ${off}%</span>` : ""}</div>
+      <div class="o-img">${o.cover ? `<img src="${esc(A.src(o.cover))}" alt="${esc(o.title)}" loading="lazy" decoding="async">` : `<div class="o-ph">🔥</div>`}${off ? `<span class="o-off">خصم ${off}%</span>` : ""}</div>
       <div class="o-body">
         <h3>${esc(o.title)}</h3>${o.desc ? `<p class="o-desc">${esc(o.desc)}</p>` : ""}
         <div class="o-prices">${o.newPrice != null ? `<span class="o-new">${money(o.newPrice, o.currency)}</span>` : ""}${o.oldPrice ? `<span class="o-old">${money(o.oldPrice, o.currency)}</span>` : ""}</div>

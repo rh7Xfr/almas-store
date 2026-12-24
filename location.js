@@ -12,7 +12,15 @@
   fetch(URL_L).then(r => r.ok ? r.json() : null).then(j => {
     const lat = num(j && j.fields && j.fields.lat), lng = num(j && j.fields && j.fields.lng);
     if (Number.isFinite(lat) && Number.isFinite(lng)) build(lat, lng);
+    const u = A.gmaps(j && j.fields && j.fields.url && j.fields.url.stringValue); if (u) button(u);
   }).catch(() => {});
+
+  // زر «موقعنا على الخريطة» بالتواصل والفوتر، إذا المالك حط رابط المحل باللوحة
+  function button(u) {
+    const mk = cls => { const e = document.createElement("a"); e.href = u; e.target = "_blank"; e.rel = "noopener"; e.className = cls; e.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg><span>موقعنا على الخريطة</span>'; return e; };
+    const st = document.createElement("style"); st.textContent = ".gm-c{display:flex;align-items:center;justify-content:center;gap:9px;width:fit-content;min-height:50px;margin:18px auto 0;padding:0 26px;border-radius:999px;background:#fff;color:#0a2f5c;font-weight:800;text-decoration:none}.gm-c:hover{background:#e8f6fb}.gm-f{display:inline-flex;align-items:center;gap:6px;padding:10px;color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:4px;vertical-align:middle}.gm-c:focus-visible,.gm-f:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}"; document.head.appendChild(st);
+    box.after(mk("gm-c")); const f = document.querySelector("footer > div"); if (f) f.append(" ", mk("gm-f"));
+  }
 
   function build(lat, lng) {
     const at = lat + "," + lng, android = /Android/i.test(navigator.userAgent);

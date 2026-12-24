@@ -2,7 +2,7 @@
    اللوحة، أدوات المنتجات: سعر الدولار، استيراد CSV، التعديل بالجملة،
    المحذوفات، ملصقات الأسعار، وصورة النشر.
    ===================================================== */
-import { $, A, C, bus, db, ic, esc, fmt, cnt, empty, toast, ask, can, when, dec, num, CATN, trash, load, loadUsed, setFx, items, offers, fx } from "/admin.js";
+import { $, A, C, bus, db, ic, esc, fmt, cnt, empty, toast, ask, can, when, dec, num, CATN, trash, load, loadUsed, setFx, go, isOwner, items, offers, fx } from "/admin.js";
 import { doc, collection, updateDoc, deleteDoc, writeBatch, serverTimestamp, deleteField, logIt, diff } from "/admin-log.js";
 import { down } from "/bill.js"; import { qrSVG } from "/qr.js"; import { openPrint } from "/print.js"; import { drawPoster, posterFile } from "/poster.js";
 
@@ -14,8 +14,8 @@ export function modal(id, title, body, foot, wide) {
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-off]"); if (b) $(b.dataset.off).classList.remove("on"); });
 // العمليات الكبيرة تنقسم دفعات، لأن الدفعة الوحدة حدها 500
-export async function runBatches(ops) { for (let i = 0; i < ops.length; i += 400) { const b = writeBatch(db, true); ops.slice(i, i + 400).forEach(f => f(b)); await b.commit(); } }
-const logMany = async (title, act, rows) => { for (let i = 0; i < rows.length; i += 40) await logIt("منتج", title, act, rows.slice(i, i + 40)); };
+export async function runBatches(ops, n = 400) { for (let i = 0; i < ops.length; i += n) { const b = writeBatch(db, true); ops.slice(i, i + n).forEach(f => f(b)); await b.commit(); } }
+export const logMany = async (title, act, rows) => { for (let i = 0; i < rows.length; i += 40) await logIt("منتج", title, act, rows.slice(i, i + 40)); };
 
 /* ---------- سعر الدولار اليوم ---------- */
 export const fxDays = () => fx?.at ? (Date.now() - fx.at) / 864e5 : 0;
@@ -37,8 +37,8 @@ async function saveFx() {
 }
 function drawTools() {
   if (!can("products")) return; const n = trash.products.length + trash.usedDevices.length;
-  $("pd-more").innerHTML = `<button class="btn btn-g btn-s" id="t-csv">${ic("up")}استيراد من ملف</button><button class="btn btn-g btn-s" id="t-bulk">${ic("edit")}تعديل بالجملة</button><button class="btn btn-g btn-s" id="t-lab">${ic("print")}ملصقات أسعار</button><button class="btn btn-g btn-s" id="t-tr">${ic("trash")}المحذوفات${n ? ` (${n})` : ""}</button>`;
-  $("t-csv").onclick = openCsv; $("t-bulk").onclick = openBulk; $("t-lab").onclick = openLab; $("t-tr").onclick = openTrash;
+  $("pd-more").innerHTML = `<button class="btn btn-g btn-s" id="t-csv">${ic("up")}${isOwner ? "استيراد منتجات" : "استيراد من ملف"}</button><button class="btn btn-g btn-s" id="t-bulk">${ic("edit")}تعديل بالجملة</button><button class="btn btn-g btn-s" id="t-lab">${ic("print")}ملصقات أسعار</button><button class="btn btn-g btn-s" id="t-tr">${ic("trash")}المحذوفات${n ? ` (${n})` : ""}</button>`;
+  $("t-csv").onclick = () => isOwner ? go("import") : openCsv(); $("t-bulk").onclick = openBulk; $("t-lab").onclick = openLab; $("t-tr").onclick = openTrash;
 }
 bus.addEventListener("fx", drawFx); ["trash", "signed"].forEach(k => bus.addEventListener(k, () => { drawFx(); drawTools(); if ($("trmodal").classList.contains("on")) drawTrash(); purge(); }));
 
@@ -48,12 +48,12 @@ const COLS = [["id", "المعرف"], ["name", "الاسم"], ["cat", "القس�
 const cell = v => { let s = String(v ?? ""); if (/^[=+@\t-]/.test(s) && !/^-?\d/.test(s)) s = "'" + s; return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 export const toCSV = rows => new Blob(["\ufeff" + rows.map(r => r.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
 export const productRows = list => [COLS.map(c => c[1]), ...list.map(p => COLS.map(([k]) => k === "cat" ? CATN[p.cat] || p.cat : k === "price" ? (p.cur === "USD" ? "" : p.price ?? "") : k === "avail" ? (p.out ? "نافذ" : "متوفر") : k === "hidden" ? (p.hidden ? "نعم" : "لا") : k === "models" ? (p.models || []).join(" | ") : SP.some(s => s[0] === k) ? p.specs?.[k] : p[k]))];
-function parseCSV(t) {
+export function parseCSV(t) {
   t = t.replace(/^\ufeff/, "").replace(/^sep=(.)\r?\n/i, ""); const l1 = t.split(/\r?\n/, 1)[0], sep = [",", ";", "\t"].sort((a, b) => l1.split(b).length - l1.split(a).length)[0], out = []; let row = [], c = "", q = false;
   for (let i = 0; i < t.length; i++) { const ch = t[i]; if (q) { if (ch === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += ch; } else if (ch === '"' && !c) q = true; else if (ch === sep) { row.push(c); c = ""; } else if (ch === "\n" || ch === "\r") { if (ch === "\r" && t[i + 1] === "\n") i++; row.push(c); out.push(row); row = []; c = ""; } else c += ch; }
   row.push(c); out.push(row); return out.map(r => r.map(x => x.trim())).filter(r => r.some(Boolean));
 }
-const readText = async f => { const b = new Uint8Array(await f.arrayBuffer()); if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder("utf-16le").decode(b); if (b[0] === 0x50 && b[1] === 0x4b) throw new Error("هذا ملف Excel. احفظه من Excel بنوع «CSV UTF-8» وارفعه مرة ثانية"); try { return new TextDecoder("utf-8", { fatal: true }).decode(b); } catch { return new TextDecoder("windows-1256").decode(b); } };
+export const readText = async f => { const b = new Uint8Array(await f.arrayBuffer()); if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder("utf-16le").decode(b); if (b[0] === 0x50 && b[1] === 0x4b) throw new Error("هذا ملف Excel. احفظه من Excel بنوع «CSV UTF-8» وارفعه مرة ثانية"); try { return new TextDecoder("utf-8", { fatal: true }).decode(b); } catch { return new TextDecoder("windows-1256").decode(b); } };
 const CATK = Object.fromEntries(Object.entries({ ...CATN }).flatMap(([k, t]) => [[A.norm(k), k], [A.norm(t), k]]).concat([["سماعات وايربودز", "audio"], ["لواسق شاشه", "screen"], ["اكسسوارات اخري", "other"], ["لواسق", "screen"], ["لزگات شاشه", "screen"], ["لزكات", "screen"], ["كيبل", "cables"], ["كابل", "cables"], ["كفر", "cases"], ["شاحن", "chargers"], ["سماعه", "audio"], ["هاتف", "phones"], ["لاصق", "screen"]].map(([a, b]) => [A.norm(a), b])));
 const yes = v => /^(نعم|اي|1|true|yes|y)$/i.test(A.norm(v));
 const csvM = modal("csmodal", "استيراد منتجات من ملف", `<p class="note">الملف لازم يكون CSV. إذا عندك Excel، احفظه بنوع «CSV UTF-8». الصور تضيفها بعدين من «تعديل».</p><div class="tags"><button class="btn btn-p" id="cs-pick">${ic("up")}اختار الملف</button><button class="btn btn-g" id="cs-tpl">${ic("down")}نموذج فارغ</button></div><input type="file" id="cs-f" accept=".csv,.txt,text/csv" hidden><div id="cs-o"></div>`, `<button class="btn btn-p" id="cs-go" disabled>استورد</button>`, true);
@@ -62,21 +62,30 @@ function openCsv() { csv = []; $("cs-o").innerHTML = ""; $("cs-go").disabled = t
 $("cs-pick").onclick = () => $("cs-f").click();
 $("cs-tpl").onclick = () => down(toCSV([COLS.slice(1).map(c => c[1])]), "نموذج المنتجات.csv");
 $("cs-f").onchange = async () => { const f = $("cs-f").files[0]; $("cs-f").value = ""; if (!f) return; try { readRows(parseCSV(await readText(f))); } catch (e) { $("cs-o").innerHTML = `<p class="warnb">${esc(e.message)}</p>`; } };
-function readRows(rows) {
-  const head = (rows[0] || []).map(A.norm), at = {}; COLS.forEach(([k, t]) => { const i = head.findIndex(h => h === A.norm(t) || h === k); if (i >= 0) at[k] = i; }); if (at.name === undefined) throw new Error("ما لگينا عمود «الاسم» بأول سطر. نزّل النموذج الفارغ واكتب بيه.");
-  const byId = new Map(items.map(p => [p.id, p])), byName = new Map(items.map(p => [A.norm(p.name), p])), seen = new Set();
-  csv = rows.slice(1, 2001).map((r, i) => {
-    const g = k => at[k] === undefined ? "" : (r[at[k]] || "").replace(/^'(?=[=+@-])/, ""), er = [], d = {}, name = g("name"), cur = byId.get(g("id")) || byName.get(A.norm(name)) || null;
-    if (!name) er.push("الاسم فارغ"); else if (name.length > 200) er.push("الاسم طويل"); d.name = name; if (seen.has(A.norm(name))) er.push("مكرر بالملف"); seen.add(A.norm(name));
-    const c = g("cat"); if (c) { if (CATK[A.norm(c)]) d.cat = CATK[A.norm(c)]; else er.push(`القسم «${c}» ما معروف`); } else if (!cur) d.cat = "other";
-    const pi = g("price"), pu = g("usd"); if (pu) { const v = dec(pu); if (!v || /[^\d.,$\s\u0660-\u0669]/.test(pu)) er.push("السعر بالدولار مو رقم"); else if (!fx) er.push("حط سعر الدولار أول"); else Object.assign(d, { cur: "USD", usd: v, price: usdPrice(v) }); }
-    else if (pi) { const v = num(pi.replace(/\.0+$/, "")); if (v == null || /[^\d.,\s\u0660-\u0669]/.test(pi.replace(/د\.?ع|دينار/g, ""))) er.push("السعر مو رقم"); else Object.assign(d, { cur: "IQD", usd: null, price: v || null }); } else if (!cur) Object.assign(d, { cur: "IQD", usd: null, price: null });
-    if (g("stock")) { const v = num(g("stock")); if (v == null) er.push("الكمية مو رقم"); else d.stock = v; } const av = A.norm(g("avail")); if (av) { if (/نافذ|غير|خلص|out/.test(av)) d.out = true; else if (/متوفر|موجود|in/.test(av)) d.out = false; else er.push("التوفر لازم «متوفر» أو «نافذ»"); }
-    if (g("hidden")) d.hidden = yes(g("hidden")); ["brand", "tag", "desc"].forEach(k => { if (g(k)) d[k] = g(k).slice(0, { brand: 30, tag: 20, desc: 2000 }[k]); }); if (g("models")) d.models = g("models").split(/[|،؛;\n]+/).map(s => s.trim().slice(0, 40)).filter(Boolean).slice(0, 60);
-    const sp = Object.fromEntries(SP.map(([k]) => [k, g(k).slice(0, 60)]).filter(x => x[1])); if (Object.keys(sp).length) d.specs = { ...(cur?.specs || {}), ...sp }; if (g("video")) { if (A.video(g("video"))) d.video = g("video").slice(0, 200); else er.push("رابط الفيديو مو يوتيوب ولا إنستغرام"); }
-    const ch = cur ? diff(cur, d) : null; return { i: i + 2, d, er, cur, ch, on: !er.length && !(cur && !ch.length) };
-  }); drawCsv();
+// أسماء ثانية للأعمدة، وترتيبها إذا الجدول انلصق بدون سطر العناوين
+const ALT = { name: ["اسم المنتج", "المنتج"], cat: ["الصنف"], price: ["السعر", "سعر البيع"], models: ["الموديلات", "الموديل"], stock: ["العدد"], cost: ["الشراء", "سعر الشراء بالدينار"], img: ["الصورة", "صورة", "رابط الصوره"] }, PASTE = ["name", "cat", "price", "cost", "models", "stock", "img"];
+const mset = l => (l || []).map(A.modelKey).sort().join("|");
+// own: صفحة الاستيراد مال المالك (سعر الشراء، رابط الصورة، وتعليم الخانات الناقصة)
+export function readTable(rows, own) {
+  const head = (rows[0] || []).map(A.norm), at = {}; [...COLS, ["cost", "سعر الشراء"], ["img", "رابط الصورة"]].forEach(([k, t]) => { const n = [t, ...(ALT[k] || [])].map(A.norm), i = head.findIndex(h => n.includes(h) || h === k); if (i >= 0) at[k] = i; }); let first = 2, body = rows.slice(1);
+  if (at.name === undefined) { const r = rows[0] || []; if (!own || r.length < 2 || !(CATK[A.norm(r[1])] || num(r[2]))) throw new Error("ما لگينا عمود «الاسم» بأول سطر. نزّل النموذج الفارغ واكتب بيه."); Object.keys(at).forEach(k => delete at[k]); PASTE.forEach((k, i) => at[k] = i); body = rows; first = 1; }
+  const byId = new Map(items.map(p => [p.id, p])), seen = new Set();
+  return body.slice(0, 2000).map((r, i) => {
+    const g = k => at[k] === undefined ? "" : (r[at[k]] || "").replace(/^'(?=[=+@-])/, ""), er = [], bad = new Set(), miss = [], d = {}, name = g("name"), E = (k, t) => { er.push(t); bad.add(k); }, md = g("models").split(/[|،,؛;\n]+/).map(s => s.trim().slice(0, 40)).filter(Boolean).slice(0, 60);
+    const same = items.filter(p => A.norm(p.name) === A.norm(name)), fit = same.filter(p => !md.length || !(p.models || []).length || mset(p.models) === mset(md)), cur = byId.get(g("id")) || (name && fit[fit.length - 1]) || null; if (own && name && !md.length && !byId.get(g("id")) && same.length > 1) E("name", "أكو أكثر من منتج بهذا الاسم، اكتب موديله");
+    if (!name) E("name", "الاسم فارغ"); else if (name.length > 200) E("name", "الاسم طويل"); d.name = name; const key = A.norm(name) + "|" + mset(md); if (name && seen.has(key)) E("name", "مكرر بالملف"); seen.add(key);
+    const c = g("cat"); if (c) { if (CATK[A.norm(c)]) d.cat = CATK[A.norm(c)]; else E("cat", `القسم «${c}» ما معروف`); } else if (!cur) { d.cat = "other"; if (own) { miss.push("القسم"); bad.add("cat"); } }
+    const pi = g("price"), pu = g("usd"); if (pu) { const v = dec(pu); if (!v || /[^\d.,$\s\u0660-\u0669]/.test(pu)) E("price", "السعر بالدولار مو رقم"); else if (!fx) E("price", "حط سعر الدولار أول"); else Object.assign(d, { cur: "USD", usd: v, price: usdPrice(v) }); }
+    else if (pi) { const v = money(pi); if (v == null) E("price", "السعر مو رقم"); else Object.assign(d, { cur: "IQD", usd: null, price: v || null }); } else if (!cur) { Object.assign(d, { cur: "IQD", usd: null, price: null }); if (own) { miss.push("السعر"); bad.add("price"); } }
+    if (g("stock")) { const v = num(g("stock")); if (v == null || /[a-z\u0621-\u064a]/i.test(g("stock"))) E("stock", "الكمية مو رقم"); else d.stock = v; } const av = A.norm(g("avail")); if (av) { if (/نافذ|غير|خلص|out/.test(av)) d.out = true; else if (/متوفر|موجود|in/.test(av)) d.out = false; else E("name", "التوفر لازم «متوفر» أو «نافذ»"); }
+    if (g("hidden")) d.hidden = yes(g("hidden")); ["brand", "tag", "desc"].forEach(k => { if (g(k)) d[k] = g(k).slice(0, { brand: 30, tag: 20, desc: 2000 }[k]); }); if (md.length) d.models = md; else if (own && !cur && ["cases", "screen"].includes(d.cat)) { miss.push("الموديل"); bad.add("models"); }
+    const sp = Object.fromEntries(SP.map(([k]) => [k, g(k).slice(0, 60)]).filter(x => x[1])); if (Object.keys(sp).length) d.specs = { ...(cur?.specs || {}), ...sp }; if (g("video")) { if (A.video(g("video"))) d.video = g("video").slice(0, 200); else E("name", "رابط الفيديو مو يوتيوب ولا إنستغرام"); }
+    let cost = null, img = ""; if (own) { if (g("cost")) { cost = money(g("cost")); if (!cost) { cost = null; E("cost", "سعر الشراء مو رقم"); } } if (g("img")) { img = A.https(g("img").replace(/^http:/i, "https:")); if (!img) E("img", "رابط الصورة مو صحيح"); else if (cur && A.cover(cur)) img = ""; } }
+    const ch = cur ? diff(cur, d) : null; return { i: i + first, d, er, bad, miss, cost, img, cur, ch, on: !er.length && !miss.length && !(cur && !ch.length && !cost && !img) };
+  });
 }
+const money = t => { const s = String(t).replace(/\.0+$/, "").replace(/د\.?ع|دينار|IQD/gi, ""), v = num(s); return v == null || /[^\d.,\s\u0660-\u0669]/.test(s) ? null : v; };
+function readRows(rows) { csv = readTable(rows); drawCsv(); }
 function drawCsv() {
   const bad = csv.filter(x => x.er.length).length, on = csv.filter(x => x.on), nw = on.filter(x => !x.cur).length, up = on.length - nw;
   $("cs-o").innerHTML = csv.length ? `<div class="sums"><span class="g">${nw} جديد</span><span>${up} تحديث</span>${bad ? `<span class="b">${bad} بيه خطأ وما يندخل</span>` : ""}</div><div class="scroll"><table class="tb"><thead><tr><th></th><th>السطر</th><th>المنتج</th><th>السعر</th><th>شنو يصير</th></tr></thead><tbody>${csv.map((x, k) => `<tr class="${x.er.length ? "er" : ""}"><td>${x.er.length ? "" : `<input type="checkbox" data-c="${k}" ${x.on ? "checked" : ""} aria-label="استورد السطر ${x.i}">`}</td><td>${x.i}</td><td>${esc(x.d.name || "بدون اسم")}</td><td>${x.d.price ? fmt(x.d.price) : x.cur?.price ? fmt(x.cur.price) : "اسأل عن السعر"}</td><td class="${x.er.length ? "er" : ""}">${x.er.length ? x.er.map(esc).join("، ") : !x.cur ? "ينضاف جديد" : x.ch.length ? x.ch.map(c => `${esc(c.f)}: <s>${esc(c.a)}</s> ← ${esc(c.b)}`).join("<br>") : "نفس الموجود"}</td></tr>`).join("")}</tbody></table></div><p class="ghint">ماكو شي انحفظ بعد. راجع الجدول وبعدها اضغط الزر.</p>` : `<p class="warnb">الملف ما بيه منتجات.</p>`;

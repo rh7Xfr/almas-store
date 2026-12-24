@@ -8,6 +8,20 @@
 
   A.API = API + DOCS; A.ROOT = DOCS.slice(0, -1); A.KEY = KEY; // عنوان قاعدة البيانات، للملفات اللي تحتاج طلب خاص
 
+  /* ---------- App Check (اختياري): يشتغل إذا انحط مفتاحه بـ config.js ----------
+     كل طلب للقاعدة يحمل إثبات إنه من موقعنا. بدون المفتاح ماكو أي شي من هذا يتحمل. */
+  if (C.appCheck && !LOCAL) {
+    const f0 = window.fetch.bind(window), BOXK = "almas-ac"; let job = null;
+    const box = () => { try { const x = JSON.parse(localStorage.getItem(BOXK)); return x && x.x - 6e4 > Date.now() ? x : null; } catch { return null; } };
+    const make = async () => {
+      if (!window.grecaptcha) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://www.google.com/recaptcha/api.js?render=" + encodeURIComponent(C.appCheck); s.onload = ok; s.onerror = no; document.head.append(s); }); await new Promise(ok => window.grecaptcha.ready(ok));
+      const t = await window.grecaptcha.execute(C.appCheck, { action: "fire_app_check" }), r = await f0(`https://content-firebaseappcheck.googleapis.com/v1/projects/${C.fb.project}/apps/${C.fb.app}:exchangeRecaptchaV3Token?${KEY}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ recaptcha_v3_token: t }) }); if (!r.ok) throw Error("app-check " + r.status);
+      const j = await r.json(), v = { t: j.token, x: Date.now() + parseFloat(j.ttl) * 1000 }; try { localStorage.setItem(BOXK, JSON.stringify(v)); } catch {} return v;
+    };
+    A.acToken = () => { const b = box(); return b ? Promise.resolve(b) : job = job || make().finally(() => { job = null; }); };
+    window.fetch = async (u, o) => { if (!String((u && u.url) || u).startsWith(API)) return f0(u, o); let t = ""; try { t = (await A.acToken()).t; } catch {} return f0(u, t ? { ...o, headers: { ...((o && o.headers) || {}), "X-Firebase-AppCheck": t } } : o); };
+  }
+
   /* ---------- نصوص وأرقام ---------- */
   A.esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   A.fmt = n => Number(n || 0).toLocaleString("en-US") + " د.ع";
@@ -21,7 +35,15 @@
   const opt = (o, k, f) => { if (o[k] != null) o[k] = f(o[k]); }; A.safeText = (o, ks) => { ks.forEach(k => opt(o, k, txt)); return o; };
   A.safeOrder = o => { A.safeText(o, ["no", "uid", "email", "name", "phone", "gov", "addr", "notes", "coupon", "deliveryDays", "status", "inv"]); ["subtotal", "discount", "points", "pointsDisc", "delivery", "total", "pts"].forEach(k => opt(o, k, nm)); o.priceUnknown = !!o.priceUnknown; o.items = list(o.items).map(i => ({ ...i, id: txt(i.id, 100), name: txt(i.name, 200), price: nm(i.price) || null, qty: qty(i.qty) })); return o; };
   A.safeInv = d => { A.safeText(d, ["src", "ref", "oid", "kind", "to", "phone", "uid", "note", "date"]); ["disc", "pts", "ship", "total", "n"].forEach(k => opt(d, k, nm)); d.items = list(d.items).map(i => ({ ...i, n: txt(i.n, 200), q: qty(i.q), p: nm(i.p) || null })); return d; };
-  A.src = s => s ? (/^(data:|https?:)/.test(s) ? s : "/" + s) : "";
+  // رابط من بيانات خارجية: ينقبل بس إذا يبدي بـ https
+  A.https = u => /^https:\/\/[^\s"'<>]+$/i.test(String(u || "").trim()) ? String(u).trim() : "";
+  // رابط خرائط Google بس، ولو ملصوق وياه كلام. أي موقع ثاني يرجع فارغ
+  A.gmaps = t => { const u = (String(t || "").match(/https?:\/\/[^\s"'<>]+/i) || [""])[0].replace(/^http:/i, "https:"); return u.length <= 1000 && /^https:\/\/(maps\.app\.goo\.gl\/|goo\.gl\/maps\/|(www\.)?google\.[a-z.]{2,7}\/maps\b|maps\.google\.[a-z.]{2,7}\/)/i.test(u) ? u : ""; };
+  // كل تصليحات موديل بقائمة وحدة: الخانات القديمة (شاشة، بطارية، منفذ) وبعدها الأنواع الثانية
+  A.PARTS = [["screen", "الشاشة"], ["battery", "البطارية"], ["port", "منفذ الشحن"]];
+  A.fixes = r => [...A.PARTS.flatMap(([k, t]) => [["C", "تجاري"], ["O", "أصلي"]].filter(([q]) => r[k + q]).map(([q, n]) => ({ t, q: n, p: r[k + q], d: String((r.dur || {})[k + q] || "") }))), ...(Array.isArray(r.fix) ? r.fix : []).filter(x => x && x.t && x.p).map(x => ({ t: String(x.t), q: "", p: x.p, d: String(x.d || "") }))];
+  // صورة من القاعدة: صورة محفوظة، أو رابط https، أو ملف من الموقع. أي شي ثاني يرجع فارغ
+  A.src = s => { s = String(s || ""); return /^data:image\/(webp|png|jpe?g|gif);base64,[A-Za-z0-9+/=]+$/.test(s) || A.https(s) ? s : /^\/?[\w.-]+\.(webp|png|jpe?g|svg)$/i.test(s) ? "/" + s.replace(/^\//, "") : ""; };
   A.cover = p => p.thumb || p.img || p.cover || "";
 
   /* ---------- واتساب ---------- */

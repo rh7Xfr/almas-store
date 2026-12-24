@@ -148,15 +148,14 @@
   }
 
   async function repairPrice(t) {
-    const rows = await load("prices", "repairPrices", ["brand", "model", "screenC", "screenO", "batteryC", "batteryO", "portC", "portO"]);
+    const rows = (await load("prices", "repairPrices")).filter(r => r.brand && r.model);
     const k = mkey(t);
     let best = null, bl = 0;
     for (const r of rows) for (const c of [mkey(r.model), mkey(r.brand + r.model)]) if (c.length >= 3 && k.includes(c) && c.length > bl) { best = r; bl = c.length; }
     if (!best) return null;
-    const part = has(norm(t), ["شاشه", "شاشة", "سكرين"]) ? "screen" : has(norm(t), ["بطاري", "باتري"]) ? "battery" : has(norm(t), ["شحن", "سوكت", "منفذ", "شاحن"]) ? "port" : null;
-    const P = [["screen", "الشاشة"], ["battery", "البطارية"], ["port", "منفذ الشحن"]].filter(p => !part || p[0] === part);
-    const m = x => x ? num(x) + " د.ع" : "—";
-    const lines = P.map(([p, n]) => `<div class="row"><span>${n}</span><span>تجاري ${m(best[p + "C"])} · أصلي ${m(best[p + "O"])}</span></div>`).join("");
+    const W = [["شاش", "سكرين"], ["بطاري", "باتري"], ["شحن", "سوكت", "منفذ", "شاحن"], ["كامير"], ["زجاج", "ظهر"], ["سماع"], ["مايك"]].find(w => w.some(x => norm(t).includes(x)));
+    const all = window.ALMAS.fixes(best), hit = W ? all.filter(x => W.some(w => norm(x.t).includes(w))) : [], fx = (hit.length ? hit : all).slice(0, 12); if (!fx.length) return null;
+    const lines = fx.map(x => `<div class="row"><span>${esc(x.t)}${x.q ? " " + x.q : ""}</span><span>${num(x.p)} د.ع${x.d ? ` · ${esc(x.d)}` : ""}</span></div>`).join("");
     return `🔧 أسعار تصليح <b dir="ltr">${esc(best.model)}</b>:${lines}\n<small>الأسعار تقريبية، والسعر النهائي بعد الفحص.</small>\n${waBtn(`مرحبا، أريد أصلح ${best.model}`, "احجز تصليح")}`;
   }
 

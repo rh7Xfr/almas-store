@@ -76,7 +76,7 @@
     const link = A.wa(msg);
     const b = Math.max(0, Math.min(100, Number(d.battery) || 0)), bc = b >= 85 ? "" : b >= 75 ? "mid" : "low";
     return `<article class="device-card"${d.id ? ` id="u-${esc(d.id)}"` : ""}>
-      <div class="dc-img ${d.id && d.picCount ? "has" : ""}" data-u="${i}">${img ? `<img src="${esc(img)}" alt="${esc(d.model)}" loading="lazy" decoding="async">` : `<div class="dc-ph">${I.phone}</div>`}${d.picCount > 1 ? `<span class="dc-cnt">${d.picCount} صور</span>` : ""}
+      <div class="dc-img ${d.id && d.picCount ? "has" : ""}" data-u="${i}">${img ? `<img src="${esc(A.src(img))}" alt="${esc(d.model)}" loading="lazy" decoding="async">` : `<div class="dc-ph">${I.phone}</div>`}${d.picCount > 1 ? `<span class="dc-cnt">${d.picCount} صور</span>` : ""}
         <span class="dc-tag">مستعمل</span>${d.reserved ? `<div class="dc-res"><span>محجوز</span></div>` : ""}${d.id ? A.heart("u:" + d.id) : ""}</div>
       <div class="dc-body">
         <h3>${esc(d.model)}</h3>
@@ -108,10 +108,10 @@
   grid.addEventListener("click", async e => {
     const box = e.target.closest(".dc-img.has"); if (!box) return;
     const d = list[Number(box.dataset.u)]; if (!d || !d.id) return;
-    uv.querySelector(".uv-t").innerHTML = `<img src="${esc(d.cover)}" alt="">`; uv.querySelector(".uv-n").textContent = d.model;
+    uv.querySelector(".uv-t").innerHTML = `<img src="${esc(A.src(d.cover))}" alt="">`; uv.querySelector(".uv-n").textContent = d.model;
     uv.classList.add("on"); document.body.style.overflow = "hidden";
     try { const pics = ((await A.doc("usedDevices/" + d.id, ["pics"])) || {}).pics || [];
-      if (pics.length) { uv.querySelector(".uv-t").innerHTML = pics.map(p => `<img src="${esc(p)}" alt="">`).join(""); uv.querySelector(".uv-n").textContent = `${d.model} — اسحب حتى تشوف ${pics.length} صور`; } } catch {}
+      if (pics.length) { uv.querySelector(".uv-t").innerHTML = pics.map(p => `<img src="${esc(A.src(p))}" alt="">`).join(""); uv.querySelector(".uv-n").textContent = `${d.model} — اسحب حتى تشوف ${pics.length} صور`; } } catch {}
   });
 
   // زر «إكسسواراته»: يختار الجهاز بخانة «اختار جهازك» ويودي الزبون للمنتجات
