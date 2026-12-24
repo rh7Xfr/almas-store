@@ -28,8 +28,6 @@
   /* ---------- ذاكرة المتصفح ---------- */
   A.store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
-  // المالك أو المشرف اللي داخل اللوحة من هذا المتصفح: يشوف زر «صمّم صورة للنشر». الزر بس يرسم صورة، فما بيه أي صلاحية
-  A.owner = A.store.get("almas-owner", false) === true;
 
   /* ---------- قراءة قاعدة البيانات بدون تسجيل دخول ---------- */
   const val = A.val = v => { if (v == null || "nullValue" in v) return null; if ("integerValue" in v) return Number(v.integerValue); if ("timestampValue" in v) return Date.parse(v.timestampValue);
@@ -43,7 +41,7 @@
   const once = f => { let p; return () => p = p || f().catch(e => { p = null; throw e; }); };
   const fresh = (a, b) => (b.created || 0) - (a.created || 0);
   A.products = once(async () => (await A.list("products", ["name", "desc", "price", "cat", "tag", "brand", "hidden", "thumb", "img", "imgCount", "created", "del", "out", "stock", "models", "specs", "video", "tr", "art.style"])).filter(p => p.name && !p.hidden && !p.del).map(p => { const t = L && p.tr && p.tr[L.lang]; if (t) { L.add(p.name, t.name); L.add(p.desc, t.desc); p.alt = [t.name, t.desc].filter(Boolean).join(" "); } return p; }).sort(fresh));
-  A.usedList = once(async () => { const [l, fx] = await Promise.all([A.list("usedDevices", ["model", "storage", "condition", "battery", "price", "currency", "warranty", "status", "cover", "picCount", "created", "del", "specs"]), A.fx()]); return l.filter(d => d.model && d.status !== "sold" && !d.del).map(d => ({ ...d, ...A.toIqd(d.price, d.currency, fx) })).sort(fresh); });
+  A.usedList = once(async () => { const [l, fx] = await Promise.all([A.list("usedDevices", ["model", "storage", "condition", "battery", "price", "currency", "warranty", "status", "cover", "picCount", "created", "del", "specs", "art.style"]), A.fx()]); return l.filter(d => d.model && d.status !== "sold" && !d.del).map(d => ({ ...d, ...A.toIqd(d.price, d.currency, fx) })).sort(fresh); });
 
   /* ---------- سعر الدولار ---------- */
   A.fx = once(async () => { const f = await A.doc("settings/fx").catch(() => null); return f && f.rate > 0 ? { rate: f.rate, step: f.step > 0 ? f.step : C.fxStep, at: f.at || 0 } : null; });

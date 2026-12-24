@@ -305,7 +305,7 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
     vb.innerHTML = `<h3>${esc(p.name)}</h3>${p.desc ? `<p>${esc(p.desc)}</p>` : ""}
       <div class="pprice ${p.price ? "" : "ask"}">${p.price ? fmt(p.price) : "اسأل عن السعر"}</div>
       ${A.specHTML(p)}${(p.models || []).length ? `<div class="pfit">يناسب: <b>${p.models.map(esc).join("، ")}</b></div>` : ""}
-      ${acts(p, "vadd", "")}${A.owner ? `<button type="button" class="cbtn" data-poster="${esc(p.id)}">صمّم صورة للنشر</button>` : ""}
+      ${acts(p, "vadd", "")}
       ${p.cat === "phones" ? A.strip("إكسسوارات لهذا الجهاز", A.accFor(p.name, PRODUCTS)) : ""}
       ${A.strip("شفتها مؤخراً", A.recent().filter(x => x !== id).map(x => PRODUCTS.find(y => y.id === x)).filter(Boolean).slice(0, 8))}`;
     let hb = ov.querySelector(".hbtn"); if (hb) hb.remove(); ov.querySelector(".pv-gal").insertAdjacentHTML("beforeend", A.heart(id)); A.paintFav();
@@ -318,7 +318,6 @@ const CATS = { all: "الكل", chargers: "شواحن", cases: "كفرات", aud
     }
   }
   vb.addEventListener("click", e => { const o = e.target.closest("[data-open]"); if (o) { e.preventDefault(); openView(o.dataset.open); return; }
-    const po = e.target.closest("[data-poster]"); if (po) { const p = PRODUCTS.find(x => x.id === po.dataset.poster); Promise.all([import("/poster.js"), A.doc("products/" + p.id, ["art"]).catch(() => null)]).then(([m, d]) => m.sharePoster({ name: p.name, price: p.price, image: d?.art?.cut || src((cache[p.id] || [])[0] || cover(p)) })).catch(() => {}); return; }
     const b = e.target.closest("[data-vadd]"); if (!b) return;
     const p = PRODUCTS.find(x => x.id === b.dataset.vadd); if (!p) return;
     window.dispatchEvent(new CustomEvent("almas:add", { detail: p }));

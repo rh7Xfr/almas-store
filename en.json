@@ -821,5 +821,7 @@
  "you_can_ask_about_prices": "You can ask about prices, offers, your repair status, or anything about the shop.",
  "i_dont_have_an_answer": "I don't have an answer for this 🙏",
  "gb": "{1} GB",
- "at": "{1} at {2}"
+ "at": "{1} at {2}",
+ "announcement_from_almas": "Announcement from Almas",
+ "close_announcement": "Close announcement"
 }
