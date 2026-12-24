@@ -69,7 +69,8 @@ export async function drawArt(art, p, style = "blue", text = true) {
   const t = text ? words(p) : { title: "", chips: [], brand: tidy(p.brand || "") }, hasT = !!t.title, font = (s, w = 700) => { x.font = `${w} ${s}px ${FN}`; };
   // قياس الكتابة أول، حتى المنتج ياخذ كل المكان الباقي
   let ns = 100, lines = []; const wrap = w => { const o = []; let l = ""; t.title.split(" ").forEach(k => { const n = l ? l + " " + k : k; if (x.measureText(n).width > w && l) { o.push(l); l = k; } else l = n; }); o.push(l); return o; };
-  if (hasT) { for (;; ns -= 2) { font(ns); lines = wrap(900); const mw = Math.max(...lines.map(l => x.measureText(l).width)); if ((lines.length === 1 || (lines.length === 2 && ns <= 78)) && mw <= 900 || ns <= 40) break; } if (lines.length > 2) lines = [lines[0], lines.slice(1).join(" ")]; }
+  if (hasT) { for (;; ns -= 2) { font(ns); lines = wrap(900); const mw = Math.max(...lines.map(l => x.measureText(l).width)); const solo = lines.length === 2 && ns > 62 && x.measureText(lines[1]).width < mw * .4;   // كلمة وحدة بالسطر الثاني؟ نصغّر الخط شوية حتى يصير سطر واحد
+    if ((lines.length === 1 || (lines.length === 2 && ns <= 78 && !solo)) && mw <= 900 || ns <= 40) break; } if (lines.length > 2) lines = [lines[0], lines.slice(1).join(" ")]; }
   const chH = t.chips.length ? 78 : 0, lh = ns * 1.32, tH = hasT ? lh * lines.length + chH + 34 : 0, floor = hasT ? S - tH - 34 : 850, cyy = hasT ? floor * .53 : 480;
   // الخلفية: ضوء بالنص وأشعة بلورية
   const g = x.createRadialGradient(cx, cyy, 30, cx, cyy, 800); (art.flat ? [.2, .5, .78, 1] : [0, .3, .66, 1]).forEach((o, i) => g.addColorStop(o, P.g[i])); x.fillStyle = g; x.fillRect(0, 0, S, S);
